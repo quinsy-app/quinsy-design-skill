@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cellar Share · Brinehouse, Leipzig</title>
+<meta name="description" content="A crate of batch-numbered ferments on the first Thursday of every month. 2, 4 or 6 jars from € 24. Skip any month. Give it as a gift.">
+<style>
+/* Brinehouse tokens. Built ONLY from design/blend/definition.md (sections named in brackets).
+   Screens inline this file; do not add values here that the definition does not name. */
+:root {
+  /* palette [§1] */
+  --field: #F3F1DA;          /* brine cream, persuade 50 %, app 72 % */
+  --field-raised: #FAF9EC;   /* panels, inputs, pin heads */
+  --field-sunk: #E7E4C6;     /* crock: hatched tracks, quiet bands */
+  --cellar: #150706;         /* dark chapters, footer */
+  --cellar-raised: #24100D;
+  --ink: #1B0C09;
+  --ink-2: #5E5646;
+  --whey: #8F8871;           /* un-inked statement words only, >= 40 px */
+  --line: #D3CFB3;           /* decorative hairline */
+  --line-strong: #8E8770;    /* input borders, UI lines (3:1) */
+  --line-cellar: #7A6E62;    /* lines on cellar (3:1) */
+  --on-cellar-2: #A79A8B;    /* secondary text on cellar (definition: #8C7F70 family, lifted for 11 px mono) */
+  --paprika: #E25F05;        /* accent, <= 5 % persuade, <= 2 % app; graphics, never text on field */
+  --danger: #A8160F;
+  --danger-on-cellar: #F0564A;  /* derived: §4 error state on cellar surfaces (danger fails there), 5.7:1 */
+  --dill: #3E6A2C;
+  /* ferment colours, drawings only [§1] */
+  --f-kraut: #D9C37A; --f-miso: #CDB27A; --f-kimchi: #B8442A; --f-sauce: #E25F05; --f-kvass: #4A2312; --f-brine: #E9E3B8;
+
+  /* type [§2] */
+  --sans: Inter, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "Liberation Mono", monospace;
+  --t-display: clamp(56px, 9vw, 136px);
+  --t-chapter: clamp(40px, 6.2vw, 92px);
+  --t-h2: clamp(28px, 3.4vw, 44px);
+  --t-h3: 22px;
+  --t-body: 17px;
+  --t-small: 14px;
+  --t-label: 11px;
+
+  /* composition [§3] */
+  --pad-x: clamp(24px, 5.2vw, 64px);   /* 24 @390, 40 @760, 64 @1440 [§3 edge margins] */
+  --sec: clamp(96px, 14vh, 168px);
+  --container: 1200px;
+  --app-max: 1280px;
+  --app-pad: clamp(16px, 2.3vw, 32px);  /* 16 / 24 / 32 [§3 operate edge margins] */
+  --t-app: 15px;                       /* operate scale 1.2 on 14 base, body one step up for reading logs [§2] */
+
+  /* control language [§4] */
+  --r-ctl: 3px; --r-chip: 2px; --r-panel: 0;
+  --float-shadow: 0 10px 30px rgb(27 12 9 / .18);
+  --focus-ring: 0 0 0 5px rgb(226 95 5 / .35);
+
+  /* motion [§5] */
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --t-ctl: 160ms;
+}
+
+/* ===== Brinehouse shared chrome + control language (step 5). Inlined into every screen by build.py.
+   Every value comes from tokens.css / definition.md §4. ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--field); color: var(--ink); font-family: var(--sans); font-size: var(--t-body); line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { overflow-x: clip; }
+img, svg { display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4 { text-wrap: balance; font-weight: 760; }
+p { text-wrap: pretty; }
+.mono { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+.lab { font-family: var(--mono); font-size: var(--t-label); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; line-height: 1.3; }
+.dark .lab, .lab.on-dark { color: var(--on-cellar-2); }
+.wrap { max-width: calc(var(--container) + 2 * var(--pad-x)); margin: 0 auto; padding-inline: var(--pad-x); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.dark :focus-visible { outline-color: var(--field); }
+.dark { background: var(--cellar); color: var(--field); }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--field); padding: 10px 14px; border-radius: var(--r-ctl); }
+.skip:focus { top: 12px; }
+
+/* ---------- statements (ink-fill) ---------- */
+.statement { font-weight: 800; letter-spacing: -0.045em; line-height: .9; }
+.chapter { font-weight: 760; font-size: var(--t-chapter); letter-spacing: -0.038em; line-height: .98; }
+.inkfill .w { color: var(--whey); transition: color .5s var(--ease); }
+.inkfill .w.inked { color: var(--ink); }
+.dark .inkfill .w { color: #5A4A44; }
+.dark .inkfill .w.inked { color: var(--field); }
+.inkfill .w.last.inked { color: var(--paprika); }
+.dataline { font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
+.dataline .rule { width: 40px; height: 2px; background: var(--paprika); }
+
+/* ---------- label button (two compartments) ---------- */
+.btn { display: inline-flex; align-items: stretch; height: 48px; border-radius: var(--r-ctl); background: var(--ink); color: var(--field);
+  font: 600 15px/1 var(--sans); letter-spacing: -0.005em; text-decoration: none; border: 0; cursor: pointer; overflow: hidden;
+  transition: transform .14s var(--ease), background-color var(--t-ctl) var(--ease); flex: none; }
+.btn .b-l { display: flex; align-items: center; padding: 0 18px; white-space: nowrap; }
+.btn .b-d { display: flex; align-items: center; gap: 6px; padding: 0 14px; border-left: 1px solid rgb(243 241 218 / .22); white-space: nowrap;
+  font: 500 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; transition: background-color var(--t-ctl) var(--ease), color var(--t-ctl) var(--ease); }
+.btn:hover .b-d { background: var(--paprika); color: var(--ink); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled], .btn[aria-disabled="true"] { background: #CFCAB0; color: var(--ink-2); cursor: not-allowed; }
+.btn[disabled] .b-d, .btn[aria-disabled="true"] .b-d { border-left-color: rgb(94 86 70 / .3); background: transparent; color: var(--ink-2); }
+.btn[aria-busy="true"] .b-d { min-width: 58px; justify-content: center; }
+.btn-o { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.btn-o .b-d { border-left-color: rgb(27 12 9 / .25); }
+.btn-o:hover { background: var(--field-sunk); }
+.dark .btn { background: var(--field); color: var(--ink); }
+.dark .btn .b-d { border-left-color: rgb(27 12 9 / .2); }
+.dark .btn-o { background: transparent; color: var(--field); box-shadow: inset 0 0 0 1.5px var(--field); }
+.dark .btn-o:hover { background: var(--cellar-raised); }
+.dark .btn-o .b-d { border-left-color: rgb(243 241 218 / .25); }
+.btn-s { height: 40px; font-size: 14px; }
+.btn-s .b-l { padding: 0 14px; } .btn-s .b-d { padding: 0 11px; font-size: 11px; }
+.bub { display: inline-flex; gap: 4px; align-items: flex-end; height: 14px; }
+.bub i { width: 5px; height: 5px; border-radius: 50%; border: 1.25px solid currentColor; animation: rise 1s var(--ease) infinite; }
+.bub i:nth-child(2) { animation-delay: .15s; } .bub i:nth-child(3) { animation-delay: .3s; }
+@keyframes rise { 0% { transform: translateY(3px); opacity: .3; } 50% { transform: translateY(-4px); opacity: 1; } 100% { transform: translateY(3px); opacity: .3; } }
+
+.tlink { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color var(--t-ctl) var(--ease); }
+.tlink::after { content: " \2192"; font-family: var(--mono); font-size: .8em; }
+.tlink:hover { text-decoration-color: var(--paprika); text-decoration-thickness: 2px; }
+
+/* segmented control */
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: var(--r-ctl); overflow: hidden; background: transparent; }
+.seg button { border: 0; background: transparent; color: var(--ink); font: 600 14px/1.15 var(--sans); padding: 10px 16px; text-align: left; cursor: pointer;
+  transition: background-color var(--t-ctl) var(--ease), color var(--t-ctl) var(--ease); }
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button small { display: block; font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-top: 4px; }
+.seg button:hover { background: var(--field-sunk); }
+.seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--ink); color: var(--field); }
+.seg button[aria-pressed="true"] small, .seg button[aria-checked="true"] small { color: #C9C3A6; }
+.dark .field label, .dark .field .flab, .dark .field .help { color: var(--on-cellar-2); }
+.dark .seg { border-color: var(--field); }
+.dark .seg button { color: var(--field); }
+.dark .seg button + button { border-left-color: var(--field); }
+.dark .seg button small { color: var(--on-cellar-2); }
+.dark .seg button:hover { background: var(--cellar-raised); }
+.dark .seg button[aria-pressed="true"] { background: var(--field); color: var(--ink); }
+.dark .seg button[aria-pressed="true"] small { color: var(--ink-2); }
+
+/* inputs */
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label, .field .flab { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.inp { min-width: 0; height: 48px; display: flex; align-items: center; background: var(--field-raised); border: 1px solid var(--line-strong); border-radius: var(--r-ctl);
+  transition: border-color var(--t-ctl) var(--ease); }
+.inp input, .inp textarea, .inp select { flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; background: transparent; padding: 0 14px; font: 400 16px var(--sans); color: var(--ink); outline: none; }
+.inp .pre, .inp .unit { font: 500 13px var(--mono); color: var(--ink-2); padding: 0 12px; letter-spacing: .04em; white-space: nowrap; }
+.inp .pre { padding-right: 0; }
+.inp:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px rgb(226 95 5 / .3); }
+.inp.err { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.inp[aria-disabled="true"] { background: var(--field-sunk); color: var(--ink-2); }
+.field .help { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.field .msg-err { font-size: 13px; color: var(--danger); line-height: 1.4; }
+.dark .inp { background: var(--cellar-raised); border-color: var(--line-cellar); }
+.dark .inp input, .dark .inp textarea { color: var(--field); }
+.dark .inp .pre, .dark .inp .unit { color: var(--on-cellar-2); }
+.dark .inp:focus-within { border-color: var(--field); box-shadow: 0 0 0 1px var(--field), 0 0 0 5px rgb(226 95 5 / .35); }
+
+/* stage chips */
+.chip { display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0 8px; border: 1px solid rgb(27 12 9 / .4); border-radius: var(--r-chip);
+  font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--ink); }
+.dark .chip { color: var(--field); border-color: rgb(243 241 218 / .4); }
+.chip.ready { color: var(--dill); border-color: rgb(62 106 44 / .5); }
+.chip.soldout { color: var(--ink-2); text-decoration: line-through; }
+.g { display: inline-block; width: 8px; height: 8px; border: 1.25px solid currentColor; border-radius: 50%; flex: none; }
+.g-ferm { background: var(--paprika); border-color: var(--paprika); }
+.g-tast { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.g-jar { border-radius: 0; background: currentColor; }
+.g-ship { border: 0; border-radius: 0; width: 9px; height: 1.5px; background: currentColor; position: relative; }
+.g-ship::after { content: ""; position: absolute; right: 0; top: -2.5px; width: 5px; height: 5px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); }
+.g-sold { background: transparent; }
+
+/* pin head (HTML) */
+.ph { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--field-raised);
+  font: 600 10px var(--mono); color: var(--ink); flex: none; letter-spacing: 0; }
+.ph.live { background: var(--paprika); }
+.dark .ph { border-color: var(--field); background: var(--cellar-raised); color: var(--field); }
+.dark .ph.live { background: var(--paprika); color: var(--ink); border-color: var(--paprika); }
+
+/* ---------- day pill (the one floating element, public pages) ---------- */
+.daypill { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column;
+  background: rgb(27 12 9 / .94); color: var(--field); border-radius: var(--r-ctl); box-shadow: var(--float-shadow); border: 1px solid var(--ink);
+  font-size: 13px; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.daypill.hide { opacity: 0; transform: translate(-50%, -8px); pointer-events: none; }
+.daypill.tuck:not(:focus-within) { opacity: 0; transform: translate(-50%, -8px); pointer-events: none; }
+.daypill > button { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 14px; border: 0; background: transparent; color: inherit; cursor: pointer; white-space: nowrap; }
+.daypill .dp-day { font: 500 11px var(--mono); letter-spacing: .12em; min-width: 52px; text-align: left; }
+.daypill .dp-name { font-weight: 500; }
+.daypill .sep { width: 1px; height: 16px; background: rgb(243 241 218 / .25); }
+.daypill .ticks { display: flex; gap: 3px; align-items: flex-end; height: 12px; }
+.daypill .ticks i { display: block; width: 1px; height: 6px; background: rgb(243 241 218 / .45); transition: background-color .18s var(--ease), height .18s var(--ease); }
+.daypill .ticks i.wk { height: 10px; }
+.daypill .ticks i.on { background: var(--field); }
+.daypill .ticks i.cur { background: var(--paprika); width: 2px; height: 12px; }
+.daypill ol { list-style: none; display: none; padding: 6px 8px 10px; border-top: 1px solid rgb(243 241 218 / .18); }
+.daypill[data-open="true"] ol { display: grid; gap: 2px; }
+.daypill ol a { display: flex; gap: 12px; padding: 6px 6px; color: rgb(243 241 218 / .55); text-decoration: none; font-size: 13px; border-radius: 2px; }
+.daypill ol a:hover { background: rgb(243 241 218 / .08); color: var(--field); }
+.daypill ol a .mono { font-size: 11px; letter-spacing: .1em; width: 52px; flex: none; }
+.daypill ol a[aria-current="true"] { color: var(--field); }
+.daypill ol a[aria-current="true"] .mono { color: var(--paprika); }
+
+/* ---------- masthead ---------- */
+.mast { position: relative; z-index: 30; }
+.mast-in { display: flex; align-items: center; gap: 28px; height: 76px; }
+.word { font-weight: 800; letter-spacing: -0.05em; font-size: 26px; line-height: 1; text-decoration: none; display: inline-flex; align-items: baseline; gap: 8px; }
+.word sup { font: 500 9.5px var(--mono); letter-spacing: .12em; color: var(--ink-2); transform: translateY(-10px); }
+.nav { display: flex; gap: 26px; margin-left: auto; align-items: center; }
+.nav a { font-size: 15px; font-weight: 500; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; transition: border-color var(--t-ctl) var(--ease); }
+.nav a:hover { border-bottom-color: var(--paprika); }
+.nav a[aria-current="page"] { border-bottom-color: var(--ink); }
+.mast .signin { font-size: 15px; font-weight: 500; }
+.menu-btn { display: none; height: 40px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: var(--r-ctl); background: transparent; font: 600 14px var(--sans); cursor: pointer; align-items: center; gap: 10px; }
+.menu-btn i { display: block; width: 16px; height: 1.5px; background: currentColor; box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
+.menu-btn[aria-expanded="true"] i { box-shadow: none; }
+.sheet { display: none; }
+.ticker { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); height: 38px; overflow: hidden; display: flex; align-items: center; position: relative; }
+.ticker-lab { flex: none; padding-right: 16px; background: var(--field); position: relative; z-index: 2; height: 100%; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--line); }
+.ticker-lab::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--paprika); }
+.ticker-track { display: flex; white-space: nowrap; font: 500 13px var(--sans); gap: 0; }
+.ticker-track > span { padding: 0 18px; display: inline-flex; align-items: center; gap: 18px; }
+.ticker-track > span::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--paprika); margin-left: 18px; }
+.ticker-track b { font-weight: 600; }
+.ticker-track .mono { font-size: 11.5px; letter-spacing: .08em; color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) { .ticker-track { animation: tick 60s linear infinite; } }
+@keyframes tick { to { transform: translateX(-50%); } }
+
+/* ---------- footer ---------- */
+.foot { background: var(--cellar); color: var(--field); padding-top: 72px; overflow: hidden; position: relative; }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); gap: 40px 56px; padding-bottom: 56px; }
+.foot h2 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.03em; line-height: 1.02; font-weight: 760; }
+.foot p, .foot li { color: #CFC6B6; font-size: 15px; }
+.foot ul { list-style: none; display: grid; gap: 8px; }
+.foot a { text-decoration: none; display: inline-block; padding-block: 3px; min-height: 24px; }
+.foot-legal nav a { padding-block: 6px; }
+.foot a:hover { text-decoration: underline; text-decoration-color: var(--paprika); text-underline-offset: 4px; }
+.foot .lookup { display: flex; gap: 0; margin-top: 18px; max-width: 380px; }
+.foot .lookup .inp { flex: 1; border-radius: var(--r-ctl) 0 0 var(--r-ctl); }
+.foot .lookup .btn { border-radius: 0 var(--r-ctl) var(--r-ctl) 0; }
+.foot .giant { font-weight: 800; letter-spacing: -0.065em; line-height: .74; font-size: min(18.4vw, 292px); white-space: nowrap; color: var(--field); margin-left: -0.04em; padding-bottom: 6px; }
+.foot .giant span { color: var(--paprika); }
+.foot-legal { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-block: 18px; border-top: 1px solid var(--line-cellar); font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--on-cellar-2); }
+.foot-legal nav { display: flex; gap: 20px; flex-wrap: wrap; }
+
+/* reveal with fallback (craft loop: fast scroll never blanks content) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .rv { opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+  .js .rv.in { opacity: 1; transform: none; }
+}
+
+/* ---------- chrome responsive ---------- */
+@media (max-width: 1080px) {
+  .nav, .mast .signin, .mast .mast-cta { display: none; }
+  .menu-btn { display: inline-flex; margin-left: auto; }
+  .sheet[data-open="true"] { display: block; position: absolute; z-index: 6; left: 0; right: 0; top: 76px; background: var(--field); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 8px var(--pad-x) 24px; box-shadow: var(--float-shadow); }
+  .sheet a.sl { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
+  .sheet a.sl span { font: 500 11px var(--mono); letter-spacing: .1em; color: var(--ink-2); }
+  .sheet .btn { margin-top: 18px; }
+  .foot-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .foot-grid > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  html { font-size: 16px; }
+  .mast-in { height: 64px; }
+  .sheet[data-open="true"] { top: 64px; }
+  .word { font-size: 23px; }
+  .daypill { top: auto; bottom: 12px; max-width: calc(100vw - 24px); }
+  .daypill.tuck:not(:focus-within) { transform: translate(-50%, 8px); }
+  .daypill .ticks, .daypill .sep { display: none; }
+  .daypill > button { gap: 10px; }
+  .daypill ol { order: -1; border-top: 0; border-bottom: 1px solid rgb(243 241 218 / .18); }
+  .foot-grid { grid-template-columns: minmax(0,1fr); }
+  .btn .b-l { padding: 0 14px; } .btn .b-d { padding: 0 11px; }
+  .ticker-lab .t-long { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+.dark .inp.err { border-color: var(--danger-on-cellar); box-shadow: 0 0 0 1px var(--danger-on-cellar); }
+.dark .field .msg-err { color: var(--danger-on-cellar); }
+
+
+/* ===================== pricing ===================== */
+.jar .line *, .crate *, .jar .pin path { vector-effect: non-scaling-stroke; }
+.jar { overflow: visible; width: 100%; height: auto; }
+
+/* 1 hook */
+.p-hero { position: relative; overflow-x: clip; padding-top: clamp(48px, 8vh, 96px); }
+.p-hero h1 { font-size: clamp(56px, 8.6vw, 128px); max-width: 11.5ch; }
+.p-hero .dataline { margin-top: 26px; }
+.p-hero-top { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); gap: 24px 40px; align-items: end; }
+.p-hero-row { margin-top: 34px; padding-left: calc(100% / 12 * 2); }
+.p-hero-row p { font-size: 19px; color: var(--ink-2); max-width: 44ch; }
+.p-hero-row p b { color: var(--ink); font-weight: 600; }
+.countdown { border-top: 1px solid var(--ink); padding-top: 14px; display: grid; gap: 8px; margin-bottom: 12px; }
+.countdown .big { font-weight: 800; font-size: clamp(96px, 12vw, 180px); line-height: .78; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.countdown .t { font-weight: 700; font-size: 20px; letter-spacing: -0.015em; }
+.lying { --W: clamp(180px, 22vw, 236px); position: relative; height: var(--W); margin-top: 24px; }
+.lying .jarbox { position: absolute; top: var(--W); left: calc(100% + var(--pad-x) - var(--W) * 1.625 * .8); width: var(--W); transform: rotate(-90deg); transform-origin: 0 0; }
+.lying .ground { position: absolute; left: var(--pad-x); right: calc(-1 * var(--pad-x)); bottom: 0; height: 1px; background: var(--ink); }
+.lying .note { position: absolute; left: var(--pad-x); bottom: 18px; max-width: 40ch; }
+
+/* 2 builder (cellar) */
+.builder { padding-block: var(--sec); }
+.builder-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 64px; align-items: end; }
+.builder-head h2 { font-size: var(--t-chapter); }
+.builder-head p { color: #CFC6B6; max-width: 44ch; }
+.builder-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(40px, 6vw, 96px); margin-top: 64px; align-items: center; }
+.b-art { position: relative; }
+.b-art svg { width: calc((var(--n) + 3) / 9 * 100%); height: auto; overflow: visible; }
+.b-art .pins { display: flex; gap: 10px 28px; flex-wrap: wrap; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line-cellar); }
+.b-art .pins span { display: inline-flex; align-items: center; gap: 10px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.tags { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 10px; }
+.tag { position: relative; border: 1.5px solid var(--field); border-radius: var(--r-ctl); background: transparent; color: var(--field); text-align: left; padding: 14px 14px 14px 30px; cursor: pointer;
+  transition: background-color var(--t-ctl) var(--ease), color var(--t-ctl) var(--ease); display: grid; gap: 2px; align-content: start; }
+.tag::before { content: ""; position: absolute; left: 11px; top: 18px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
+.tag:hover { background: var(--cellar-raised); }
+.tag[aria-checked="true"] { background: var(--field); color: var(--ink); }
+.tag[aria-checked="true"]::before { background: var(--paprika); border-color: var(--paprika); }
+.tag .n { font: 500 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.tag .nm { font-weight: 700; font-size: 18px; letter-spacing: -0.015em; }
+.tag .for { font-size: 13px; opacity: .8; line-height: 1.35; }
+.bill { margin-top: 18px; }
+.price { margin-top: 34px; display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+.price .num { font-weight: 800; font-size: clamp(96px, 12vw, 176px); line-height: .78; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; }
+.price .num sup { font-size: .32em; vertical-align: 1.5em; letter-spacing: -0.02em; margin-right: .04em; }
+.price .per { padding-bottom: 8px; }
+.price .per b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+.price .per span { font-size: 14px; color: var(--on-cellar-2); }
+.b-cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 28px; }
+.b-cta .small { font-size: 13px; color: var(--on-cellar-2); }
+
+/* 3 builder spec card: the crate's own label carries the comparison (L1: no separate compare table) */
+.b-art svg.crate { width: calc((var(--n) * 92 + 296) / 848 * 100%); height: auto; overflow: visible; display: block; }
+.speccard { position: relative; margin-top: 26px; width: min(520px, 100%); background: var(--field-raised); color: var(--ink); border: 1px solid var(--field); padding: 18px 22px 16px; transform: rotate(-1.2deg); box-shadow: 0 24px 34px -24px rgb(0 0 0 / .9); }
+.speccard::before { content: ""; position: absolute; left: 34px; top: -27px; width: 1px; height: 27px; background: var(--field); }
+.speccard::after { content: ""; position: absolute; left: 30px; top: -31px; width: 9px; height: 9px; border-radius: 50%; background: var(--field); }
+.speccard .sc-top { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.speccard dl { display: grid; grid-template-columns: minmax(118px, auto) 1fr; }
+.speccard dl > div { display: contents; }
+.speccard dt, .speccard dd { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.speccard dt { font: 500 10.5px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); padding-right: 14px; padding-top: 11px; }
+.speccard dd { font-size: 14.5px; line-height: 1.45; }
+.speccard dd.m { font: 500 13.5px/1.45 var(--mono); font-variant-numeric: tabular-nums; }
+.speccard dl > div:last-child dt, .speccard dl > div:last-child dd { border-bottom: 0; }
+.speccard .more dd { color: var(--ink-2); }
+.tag .pr { font: 500 12.5px var(--mono); letter-spacing: .04em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.tag .pr b { display: block; font: 800 28px/1 var(--sans); letter-spacing: -0.04em; margin-bottom: 4px; }
+.tag .pj { font: 500 10px var(--mono); letter-spacing: .02em; opacity: .8; text-transform: uppercase; white-space: nowrap; }
+
+/* 4 the first Thursdays: a full-bleed calendar band, the last chapter. Questions are pinned where they happen
+   (crate return to December, contents and post to January, skipping to February, cancelling to March). */
+.cal { padding-top: var(--sec); }
+.cal-head { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px 64px; align-items: end; }
+.cal-head h2 { font-size: var(--t-chapter); max-width: 14ch; }
+.cal-head p { color: var(--ink-2); max-width: 40ch; }
+.ruler { margin-top: 64px; border-top: 1px solid var(--ink); background: var(--field-raised); }
+.mt { position: relative; display: flex; justify-content: space-between; align-items: flex-start; height: 26px; margin: -22px 0 16px; padding-top: 0; }
+.mt i { display: block; width: 1px; height: 7px; background: var(--line-strong); }
+.mt i.wk { height: 12px; background: var(--ink-2); }
+.mt i.th { height: 22px; width: 2px; background: var(--ink); }
+.mt i.now { width: 2px; height: 18px; background: var(--paprika); }
+.mt .now-l { position: absolute; top: 9px; margin-left: 8px; font: 500 10px var(--mono); letter-spacing: .1em; color: var(--ink); white-space: nowrap; }
+.months { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.6fr) minmax(0, .85fr) minmax(0, .85fr); }
+.mo { position: relative; padding: 22px 26px 40px; border-left: 1px solid var(--line); min-width: 0; }
+.mo:first-child { border-left: 0; padding-left: 0; }
+.mo:last-child { padding-right: 0; }
+.mo .lab { display: flex; justify-content: space-between; gap: 8px; }
+.mo .d { font-weight: 800; font-size: clamp(40px, 4.4vw, 64px); letter-spacing: -0.055em; line-height: .88; font-variant-numeric: tabular-nums; margin-top: 12px; }
+.mo .d small { display: inline-block; font-size: .3em; letter-spacing: 0; font-weight: 500; margin-left: 6px; }
+.mo:nth-child(n+3) { padding-inline: 20px; }
+.mo:nth-child(n+3) .d { font-size: clamp(36px, 3.2vw, 46px); }
+.mo:nth-child(n+3) .ct p { margin-left: 0; font-size: 14px; }
+.mo.past .d { color: var(--ink-2); text-decoration: line-through; text-decoration-thickness: 3px; }
+.mo.next { background: var(--field); }
+.mo.next::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--ink); }
+.mo.next .d { font-size: clamp(64px, 8vw, 120px); }
+.mo .stamp { display: inline-block; margin-top: 12px; transform: rotate(-4deg); font: 600 11.5px var(--mono); letter-spacing: .14em; border: 1.5px solid var(--dill); color: var(--dill); padding: 4px 8px; }
+.mo .cr { margin-top: 22px; display: flex; align-items: flex-end; gap: 8px; }
+.mo .cr > div { width: 22%; max-width: 92px; }
+.mo .cr > div.b { width: 11%; max-width: 46px; }
+.mo.next .cr > div { max-width: 118px; }
+.mo.next .cr > div.b { max-width: 56px; }
+.mo .ghost { margin-top: 22px; display: flex; gap: 8px; align-items: flex-end; height: 92px; }
+.mo .ghost i { flex: 0 0 34px; height: 64px; border: 1.25px dashed var(--line-strong); border-radius: 8px 8px 4px 4px; }
+.mo .ghost i:nth-child(2) { height: 78px; } .mo .ghost i:nth-child(3) { flex-basis: 20px; height: 86px; }
+.mo .jl { list-style: none; margin-top: 16px; border-top: 1px solid var(--ink); }
+.mo .jl li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; align-items: baseline; }
+.mo .jl li .mono { font-size: 11.5px; letter-spacing: .06em; color: var(--ink-2); }
+.mo .jl li small { grid-column: 2; font: 500 11px var(--mono); letter-spacing: .06em; color: var(--ink-2); }
+.mo .when { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+.mo .when b { color: var(--ink); font-weight: 600; }
+.mo .go { margin-top: 22px; display: grid; gap: 10px; justify-items: start; }
+.mo .go p { font-size: 13px; color: var(--ink-2); }
+.mo .mark { margin-top: 14px; display: flex; gap: 10px; align-items: baseline; font-size: 13.5px; }
+.mo .mark .mono { font: 600 11px var(--mono); letter-spacing: .1em; flex: none; }
+.ct { margin-top: 26px; border-top: 1px solid var(--line-strong); }
+.ct > div { padding: 14px 0 4px; }
+.ct h3 { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.3; }
+.ct h3 .ph { width: 24px; height: 24px; font-size: 10px; }
+.ct p { margin: 6px 0 0 40px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.ct p b { color: var(--ink); font-weight: 600; }
+.ct-lab { display: block; margin-top: 30px; }
+.pinq { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.25px solid var(--ink); font: 600 9px var(--mono); vertical-align: 1px; margin-left: 6px; background: var(--field-raised); }
+
+/* 5 gift */
+.giftsec { position: relative; margin-top: var(--sec); }
+.gift-top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px clamp(40px, 6vw, 96px); align-items: end; padding-bottom: 150px; }
+.gift-top h2 { font-size: var(--t-chapter); }
+.gift-top p { color: var(--ink-2); max-width: 46ch; margin-top: 18px; }
+.gift-top .mira { margin-top: 22px; padding-left: 16px; border-left: 0; position: relative; font-size: 17px; color: var(--ink); max-width: 44ch; }
+.gift-top .mira::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: var(--ink); }
+.gift-top .mira cite { display: block; font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-top: 8px; font-style: normal; }
+.gift-band { background: var(--cellar); color: var(--field); padding-bottom: var(--sec); }
+.gift-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px clamp(40px, 6vw, 96px); }
+.giftlabel { align-self: start; position: relative; margin-top: -120px; z-index: 2; background: var(--field-raised); color: var(--ink); border: 1px solid var(--ink); padding: 26px 30px 24px; transform: rotate(-3deg); box-shadow: 0 26px 40px -24px rgb(0 0 0 / .8); max-width: 520px; }
+.giftlabel .lab { color: var(--ink-2); }
+.giftlabel .gl-top { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.giftlabel .gl-for { font-weight: 800; font-size: clamp(44px, 5vw, 72px); letter-spacing: -0.05em; line-height: .9; margin: 20px 0 6px; overflow-wrap: anywhere; }
+.giftlabel .gl-rule { width: 44%; height: 4px; background: var(--paprika); margin: 14px 0 16px; }
+.giftlabel .gl-note { font-size: 17px; line-height: 1.45; min-height: 3em; overflow-wrap: anywhere; }
+.giftlabel .gl-from { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-top: 10px; }
+.giftlabel .gl-foot { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); font: 500 11.5px var(--mono); letter-spacing: .08em; }
+.gift-form { padding-top: 32px; display: grid; gap: 20px; }
+.gift-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gift-form textarea { padding: 12px 14px !important; resize: vertical; min-height: 84px; line-height: 1.45; }
+.gift-form .inp.ta { height: auto; align-items: stretch; }
+.gift-form .seg { display: flex; }
+.gift-form .seg button { flex: 1; text-align: center; }
+.gift-form .count { display: flex; justify-content: space-between; }
+.gift-total { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line-cellar); }
+.gift-total .t { font-weight: 800; font-size: 40px; letter-spacing: -0.04em; }
+.gift-total .t small { font-size: 14px; font-weight: 400; color: var(--on-cellar-2); letter-spacing: 0; margin-left: 8px; }
+.gift-dead { font-size: 14px; color: var(--on-cellar-2); }
+.gift-dead b { color: var(--field); font-weight: 600; }
+
+@media (max-width: 1080px) {
+  .p-hero-top { grid-template-columns: minmax(0,1fr); }
+  .p-hero-row { padding-left: 0; }
+  .countdown { grid-template-columns: auto 1fr; align-items: end; column-gap: 16px; max-width: 520px; }
+  .countdown .big { grid-row: span 2; font-size: 96px; }
+  .p-hero-row, .builder-head, .builder-grid, .gift-top, .gift-grid, .cal-head { grid-template-columns: minmax(0, 1fr); }
+  .giftlabel { margin-top: -110px; }
+  .gift-top { padding-bottom: 130px; }
+  .months { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+  .mo.next { margin-right: calc(-1 * var(--pad-x)); padding-right: var(--pad-x); }
+  .b-art { display: contents; }
+  #bCrate { order: 1; } .b-ctrl { order: 2; } .speccard { order: 3; margin-top: 0; }
+  .speccard::before, .speccard::after { display: none; }
+  .mo:nth-child(3) { border-left: 0; padding-left: 0; }
+  .mo:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .mo:nth-child(4) { padding-right: 0; }
+  .mo:nth-child(3) { padding-left: 0; }
+  .mo:nth-child(n+3) .d { font-size: 46px; }
+}
+@media (max-width: 600px) {
+  .p-hero h1 { font-size: clamp(50px, 14.4vw, 68px); }
+  .p-hero-row p { font-size: 17px; }
+  .countdown .big { font-size: 64px; }
+  .lying { --W: 130px; }
+  .lying .note { display: none; }
+  .tags { grid-template-columns: 1fr; }
+  .tag { grid-template-columns: auto 1fr auto; column-gap: 12px; align-items: baseline; }
+  .tag .pr { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; text-align: right; }
+  .tag .pr b { font-size: 24px; }
+  .tag .pj { grid-column: 1 / -1; }
+  .b-art svg.crate { width: calc((var(--n) * 92 + 56) / 608 * 100%); }
+  .speccard { padding: 16px 16px 12px; transform: rotate(-.8deg); }
+  .speccard dl { grid-template-columns: 1fr; }
+  .speccard dt { padding-bottom: 0; border-bottom: 0; }
+  .speccard dd { padding-top: 2px; }
+  .price .num { font-size: 104px; }
+  .bill .seg { display: flex; }
+  .bill .seg button { flex: 1; }
+  .gift-form .row2 { grid-template-columns: 1fr; }
+  .giftlabel { margin-top: -80px; padding: 20px 20px 18px; transform: rotate(-2deg); }
+  .giftlabel .gl-foot { grid-template-columns: 1fr; }
+  .months { grid-template-columns: minmax(0, 1fr); }
+  .mo, .mo.past, .mo:nth-child(3), .mo:nth-child(4) { grid-column: 1; grid-row: auto; padding: 20px 0 30px; border-left: 0; border-top: 1px solid var(--line); }
+  .mo.next { margin-inline: calc(-1 * var(--pad-x)); padding-inline: var(--pad-x); }
+  .mo.next .d { font-size: 76px; }
+  .ct p { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-in">
+    <a class="word" href="landing.html" aria-label="Brinehouse, home">Brinehouse<sup>LEIPZIG</sup></a>
+    <nav class="nav" aria-label="Main">
+      <a href="landing.html#now" data-nav="now">In the cellar now</a>
+      <a href="pricing.html" data-nav="share" aria-current="page">Cellar Share</a>
+      <a href="landing.html#workshops" data-nav="workshops">Workshops</a>
+      <a href="landing.html#visit" data-nav="visit">Visit</a>
+    </nav>
+    <a class="signin tlink" href="dashboard.html">Sign in</a>
+    <a class="btn btn-s mast-cta" href="pricing.html"><span class="b-l">Join the Cellar Share</span><span class="b-d">from €24</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet"><i aria-hidden="true"></i>Menu</button>
+  </div>
+  <div class="sheet" id="sheet" data-open="false">
+    <a class="sl" href="landing.html#now">In the cellar now <span>5 BATCHES</span></a>
+    <a class="sl" href="pricing.html">Cellar Share <span>FROM €24</span></a>
+    <a class="sl" href="landing.html#workshops">Workshops <span>NEXT SAT 12.12</span></a>
+    <a class="sl" href="landing.html#visit">Visit <span>FRI · SAT</span></a>
+    <a class="sl" href="dashboard.html">Sign in <span>MEMBERS</span></a>
+    <a class="btn" href="pricing.html"><span class="b-l">Join the Cellar Share</span><span class="b-d">from €24</span></a>
+  </div>
+  <div class="ticker" aria-label="Batches in the vault today">
+    <div class="wrap" style="display:flex;align-items:center;height:100%;width:100%;overflow:hidden">
+      <span class="ticker-lab lab"><span class="t-long">In the vault ·&nbsp;</span>08.12.26 · 13.6 °C</span>
+      <div class="ticker-track" aria-hidden="true">
+        <span><b>Napa kimchi No. 042</b><span class="mono">DAY 18 OF 21 · TASTING FRI</span></span><span><b>White miso No. 039</b><span class="mono">DAY 89 OF 90 · TASTING TOMORROW</span></span><span><b>Hot sauce No. 043</b><span class="mono">DAY 28 OF 42</span></span><span><b>Rye kvass No. 044</b><span class="mono">DAY 3 OF 5 · BOTTLING THU</span></span><span><b>Sauerkraut No. 041</b><span class="mono">JARRED · 176 JARS</span></span>
+        <span><b>Napa kimchi No. 042</b><span class="mono">DAY 18 OF 21 · TASTING FRI</span></span><span><b>White miso No. 039</b><span class="mono">DAY 89 OF 90 · TASTING TOMORROW</span></span><span><b>Hot sauce No. 043</b><span class="mono">DAY 28 OF 42</span></span><span><b>Rye kvass No. 044</b><span class="mono">DAY 3 OF 5 · BOTTLING THU</span></span><span><b>Sauerkraut No. 041</b><span class="mono">JARRED · 176 JARS</span></span>
+      </div>
+      <p class="sr">Napa kimchi No. 042, day 18 of 21. White miso No. 039, day 89 of 90. Hot sauce No. 043, day 28 of 42. Rye kvass No. 044, day 3 of 5. Sauerkraut No. 041, jarred.</p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="p-hero" id="share" data-day-label="01 / 04" data-day="0" data-chapter="The Cellar Share" aria-labelledby="h1">
+  <div class="wrap">
+    <p class="lab">The Cellar Share · since 2022 · ships from vault 2</p>
+    <div class="p-hero-top">
+      <h1 id="h1" class="statement inkfill" style="margin-top:18px">A crate of whatever tasted ready this&nbsp;month.</h1>
+      <div class="countdown" aria-label="Next crate in 30 days">
+        <span class="big">30</span>
+        <span class="lab">Days until the next crate</span>
+        <span class="t">Thu 07.01.27</span>
+      </div>
+    </div>
+    <div class="p-hero-row">
+      <p><b>On the first Thursday of every month we pack a pine crate with what Mira tasted ready that month.</b> Two, four or six jars, each with its batch number, salt, start and tasting date. You choose the size. You can skip any month until the Sunday before, 23:59.</p>
+    </div>
+  </div>
+  <div class="wrap lying" aria-hidden="false">
+    <p class="note lab">No. 041, tasted 24.11.26, is going into this crate</p>
+    <div class="jarbox" data-jar='{"id":"lie","kind":"kraut","no":"041","name":"SAUERKRAUT","sub":"2.0 % NACL · 500 G","w":200,"h":330,"level":0.9,"brine":0.93,"paint":1,"bubbles":4,"vb":[-4,-4,208,338],"aria":"Jar No. 041 lying on its side"}'></div>
+    <span class="ground"></span>
+  </div>
+</section>
+
+<section class="builder dark" id="sizes" data-day-label="02 / 04" data-day="0" data-chapter="Choose a size" aria-labelledby="h-sizes">
+  <div class="wrap">
+    <div class="builder-head">
+      <h2 id="h-sizes" class="chapter inkfill">You pick the size. Mira picks the&nbsp;jars.</h2>
+      <p>That is the deal, and it is the point: you get what is at its best this month, never a jar that waited on a shelf. Don't eat soy or chilli? Tell us once, and those jars are swapped.</p>
+    </div>
+    <div class="builder-grid">
+      <div class="b-art">
+        <div id="bCrate"></div>
+        <div class="speccard" id="spec" aria-live="polite"></div>
+      </div>
+      <div class="b-ctrl">
+        <div class="tags" role="radiogroup" aria-label="Crate size">
+          <button class="tag" type="button" role="radio" aria-checked="false" data-n="2"><span class="n">2 jars</span><span class="nm">Pantry</span><span class="pr"><b>€24</b>a month</span><span class="pj">€ 12.00 a jar</span></button>
+          <button class="tag" type="button" role="radio" aria-checked="true" data-n="4"><span class="n">4 jars</span><span class="nm">Household</span><span class="pr"><b>€42</b>a month</span><span class="pj">€ 10.50 a jar</span></button>
+          <button class="tag" type="button" role="radio" aria-checked="false" data-n="6"><span class="n">6 jars</span><span class="nm">Kitchen</span><span class="pr"><b>€58</b>a month</span><span class="pj">€ 9.67 a jar</span></button>
+        </div>
+        <div class="bill">
+          <div class="seg" role="group" aria-label="Billing">
+            <button type="button" aria-pressed="true" data-b="m">Monthly<small>cancel any month</small></button>
+            <button type="button" aria-pressed="false" data-b="y">Yearly<small>12 crates, pay 10</small></button>
+          </div>
+        </div>
+        <div class="price" aria-live="polite">
+          <span class="num" id="pNum"><sup>€</sup>42</span>
+          <span class="per"><b id="pPer">a month</b><span id="pSub">€ 10.50 a jar · shipping included</span></span>
+        </div>
+        <div class="b-cta">
+          <a class="btn" href="#" id="bCta"><span class="b-l">Start with January</span><span class="b-d" id="bCtaD">€42 · 07.01</span></a>
+          <span class="small">Paid by SEPA, card or PayPal. Members get 10 % off<br>workshops and the shop. First crate ships Thu 07.01.27.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="giftsec" id="gift" data-day-label="03 / 04" data-day="0" data-chapter="Give it" aria-labelledby="h-gift">
+  <div class="wrap gift-top">
+    <div>
+      <p class="lab">The Cellar Share as a gift</p>
+      <h2 id="h-gift" class="chapter" style="margin-top:14px">Giving it? Their name goes on the first label.</h2>
+    </div>
+    <div>
+      <p>Three, six or twelve crates, paid once. Nothing renews afterwards. They choose the month it starts, and the first crate carries a label with their name and your note.</p>
+      <blockquote class="mira">"I write every gift label by hand on the morning we pack. It is my favourite part of the first Thursday."<cite>Mira Hölzel, cellar master</cite></blockquote>
+    </div>
+  </div>
+  <div class="gift-band dark">
+    <div class="wrap gift-grid">
+      <div class="giftlabel" aria-live="polite" aria-label="Preview of the gift label">
+        <div class="gl-top"><span class="lab">Brinehouse · gift</span><span class="lab" id="glCount">3 crates · Household</span></div>
+        <p class="gl-for">For <span id="glName">Ilse</span>.</p>
+        <div class="gl-rule"></div>
+        <p class="gl-note" id="glNote">You always said the kraut at Oma's tasted different. Here are three months of finding out.</p>
+        <p class="gl-from">From <span id="glFrom">Jonas</span></p>
+        <div class="gl-foot"><span>FIRST CRATE 07.01.27</span><span id="glJars">4 JARS EACH</span><span>NO. 041 INSIDE</span></div>
+      </div>
+      <form class="gift-form" id="giftForm" novalidate>
+        <div class="row2">
+          <div class="field"><label for="gName">Their first name</label><div class="inp" id="gNameI"><input id="gName" maxlength="20" value="Ilse" autocomplete="off" aria-describedby="gNameM"></div><p class="help" id="gNameM">Printed large, as above. Up to 20 letters.</p></div>
+          <div class="field"><label for="gFrom">From</label><div class="inp"><input id="gFrom" maxlength="24" value="Jonas" autocomplete="off"></div></div>
+        </div>
+        <div class="field"><div class="count"><label for="gNote">Your note</label><span class="lab" id="gNoteC">92 / 160</span></div><div class="inp ta"><textarea id="gNote" maxlength="160" rows="3">You always said the kraut at Oma's tasted different. Here are three months of finding out.</textarea></div></div>
+        <div class="row2">
+          <div class="field"><span class="flab" id="gLenL">How many crates</span><div class="seg" role="group" aria-labelledby="gLenL"><button type="button" aria-pressed="true" data-g="3">3</button><button type="button" aria-pressed="false" data-g="6">6</button><button type="button" aria-pressed="false" data-g="12">12</button></div></div>
+          <div class="field"><span class="flab" id="gSzL">Jars per crate</span><div class="seg" role="group" aria-labelledby="gSzL"><button type="button" aria-pressed="false" data-s="2">2</button><button type="button" aria-pressed="true" data-s="4">4</button><button type="button" aria-pressed="false" data-s="6">6</button></div></div>
+        </div>
+        <div class="gift-total">
+          <span class="t" id="gTotal">€126<small>paid once</small></span>
+          <button class="btn" type="submit" id="gBtn"><span class="b-l">Give it</span><span class="b-d" id="gBtnD">€126</span></button>
+        </div>
+        <p class="gift-dead">For Christmas: order by <b>Sunday 20.12.26</b> and the printed card arrives by post before the 24th. An e-mail card can go out any time.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="cal" id="thursdays" data-day-label="04 / 04" data-day="0" data-chapter="First Thursdays" aria-labelledby="h-cal">
+  <div class="wrap cal-head">
+    <h2 id="h-cal" class="chapter inkfill">What went into December. What goes into January.</h2>
+    <p>Four first Thursdays, today in the middle of December. The questions people ask at the shop counter are pinned to the day they are about.</p>
+  </div>
+  <div class="ruler">
+    <div class="wrap months">
+      <article class="mo past" aria-labelledby="mo-dec">
+        <span class="lab" id="mo-dec"><span>December · shipped</span><span>4 jars</span></span>
+        <p class="d">03.12<small>Thu</small></p>
+        <span class="stamp" aria-hidden="true">DELIVERED</span>
+        <div class="cr"><div data-jar='{"id":"d038","kind":"kimchi","no":"038","name":"KIMCHI","w":120,"h":170,"level":0.66,"bubbles":1,"paint":1,"vb":[-3,-3,126,176]}'></div><div data-jar='{"id":"d040","kind":"kraut","no":"040","name":"CARAWAY","w":120,"h":170,"level":0.64,"bubbles":1,"paint":1,"vb":[-3,-3,126,176]}'></div><div class="b" data-jar='{"id":"d036","kind":"sauce","no":"036","name":"SAUCE","w":56,"h":170,"level":0.7,"bubbles":1,"paint":1,"vb":[-3,-3,62,176]}'></div><div data-jar='{"id":"d035","kind":"miso","no":"035","name":"MISO","w":120,"h":118,"level":0.78,"bubbles":1,"paint":1,"vb":[-3,-3,126,124]}'></div></div>
+        <ul class="jl">
+          <li><span class="mono">No. 038</span><span>Napa kimchi</span><small>2.5 % · tasted 03.11.26</small></li>
+          <li><span class="mono">No. 040</span><span>Caraway sauerkraut <span class="pinq" aria-hidden="true">03</span></span><small>2.0 % · tasted 11.11.26</small></li>
+          <li><span class="mono">No. 036</span><span>Hot sauce</span><small>3.5 % · tasted 27.10.26</small></li>
+          <li><span class="mono">No. 035</span><span>White miso</span><small>5.8 % · tasted 30.09.26</small></li>
+        </ul>
+        <p class="mark"><span class="mono">THU 07.01</span><span>The crate and its 4 jars go back with the January driver.<span class="pinq" aria-hidden="true">05</span></span></p>
+        <p class="mark"><span class="mono">SUN 20.12</span><span>Last day to give it with a printed card by post before the 24th.</span></p>
+        <div class="ct">
+          <div><h3><span class="ph">03</span>How long do the jars keep?</h3><p>Closed, in the fridge at 4–7 °C: sauerkraut and kimchi 6 months, miso and hot sauce 12 months, kvass 3 weeks. They slowly get more sour. The tasting date on the lid tells you where they started.</p></div>
+          <div><h3><span class="ph">05</span>What happens to the crate and the jars?</h3><p>Put the empty jars in the crate and leave it out on the next shipping day, 07.01; the driver takes it back. Each jar carries <b>€ 0.50 deposit</b>, credited to your next crate.</p></div>
+        </div>
+      </article>
+      <article class="mo next" aria-labelledby="mo-jan">
+        <span class="lab" id="mo-jan"><span>January · next · in 30 days</span><span id="calN">4 jars · planned</span></span>
+        <p class="d">07.01<small>Thu</small></p>
+        <div class="cr"><div data-jar='{"id":"j041","kind":"kraut","no":"041","name":"SAUERKRAUT","w":120,"h":170,"level":0.62,"bubbles":1,"paint":1,"vb":[-3,-3,126,176]}'></div><div data-jar='{"id":"j042","kind":"kimchi","no":"042","name":"KIMCHI","w":120,"h":170,"level":0.66,"bubbles":1,"paint":0.86,"vb":[-3,-3,126,176]}'></div><div class="b" data-jar='{"id":"j043","kind":"sauce","no":"043","name":"SAUCE","w":56,"h":170,"level":0.72,"bubbles":1,"paint":0.62,"vb":[-3,-3,62,176]}'></div><div data-jar='{"id":"j039","kind":"miso","no":"039","name":"WHITE MISO","w":120,"h":118,"level":0.78,"bubbles":1,"paint":0.95,"vb":[-3,-3,126,124]}'></div></div>
+        <ul class="jl">
+          <li><span class="mono">No. 041</span><span>Sauerkraut</span><small>2.0 % · tasted 24.11.26</small></li>
+          <li><span class="mono">No. 042</span><span>Napa kimchi <span class="pinq" aria-hidden="true">01</span></span><small>2.5 % · tasting Fri 11.12</small></li>
+          <li><span class="mono">No. 043</span><span>Hot sauce "Red Thursday"</span><small>3.5 % · ready 22.12</small></li>
+          <li><span class="mono">No. 039</span><span>White miso</span><small>5.8 % · tasting 09.12</small></li>
+        </ul>
+        <p class="when">Ships <b>Thu 07.01.27</b> with DHL GoGreen, arrives Friday<span class="pinq" aria-hidden="true">04</span>. Change or skip until <b>Sun 03.01.27, 23:59</b>.</p>
+        <div class="go">
+          <a class="btn" href="#sizes" id="calCta"><span class="b-l">Start with January</span><span class="b-d" id="calCtaD">€42 · 07.01</span></a>
+          <p>Household, monthly. Change the size above.</p>
+        </div>
+        <div class="ct">
+          <div><h3><span class="ph">01</span>Can I choose what is in my crate?</h3><p>No, and that is the good part: you get what tasted ready this month. You can <b>leave out</b> soy (miso), chilli (hot sauce, kimchi) or gluten (kvass) in your account; we swap those jars for another ferment.</p></div>
+          <div><h3><span class="ph">04</span>Does the crate survive the post?</h3><p>It ships Thursday in an insulated liner and arrives Friday. If a jar breaks, send us a photo and the next crate carries a replacement.</p></div>
+        </div>
+      </article>
+      <article class="mo" aria-labelledby="mo-feb">
+        <span class="lab" id="mo-feb"><span>February</span></span>
+        <p class="d">04.02<small>Thu</small></p>
+        <div class="ghost" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="when">Mira decides in January. Skip until <b>Sun 31.01</b><span class="pinq" aria-hidden="true">02</span></p>
+        <div class="ct">
+          <div><h3><span class="ph">02</span>I'm away in February. What now?</h3><p>Skip it in your account until Sunday 31.01, 23:59. Nothing is charged. You can also pause for up to three months.</p></div>
+        </div>
+      </article>
+      <article class="mo" aria-labelledby="mo-mar">
+        <span class="lab" id="mo-mar"><span>March</span></span>
+        <p class="d">04.03<small>Thu</small></p>
+        <div class="ghost" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="when">Skip or cancel until <b>Sun 28.02</b><span class="pinq" aria-hidden="true">06</span></p>
+        <div class="ct">
+          <div><h3><span class="ph">06</span>How do I cancel?</h3><p>Monthly: in your account, before any skip deadline. Yearly: within 30 days we refund the crates not yet shipped; after that the year runs out.</p></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+<nav class="daypill" data-open="false" aria-label="Chapters">
+  <button type="button" aria-expanded="false"><span class="dp-day">DAY 00</span><span class="sep" aria-hidden="true"></span><span class="dp-name">Cabbage, salt</span><span class="ticks" aria-hidden="true"></span></button>
+  <ol></ol>
+</nav>
+
+<footer class="foot dark">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h2>Find the number on your jar. Read its diary.</h2>
+        <form class="lookup" action="landing.html#diary" onsubmit="return false">
+          <label class="sr" for="foot-no">Batch number</label>
+          <div class="inp"><span class="pre">No.</span><input id="foot-no" inputmode="numeric" maxlength="3" placeholder="041" autocomplete="off"></div>
+          <button class="btn" type="submit"><span class="b-l">Read</span><span class="b-d">→</span></button>
+        </form>
+      </div>
+      <div>
+        <p class="lab" style="margin-bottom:14px">The cellar</p>
+        <ul>
+          <li>Hof C, Zschochersche Straße 59<br>04229 Leipzig-Plagwitz</li>
+          <li class="mono" style="font-size:13px">FRI 15–19 · SAT 11–17</li>
+          <li><a href="tel:+4934121930410">+49 341 2193 0410</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="lab" style="margin-bottom:14px">Go on</p>
+        <ul>
+          <li><a href="pricing.html">The Cellar Share, from € 24 a month</a></li>
+          <li><a href="pricing.html#gift">Give 3 crates, from € 72</a></li>
+          <li><a href="landing.html#workshops">Workshops, next Sat 12.12.26</a></li>
+          <li><a href="dashboard.html">Members: sign in</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="giant" aria-hidden="true">Brinehouse<span>.</span></p>
+  <div class="wrap foot-legal"><span>© 2026 Brinehouse · 212 batches logged since 2021</span><nav aria-label="Legal"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">AGB</a></nav></div>
+</footer>
+
+<script>
+/* Brinehouse drawn objects (method/imagery.md option 3): jars, bottles, crates, the shop jar, the bubble band.
+   Hairline engineering drawings in the blend's material: 1.25 px ink lines, construction lines, ferment colour
+   painted in with a ragged edge, label = flat panel with the batch number large. Inlined by build.py. */
+window.BH = (() => {
+  const C = { ink: '#1B0C09', ink2: '#5E5646', field: '#F3F1DA', raised: '#FAF9EC', sunk: '#E7E4C6', cons: '#B9B396', paprika: '#E25F05',
+    brine: '#E9E3B8', kraut: '#D9C37A', miso: '#CDB27A', kimchi: '#B8442A', sauce: '#E25F05', kvass: '#4A2312', cellarLid: '#3A2420', fresh: '#DCDDB0' };
+  const rng = (seed) => { let h = 1779033703; for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
+  const f = (n) => Math.round(n * 10) / 10;
+  const SHAPE = { kraut: 'jar', kimchi: 'jar', miso: 'low', sauce: 'bottle', kvass: 'flask', shop: 'jar' };
+
+  // outline path of a vessel of width w, height h (body bottom at h), offset o (inner wall)
+  function outline(shape, w, h, o = 0) {
+    if (shape === 'bottle' || shape === 'flask') {
+      const nw = shape === 'bottle' ? w * 0.3 : w * 0.32, nx = (w - nw) / 2, sh = shape === 'bottle' ? h * 0.42 : h * 0.4, top = shape === 'bottle' ? 22 : 22;
+      return `M${f(nx + o)} ${top + o} L${f(nx + o)} ${f(sh * .5)} C${f(nx + o)} ${f(sh * .9)} ${o} ${f(sh * .82)} ${o} ${f(sh + 10)} L${o} ${f(h - 10)} Q${o} ${f(h - o)} ${10 + o} ${f(h - o)} L${f(w - 10 - o)} ${f(h - o)} Q${f(w - o)} ${f(h - o)} ${f(w - o)} ${f(h - 10)} L${f(w - o)} ${f(sh + 10)} C${f(w - o)} ${f(sh * .82)} ${f(w - nx - o)} ${f(sh * .9)} ${f(w - nx - o)} ${f(sh * .5)} L${f(w - nx - o)} ${top + o} Z`;
+    }
+    const nw = shape === 'low' ? w * .78 : w * .66, nx = (w - nw) / 2, sy = shape === 'low' ? 52 : 68;
+    return `M${f(nx + o)} ${26 + o} L${f(nx + o)} ${36 + o} C${f(nx + o)} ${48 + o} ${o} ${50 + o} ${o} ${sy + o} L${o} ${f(h - 16)} Q${o} ${f(h - o)} ${16 + o} ${f(h - o)} L${f(w - 16 - o)} ${f(h - o)} Q${f(w - o)} ${f(h - o)} ${f(w - o)} ${f(h - 16)} L${f(w - o)} ${sy + o} C${f(w - o)} ${50 + o} ${f(w - nx - o)} ${48 + o} ${f(w - nx - o)} ${36 + o} L${f(w - nx - o)} ${26 + o} Z`;
+  }
+  function lid(shape, w, dark) {
+    if (shape === 'bottle' || shape === 'flask') {
+      const lw = w * (shape === 'bottle' ? .38 : .4), lx = (w - lw) / 2;
+      let s = `<rect x="${f(lx)}" y="6" width="${f(lw)}" height="16" rx="3"/>`;
+      for (let x = lx + 6; x < lx + lw - 3; x += 7) s += `<line x1="${f(x)}" y1="9" x2="${f(x)}" y2="19" stroke-width=".6"/>`;
+      return { rect: [lx, 6, lw, 16], s };
+    }
+    const lw = w * (shape === 'low' ? .82 : .72), lx = (w - lw) / 2;
+    let s = `<rect x="${f(lx)}" y="4" width="${f(lw)}" height="22" rx="3"/>`;
+    for (let x = lx + 6; x < lx + lw - 3; x += 7) s += `<line x1="${f(x)}" y1="7" x2="${f(x)}" y2="23" stroke-width=".6"/>`;
+    return { rect: [lx, 4, lw, 22], s };
+  }
+
+  /* jar(opts) -> svg string
+     kind, no, name, sub, w, h, level (0-1 of body height filled with ferment), brine (0-1 brine level), paint (0-1),
+     dark (lines in field colour), label (bool), cons (construction lines), pins [{x,y,hx,hy,n,t,side,live}], vb [x,y,w,h], cls, aria */
+  function pinsSvg(list, dark) {
+    const line = dark ? C.field : C.ink; let pins = '';
+    (list || []).forEach((p, i) => {
+      const tx = p.side === 'l' ? p.hx - 20 : p.hx + 20, anchor = p.side === 'l' ? 'end' : 'start', ex = p.side === 'l' ? p.hx + 14 : p.hx - 14;
+      pins += `<g class="pin" style="--d:${i}"><path class="stem" d="M${p.x} ${p.y} L${ex} ${p.hy} L${p.hx} ${p.hy}" fill="none" stroke="${line}" stroke-width="1"/><circle cx="${p.x}" cy="${p.y}" r="2.6" fill="${line}"/>` +
+        `<g class="head"><circle cx="${p.hx}" cy="${p.hy}" r="12" fill="${p.live ? C.paprika : (dark ? '#24100D' : C.raised)}" stroke="${p.live && dark ? C.paprika : line}" stroke-width="1.5"/><text x="${p.hx}" y="${p.hy + 3.8}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="10.5" font-weight="600" fill="${p.live ? C.ink : line}">${p.n}</text>` +
+        (p.t ? `<text x="${tx}" y="${p.hy + 4}" text-anchor="${anchor}" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="${p.fs || 11.5}" letter-spacing=".08em" fill="${line}">${p.t}</text>` : '') + `</g></g>`;
+    });
+    return pins;
+  }
+  function jar(o) {
+    const id = o.id || ('j' + Math.floor(Math.random() * 1e6)); const R = rng(id);
+    const shape = SHAPE[o.kind] || 'jar'; const w = o.w || 200, h = o.h || 330;
+    const line = o.dark ? C.field : C.ink; const col = o.color || C[o.kind] || C.kraut;
+    const level = o.level ?? .62, brine = o.brine ?? (level + .07);
+    const yS = f(h - (h - 70) * level), yB = f(h - (h - 70) * Math.min(.98, brine));
+    const paint = o.paint ?? 1;
+    const vb = o.vb || [-12, -12, w + 24, h + 24];
+    const L = lid(shape, w, o.dark);
+    let shreds = '', bubbles = '';
+    if (shape === 'jar' || shape === 'low') {
+      const n = Math.round(w * (h - yS) / 900);
+      for (let i = 0; i < n; i++) { const x = 8 + R() * (w - 16), y = yS + 10 + R() * (h - yS - 20), l = 4 + R() * 8, d = (R() - .5) * 14; shreds += `<path d="M${f(x)} ${f(y)} Q${f(x + l / 2)} ${f(y - 3)} ${f(x + l)} ${f(y + d * .4)}"/>`; }
+    }
+    const nb = o.bubbles ?? 7;
+    for (let i = 0; i < nb; i++) { const x = 10 + R() * (w - 20), y = yB + 6 + R() * Math.max(10, (h - yB) * .5); bubbles += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.2 + R() * 2.4)}"/>`; }
+    // ragged paint edge (dry brush from intruder v1), moved by paint progress
+    let rag = `M-20 ${h + 40} `; const steps = 18; for (let i = 0; i <= steps; i++) { rag += `L${f(-20 + i * (w + 40) / steps)} ${f(-12 + R() * 10)} `; } rag += `L${w + 20} ${h + 40} Z`;
+    const pTy = f((1 - paint) * (h + 40));
+    let cons = '';
+    if (o.cons) {
+      cons = `<g stroke="${o.dark ? '#5F534B' : C.cons}" stroke-width=".75" fill="none"><line x1="${w / 2}" y1="-10" x2="${w / 2}" y2="${h + 14}" stroke-dasharray="6 3 1 3"/><line x1="-30" y1="${h}" x2="${w + 30}" y2="${h}"/>`;
+      if (o.cons !== 'axis') for (let i = 0; i <= 10; i++) { const y = f(h - (h - 70) * i / 10); cons += `<line x1="${i % 5 ? -18 : -22}" y1="${y}" x2="-12" y2="${y}"/>`; }
+      cons += `</g>` + (o.cons === 'axis' ? '' : `<text x="-26" y="${h + 3}" text-anchor="end" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="7" fill="${o.dark ? '#7A6E62' : C.cons}">0</text><text x="-26" y="${f(h - (h - 70) * .5 + 3)}" text-anchor="end" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="7" fill="${o.dark ? '#7A6E62' : C.cons}">50</text>`);
+    }
+    // label
+    let lbl = '';
+    if (o.label !== false && o.no) {
+      const lw = shape === 'bottle' || shape === 'flask' ? w * .82 : w * .7, lx = (w - lw) / 2;
+      const ly = h * (o.ly ?? (shape === 'low' ? .38 : shape === 'jar' ? .45 : .56));
+      const lh = h * (o.lh ?? (shape === 'low' ? .46 : shape === 'jar' ? .34 : .26));
+      const big = Math.min(lw * .21, lh * .34);
+      lbl = `<g class="lbl"><rect x="${f(lx)}" y="${f(ly)}" width="${f(lw)}" height="${f(lh)}" fill="${C.raised}" stroke="${C.ink}" stroke-width="1"/>`;
+      if (lh > 60 && lw > 90) lbl += `<text x="${w / 2}" y="${f(ly + lh * .2)}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="${f(Math.max(6, lw * .062))}" letter-spacing=".12em" fill="${C.ink2}">BRINEHOUSE · LEIPZIG</text>`;
+      lbl += `<text x="${w / 2}" y="${f(ly + lh * (lh > 60 && lw > 90 ? .56 : .48))}" text-anchor="middle" font-family="Inter, Helvetica Neue, Arial, sans-serif" font-weight="800" letter-spacing="-.03em" font-size="${f(big)}" fill="${C.ink}">No.&#8202;${o.no}</text>`;
+      const ry = ly + lh * (lh > 60 && lw > 90 ? .63 : .57);
+      lbl += `<rect x="${f(w / 2 - lw * .24)}" y="${f(ry)}" width="${f(lw * .48)}" height="2" fill="${C.paprika}"/>`;
+      if (o.name) lbl += `<text x="${w / 2}" y="${f(ry + Math.max(9, lw * .075) + 4)}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="${f(Math.max(5.5, lw * .068))}" letter-spacing=".08em" fill="${C.ink}">${o.name}</text>`;
+      if (o.sub && lh > 60) lbl += `<text x="${w / 2}" y="${f(ry + Math.max(9, lw * .075) * 2 + 6)}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="${f(Math.max(5.5, lw * .058))}" letter-spacing=".06em" fill="${C.ink2}">${o.sub}</text>`;
+      lbl += `</g>`;
+    }
+    const pins = pinsSvg(o.pins, o.dark);
+    const inner = outline(shape, w, h, 6);
+    const open = o.inner ? `<g class="${o.cls || 'jar'}">` : `<svg class="${o.cls || 'jar'}" viewBox="${vb.join(' ')}" role="img" aria-label="${o.aria || `Drawing of jar No. ${o.no}`}" ${o.attrs || ''}>`;
+    return `${open}
+<defs><clipPath id="in-${id}"><path d="${inner}"/></clipPath><clipPath id="pt-${id}"><path class="ragged" data-t="${pTy}" d="${rag}" style="transform:translateY(${pTy}px)"/></clipPath></defs>
+${cons}
+<g class="paint" clip-path="url(#pt-${id})">
+ <path d="${outline(shape, w, h)}" fill="${C.brine}" opacity="${o.dark ? .1 : .5}"/>
+ <g clip-path="url(#in-${id})"><rect class="brine-r" x="-5" y="${yB}" width="${w + 10}" height="${f(h - yB + 5)}" fill="${C.brine}"/><rect class="solid-r" x="-5" y="${yS}" width="${w + 10}" height="${f(h - yS + 5)}" fill="${col}"/>
+ <g stroke="${C.ink}" stroke-opacity=".28" stroke-width=".9" fill="none" stroke-linecap="round">${shreds}</g></g>
+ <g fill="${o.dark ? C.cellarLid : C.sunk}">${L.s.replace(/<line[^>]*>/g, '')}</g>
+</g>
+<g class="line" fill="none" stroke="${line}" stroke-width="1.25" stroke-linejoin="round">
+ <path d="${outline(shape, w, h)}"/><path d="${inner}" stroke-width=".6" stroke-opacity=".55"/>${L.s}
+ <line class="brine-l" x1="6" y1="${yB}" x2="${w - 6}" y2="${yB}" stroke-width=".8" stroke-dasharray="3 3" clip-path="url(#in-${id})"/>
+ <g class="bubs" stroke-width=".8" clip-path="url(#in-${id})">${bubbles}</g>
+</g>
+${lbl}${pins}${o.inner ? '</g>' : '</svg>'}`;
+  }
+
+  /* shop jar: the generic jar from a supermarket shelf (beat 2). Grey, one date. */
+  function shopJar(o = {}) {
+    const w = 120, h = 190, id = 'shop';
+    return `<svg class="${o.cls || 'shopjar'}" viewBox="-60 -14 240 222" role="img" aria-label="Drawing of a supermarket jar whose label only says best before 03.2028">
+<g stroke="${C.cons}" stroke-width=".75"><line x1="-50" y1="${h}" x2="${w + 50}" y2="${h}"/></g>
+<path d="${outline('jar', w, h)}" fill="${C.sunk}" stroke="${C.ink2}" stroke-width="1.1"/>
+<g fill="none" stroke="${C.ink2}" stroke-width="1.1">${lid('jar', w).s}</g>
+<rect x="14" y="88" width="92" height="56" fill="${C.raised}" stroke="${C.ink2}" stroke-width=".9"/>
+<g fill="${C.line || '#D3CFB3'}"><rect x="24" y="98" width="72" height="5" fill="#D3CFB3"/><rect x="24" y="108" width="52" height="5" fill="#D3CFB3"/></g>
+<text x="60" y="128" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="6.6" letter-spacing=".06em" fill="${C.ink2}">BEST BEFORE</text>
+<text x="60" y="138" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="7.6" font-weight="600" letter-spacing=".06em" fill="${C.ink}">03.2028</text>
+</svg>`;
+  }
+
+  /* crate: front elevation of the returnable pine crate holding n jars in one row (2 / 4 / 6).
+     jars: [{kind,no,name}]; o.slots fixes the drawing width (so a 2-jar crate looks small next to a 6-jar one) */
+  function crate(o) {
+    const n = o.n || 4, cw = 92, W = n * cw + 28, H = 210, line = o.dark ? C.field : C.ink, id = o.id || 'cr';
+    const slots = o.slots || n, full = slots * cw + 28, ox = o.center ? (full - W) / 2 : 0;
+    const wood = o.dark ? '#2B1410' : '#EDE3BF', woodD = o.dark ? '#24100D' : '#E2D6AE';
+    let jars = '';
+    (o.jars || []).forEach((j, i) => {
+      const isB = j.kind === 'sauce' || j.kind === 'kvass'; const jw = isB ? 46 : (j.kind === 'miso' ? 84 : 76), jh = isB ? 196 : (j.kind === 'miso' ? 140 : 156);
+      const x = ox + 14 + i * cw + (cw - jw) / 2, y = H - 8 - jh;
+      jars += `<g class="cj" style="--k:${i}" transform="translate(${f(x)} ${f(y)})">` + jar({ id: id + 'j' + i, inner: true, dark: o.dark, kind: j.kind, no: j.no, name: j.name, w: jw, h: jh, level: j.level ?? .68, bubbles: 2, paint: j.paint ?? 1,
+        ly: isB ? .36 : (j.kind === 'miso' ? .3 : .28), lh: isB ? .22 : (j.kind === 'miso' ? .27 : .26) }) + `</g>`;
+    });
+    const grain = (x0, x1, y, k) => { let s = ''; const R = rng(id + k); for (let i = 0; i < 3; i++) { const yy = f(y + 5 + R() * 18), a = f(x0 + 16 + R() * (x1 - x0) * .5); s += `<path d="M${a} ${yy} q ${f((x1 - x0) * .14)} ${f(-1.5 + R() * 3)} ${f((x1 - x0) * .3)} 0"/>`; } return s; };
+    const X0 = ox, X1 = ox + W;
+    const svg = `<svg class="${o.cls || 'crate'}" viewBox="${(o.vb || [-14, -10, full + 28, H + 30]).join(' ')}" role="img" aria-label="${o.aria || `Drawing of a pine crate with ${n} jars`}">
+<line x1="-14" y1="${H}" x2="${full + 14}" y2="${H}" stroke="${o.dark ? '#5F534B' : C.cons}" stroke-width=".75"/>
+<g stroke="${line}" stroke-width="1.25" stroke-linejoin="round" fill="${woodD}">
+ <rect x="${X0 + 4}" y="${H - 104}" width="${W - 8}" height="16"/>
+</g>
+<g class="cjars">${jars}</g>
+<g stroke="${line}" stroke-width="1.25" stroke-linejoin="round" fill="${wood}">
+ <rect x="${X0}" y="${H - 78}" width="${W}" height="34"/><rect x="${X0}" y="${H - 38}" width="${W}" height="38"/>
+ <rect x="${X0 - 4}" y="${H - 112}" width="16" height="112"/><rect x="${X1 - 12}" y="${H - 112}" width="16" height="112"/>
+ <rect x="${f(X0 + W / 2 - 34)}" y="${H - 68}" width="68" height="13" rx="6.5" fill="${o.dark ? '#150706' : C.field}"/>
+ <g fill="none" stroke-width=".6" stroke-opacity=".45">${grain(X0, X1, H - 78, 'a')}${grain(X0, X1, H - 38, 'b')}</g>
+ <g fill="${line}" stroke="none"><circle cx="${X0 + 4}" cy="${H - 70}" r="1.6"/><circle cx="${X1 - 4}" cy="${H - 70}" r="1.6"/><circle cx="${X0 + 4}" cy="${H - 12}" r="1.6"/><circle cx="${X1 - 4}" cy="${H - 12}" r="1.6"/></g>
+</g>
+${pinsSvg(o.pins, o.dark)}
+${o.stamp ? `<text x="${f(X0 + W / 2)}" y="${H - 15}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="9.5" letter-spacing=".14em" fill="${line}">${o.stamp}</text>` : ''}
+</svg>`;
+    return svg;
+  }
+
+  /* bubble band: halftone dots that thin out upward (CO2 rising through brine) */
+  function bubbles(h = 150, pitch = 12, color = C.paprika) {
+    let defs = '', rects = ''; const rowsN = Math.ceil(h / pitch);
+    for (let i = 0; i <= rowsN; i++) { const y = h - (i + 1) * pitch, r = Math.max(.35, 4.6 * Math.pow(1 - i / rowsN, 1.6)); defs += `<pattern id="bb${i}" x="${i % 2 ? pitch / 2 : 0}" y="${y}" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"><circle cx="${pitch / 2}" cy="${pitch / 2}" r="${f(r)}" fill="${color}"/></pattern>`; rects += `<rect x="0" y="${y}" width="100%" height="${pitch}" fill="url(#bb${i})"/>`; }
+    return `<svg width="100%" height="${h}" aria-hidden="true"><defs>${defs}</defs><g class="drift">${rects}</g></svg>`;
+  }
+
+  function mount(root = document) {
+    root.querySelectorAll('[data-jar]').forEach((el) => { el.innerHTML = jar(JSON.parse(el.dataset.jar)); });
+    root.querySelectorAll('[data-crate]').forEach((el) => { el.innerHTML = crate(JSON.parse(el.dataset.crate)); });
+    root.querySelectorAll('[data-shopjar]').forEach((el) => { el.innerHTML = shopJar(); });
+    root.querySelectorAll('[data-bubbles]').forEach((el) => { el.innerHTML = bubbles(+el.dataset.bubbles || 150); });
+  }
+  return { jar, crate, shopJar, bubbles, mount, C };
+})();
+
+</script>
+<script>
+/* Brinehouse shared behaviour: ink-fill statements, day pill (scroll-spy counted in fermentation days),
+   reveal with fallback, mobile menu sheet. Inlined by build.py. */
+(() => {
+  document.documentElement.classList.add('js');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.BH_REDUCE = reduce;
+  if (window.BH) BH.mount();
+
+  // ink-fill: wrap words; words ink in as the statement crosses the viewport; finished at 55 % viewport
+  const fills = [...document.querySelectorAll('.inkfill')];
+  fills.forEach((el) => {
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((t) => { if (!t) return; if (/^\s+$/.test(t)) frag.append(t); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; frag.append(s); } });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && !n.classList.contains('w')) walk(n);
+    });
+    walk(el);
+    if (el.dataset.last) { const ws = el.querySelectorAll('.w'); ws[ws.length - 1].classList.add('last'); }
+  });
+  const inkAll = () => fills.forEach((f) => f.querySelectorAll('.w').forEach((w) => w.classList.add('inked')));
+  if (reduce) inkAll();
+
+  // reveal
+  const rvs = [...document.querySelectorAll('.rv')];
+  if (reduce) rvs.forEach((r) => r.classList.add('in'));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    rvs.forEach((r) => io.observe(r));
+    // fallback: anything above the viewport is shown, so fast scrolling never leaves blanks
+    addEventListener('scroll', () => rvs.forEach((r) => { if (r.getBoundingClientRect().top < innerHeight) r.classList.add('in'); }), { passive: true });
+  }
+
+  // day pill
+  const pill = document.querySelector('.daypill');
+  const chapters = [...document.querySelectorAll('[data-day]')];
+  if (pill && chapters.length) {
+    const btn = pill.querySelector('button'), list = pill.querySelector('ol'), dayEl = pill.querySelector('.dp-day'), nameEl = pill.querySelector('.dp-name'), ticks = pill.querySelector('.ticks');
+    const max = +(pill.dataset.max || 21);
+    if (ticks) for (let i = 1; i <= 21; i++) { const t = document.createElement('i'); if (i % 7 === 0) t.className = 'wk'; ticks.append(t); }
+    list.innerHTML = chapters.map((c) => `<li><a href="#${c.id}"><span class="mono">${c.dataset.dayLabel || 'DAY ' + c.dataset.day}</span><span>${c.dataset.chapter}</span></a></li>`).join('');
+    btn.addEventListener('click', () => { const o = pill.dataset.open === 'true'; pill.dataset.open = String(!o); btn.setAttribute('aria-expanded', String(!o)); });
+    list.addEventListener('click', () => { pill.dataset.open = 'false'; btn.setAttribute('aria-expanded', 'false'); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && pill.dataset.open === 'true') { pill.dataset.open = 'false'; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+    window.BH_setDay = (d, name) => {
+      dayEl.textContent = typeof d === 'string' && isNaN(+d) ? d : 'DAY ' + String(d).padStart(2, '0');
+      if (name) nameEl.textContent = name;
+      if (ticks) { const n = Math.max(0, Math.min(21, Math.round(+d / max * 21))); [...ticks.children].forEach((t, i) => { t.classList.toggle('on', i < n - 1); t.classList.toggle('cur', i === n - 1); }); }
+    };
+    let cur = null; let override = false; window.BH_dayOverride = (v) => { override = v; };
+    const spy = () => {
+      const y = innerHeight * .45; let act = chapters[0];
+      chapters.forEach((c) => { if (c.getBoundingClientRect().top <= y) act = c; });
+      if (act !== cur) {
+        cur = act;
+        list.querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + act.id)));
+      }
+      pill.classList.toggle('hide', scrollY < 160);
+      if (!override) BH_setDay(act.dataset.dayLabel || act.dataset.day, act.dataset.chapter);
+    };
+    window.BH_spy = spy; addEventListener('scroll', spy, { passive: true }); spy();
+    // the pill never sits on reading text: while a paragraph, list or table cell is under it, it tucks away
+    // (it stays visible while focused or open, so keyboard users keep it)
+    const READ = 'p, li, td, th, blockquote, figcaption, dd, dt, h1, h2, h3, label, .dataline';
+    let tq = 0;
+    const tuck = () => {
+      tq = 0; if (pill.dataset.open === 'true') { pill.classList.remove('tuck'); return; }
+      const r = pill.getBoundingClientRect(); if (!r.width) return;
+      pill.style.visibility = 'hidden';
+      let hit = false;
+      for (const fx of [.08, .5, .92]) for (const fy of [.2, .8]) {
+        const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+        if (el && !el.closest('.daypill, .mast, .foot .giant') && el.closest(READ)) hit = true;
+      }
+      pill.style.visibility = '';
+      pill.classList.toggle('tuck', hit);
+    };
+    addEventListener('scroll', () => { if (!tq) tq = requestAnimationFrame(tuck); }, { passive: true }); setTimeout(tuck, 60);
+  }
+
+  // ink-fill scroll link
+  if (!reduce && fills.length) {
+    const tick = () => {
+      const vh = innerHeight;
+      fills.forEach((f) => {
+        const r = f.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, (vh * .95 - r.top) / (vh * .4 + r.height * .5)));
+        const ws = f.querySelectorAll('.w');
+        ws.forEach((w, i) => w.classList.toggle('inked', i < Math.round(p * ws.length)));
+      });
+    };
+    addEventListener('scroll', tick, { passive: true }); tick();
+  }
+
+  // mobile menu sheet: opens above the ticker (z-index), Esc closes and returns focus, Tab is kept inside while open
+  const mb = document.querySelector('.menu-btn'), sheet = document.querySelector('.sheet');
+  if (mb && sheet) {
+    const setMenu = (o, back) => { mb.setAttribute('aria-expanded', String(o)); sheet.dataset.open = String(o); document.documentElement.classList.toggle('menu-open', o);
+      if (o) { const f = sheet.querySelector('a'); if (f) f.focus({ preventScroll: true }); } else if (back) mb.focus(); };
+    mb.addEventListener('click', () => setMenu(mb.getAttribute('aria-expanded') !== 'true', false));
+    addEventListener('keydown', (e) => {
+      if (sheet.dataset.open !== 'true') return;
+      if (e.key === 'Escape') { e.preventDefault(); setMenu(false, true); return; }
+      if (e.key === 'Tab') {
+        const items = [mb, ...sheet.querySelectorAll('a')]; const i = items.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+        else if (!e.shiftKey && (i === items.length - 1 || i === -1)) { e.preventDefault(); items[0].focus(); }
+      }
+    });
+    sheet.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false, false); });
+  }
+})();
+
+</script>
+<script>
+(() => {
+  const reduce = window.BH_REDUCE, $ = (s) => document.querySelector(s);
+  // builder: crate with pins on the drawing, the crate's label (spec card) carries the comparison
+  const PRICE = { 2: [24, 240, 'Pantry'], 4: [42, 420, 'Household'], 6: [58, 580, 'Kitchen'] };
+  const GOOD = { 2: 'trying it, one fridge shelf', 4: 'a kitchen that cooks every day', 6: 'cooks, a small restaurant pass, a big family' };
+  const JAN = [{ kind: 'kraut', no: '041', name: 'SAUERKRAUT', t: 'Sauerkraut' }, { kind: 'kimchi', no: '042', name: 'KIMCHI', t: 'Napa kimchi' }, { kind: 'sauce', no: '043', name: 'SAUCE', t: 'Hot sauce' }, { kind: 'miso', no: '039', name: 'MISO', t: 'White miso' }, { kind: 'kraut', no: '041', name: 'SAUERKRAUT', t: 'a second 041' }, { kind: 'kvass', no: '045', name: 'KVASS', t: 'Rye kvass 1 L' }];
+  let n = 4, bill = 'm';
+  const fmt = (v) => (Math.round(v * 100) / 100).toFixed(2);
+  const narrow = () => matchMedia('(max-width: 600px)').matches;
+  const render = (animate) => {
+    const [m, y, name] = PRICE[n];
+    const box = $('#bCrate'); box.style.setProperty('--n', n); box.parentElement.style.setProperty('--n', n);
+    const W = n * 92 + 28, H = 210, X1 = W, wide = !narrow(), hx = X1 + 38;
+    const pins = [
+      { x: X1 - 40, y: H - 150, hx, hy: H - 172, n: String(n), t: wide ? (n === 6 ? '5 JARS + 1 L KVASS' : n + ' JARS, MIRA PICKS') : '', fs: 12 },
+      { x: X1 - 4, y: H - 60, hx, hy: H - 104, n: '€', live: true, t: wide ? (bill === 'm' ? `€ ${m} A MONTH` : `€ ${y} A YEAR`) : '', fs: 12 },
+      { x: X1 - 60, y: H - 20, hx, hy: H - 36, n: 'Th', t: wide ? 'THU 07.01.27' : '', fs: 12 }];
+    box.innerHTML = BH.crate({ id: 'pc', n, dark: true, jars: JAN.slice(0, n), pins, vb: wide ? [-14, -10, W + 28 + 196, H + 30] : [-14, -10, W + 28 + 70, H + 30], stamp: `${name.toUpperCase()} · ${n} JARS · 07.01.27`, aria: `Drawing of the ${name} crate with ${n} jars; pins: ${n} jars, ${bill === 'm' ? m + ' euro a month' : y + ' euro a year'}, ships Thursday 07.01.27` });
+    const sv = box.querySelector('svg'); sv.classList.add('crate');
+    sv.style.width = wide ? `min(100%, calc(${W + 224} / 600 * 100%))` : `calc(${W + 98} / 650 * 100%)`;
+    $('#spec').innerHTML = `<div class="sc-top"><span class="lab" style="color:var(--ink)">Crate label · ${name}</span><span class="lab">${bill === 'm' ? 'Monthly' : 'Yearly'}</span></div>
+      <dl><div><dt>In the crate</dt><dd>${n === 6 ? '5 jars + 1 L rye kvass in season' : n + ' jars, 300 g to 500 g each'}</dd></div>
+      <div><dt>Monthly</dt><dd class="m">€ ${fmt(m)} · cancel any month</dd></div>
+      <div><dt>Yearly</dt><dd class="m">€ ${y} · 12 crates, pay 10 · € ${fmt(y / 12)} a crate</dd></div>
+      <div><dt>A jar costs</dt><dd class="m">€ ${fmt(m / n)}${n === 2 ? '' : ` · Pantry € 12.00`}</dd></div>
+      <div><dt>In January</dt><dd>${JAN.slice(0, n).map((j) => `<span class="mono" style="font-size:12px">${j.no}</span> ${j.t}`).join(' · ')}</dd></div>
+      <div><dt>Good for</dt><dd>${GOOD[n]}</dd></div>
+      ${n === 6 ? `<div class="more"><dt>More than six?</dt><dd>Tobias sells 5 kg tubs from the same batches, with the same log: tobias@brinehouse.de</dd></div>` : ''}</dl>`;
+    $('#pNum').innerHTML = `<sup>€</sup>${bill === 'm' ? m : y}`;
+    $('#pPer').textContent = bill === 'm' ? 'a month' : 'a year, 12 crates';
+    $('#pSub').textContent = bill === 'm' ? `€ ${fmt(m / n)} a jar · shipping included` : `€ ${fmt(y / 12)} a crate · 2 crates free`;
+    $('#bCtaD').textContent = bill === 'm' ? `€${m} · 07.01` : `€${y} · 07.01`;
+    $('#calCtaD').textContent = bill === 'm' ? `€${m} · 07.01` : `€${y} · 07.01`;
+    $('#calN').textContent = `${n} jars · planned`;
+    document.querySelector('.mo.next .go p').textContent = `${name}, ${bill === 'm' ? 'monthly' : 'yearly'}. Change the size above.`;
+    if (animate && !reduce) box.querySelectorAll('.cj').forEach((g, i) => g.animate([{ transform: g.getAttribute('transform') + ' translate(0 -40)', opacity: 0 }, { transform: g.getAttribute('transform'), opacity: 1 }], { duration: 320, delay: i * 60, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+  };
+  const tags = [...document.querySelectorAll('.tag')];
+  tags.forEach((t) => t.addEventListener('click', () => { tags.forEach((x) => x.setAttribute('aria-checked', String(x === t))); n = +t.dataset.n; render(true); }));
+  $('.tags').addEventListener('keydown', (e) => { const i = tags.findIndex((x) => x.getAttribute('aria-checked') === 'true'); const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 2 }[e.key]; if (k) { e.preventDefault(); const t = tags[(i + k) % 3]; t.click(); t.focus(); } });
+  document.querySelectorAll('.bill button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.bill button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); bill = b.dataset.b; render(false); }));
+  render(false);
+  let rzw = innerWidth; addEventListener('resize', () => { if ((rzw > 600) !== (innerWidth > 600)) render(false); rzw = innerWidth; });
+
+  // calendar tick ruler: every month column starts with one tick per day until the next first Thursday;
+  // today (Tue 08.12.26, day 5 of December's run) is the one live mark
+  [[35, 5], [28, -1], [28, -1], [28, -1]].forEach(([days, today], k) => {
+    const mo = document.querySelectorAll('.mo')[k]; const mt = document.createElement('div'); mt.className = 'mt'; mt.setAttribute('aria-hidden', 'true');
+    mt.innerHTML = Array.from({ length: days }, (_, d) => `<i class="${d === 0 ? 'th' : d % 7 === 0 ? 'wk' : ''}${d === today ? ' now' : ''}"></i>`).join('') + (today >= 0 ? `<span class="now-l" style="left:${(today / (days - 1) * 100).toFixed(1)}%">TODAY 08.12</span>` : '');
+    mo.prepend(mt);
+  });
+
+  // gift
+  let gn = 3, gs = 4;
+  const gUpd = () => {
+    const name = $('#gName').value.trim(); const t = gn * PRICE[gs][0];
+    $('#glName').textContent = name || '…'; $('#glFrom').textContent = $('#gFrom').value.trim() || '…';
+    $('#glNote').textContent = $('#gNote').value; $('#gNoteC').textContent = `${$('#gNote').value.length} / 160`;
+    $('#glCount').textContent = `${gn} crates · ${PRICE[gs][2]}`; $('#glJars').textContent = `${gs} JARS EACH`;
+    $('#gTotal').innerHTML = `€${t}<small>paid once</small>`; $('#gBtnD').textContent = `€${t}`;
+  };
+  ['#gName', '#gFrom', '#gNote'].forEach((s) => $(s).addEventListener('input', () => { if (s === '#gName') { $('#gNameI').classList.remove('err'); $('#gNameM').className = 'help'; $('#gNameM').textContent = 'Printed large, as above. Up to 20 letters.'; } gUpd(); }));
+  document.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); gn = +b.dataset.g; gUpd(); }));
+  document.querySelectorAll('[data-s]').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('[data-s]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); gs = +b.dataset.s; gUpd(); }));
+  $('#giftForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!$('#gName').value.trim()) { $('#gNameI').classList.add('err'); $('#gNameM').className = 'msg-err'; $('#gNameM').textContent = 'The label needs a name to print. Type their first name, or "you" if it is a surprise.'; $('#gName').focus(); return; }
+    const b = $('#gBtn'); b.setAttribute('aria-busy', 'true'); $('#gBtnD').innerHTML = '<span class="bub"><i></i><i></i><i></i></span>';
+    setTimeout(() => { b.removeAttribute('aria-busy'); $('#gBtnD').textContent = 'to checkout →'; }, 900);
+  });
+  gUpd();
+
+})();
+</script>
+</body>
+</html>

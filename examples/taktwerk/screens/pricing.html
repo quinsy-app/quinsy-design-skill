@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preise: Taktwerk für Physiotherapiepraxen</title>
+<meta name="description" content="Ein Preis pro Praxis, gestaffelt nach der Zahl der Therapeut:innen. Klein 69 €, Praxis 149 €, Zentrum 249 € im Monat. 30 Tage testen, Umzug inklusive.">
+<style>
+/* Taktwerk tokens. Source: design/blend/definition.md (sections 1-5). Values not in the blend are marked
+   "derived:" with their reason. Screens consume these variables only; a hex literal in a screen is a finding. */
+:root{
+  /* 1. palette (definition.md section 1) */
+  --field:#ffffff;            /* 56% page field */
+  --field-2:#f7f7f5;          /* 14% alternate bands, app canvas */
+  --ink:#121413;              /* 10% type, filled button, the one dark band */
+  --muted:#646a68;            /*  6% headline continuation, captions (5.52:1 on field) */
+  --line:#e3e5e3;             /*  3% hairlines, decorative only */
+  --line-strong:#868c8a;      /* input/checkbox borders (3.42:1) */
+  --accent:#1d5a4f;           /* pine: tile ground / selected / focus / italic word (no longer "now", see L1) */
+  --signal:#f0c43c;           /* Kachelgelb (lesson L1): the one signal, "jetzt". Fill only; ink on it 11.2:1, on pine 4.82:1, on ink 11.2:1; never text on light (1.66:1) */
+  --accent-tint:#dcebe5;      /* tile fill, chip fill, focus halo */
+  --accent-mid:#7fb3a3;       /* arc strokes on pine and on ink only; never text on white */
+  --warn:#9b4f12;             /* VO nearly used, missing signature. Revision 1: moved from #9a5b06 (h 64) to h 53, 37 deg and 0.32 L away from --signal so warning never reads as yellow (critic r1 #7); 5.96:1 on field, 5.56:1 on field-2 */
+  --danger:#b42318;           /* errors, expired VO, cancelled */
+  /* dark pairs (definition.md section 1, dark) */
+  --muted-dark:#a6aca9;
+  --line-dark:#2b2e2d;
+  --ink-2:#2b2e2d;            /* derived: primary button hover fill (definition.md control recipe names #2b2e2d) */
+  --danger-tint:#f9e4e2;      /* derived: error field ground for inline errors in the app (danger on it 5.39:1) */
+  --scrim:rgba(18,20,19,.42); /* derived: behind the mobile navigation sheet only */
+
+  /* 2. type */
+  --display:"Inter Display","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --fs-12:.75rem; --fs-14:.875rem; --fs-16:1rem; --fs-20:1.25rem; --fs-25:1.5625rem;
+  --fs-31:1.9375rem; --fs-39:2.4375rem; --fs-49:3.0625rem; --fs-61:3.8125rem;
+  --fs-hero:clamp(2.5rem,5.2vw,4.25rem);
+  --fs-head:clamp(1.75rem,3.2vw,2.5rem);
+  --lh-display:1.05; --lh-head:1.15; --lh-body:1.55; --lh-app:1.4;
+  --tr-display:-.025em; --tr-head:-.015em; --tr-chip:.01em;
+
+  /* 3. composition */
+  --col:1120px; --gut:24px; --gut-s:16px;
+  --takt:8px;
+  --band-calm:96px; --band-dense:48px;
+  --band-calm-s:64px; --band-dense-s:32px;
+  --r:6px; --r-chip:4px; --r-tile:0;
+  --shadow-float:0 1px 2px rgba(18,20,19,.06),0 8px 24px -12px rgba(18,20,19,.18);
+  --row:40px; --row-touch:48px;
+  --rail:232px;               /* designer.md: app left rail */
+  --inspector:360px;          /* derived: app right inspector width; fits the 180 px arc + 2 x 24 px padding + numbers */
+  --topbar:48px;              /* derived: CRAFT_FLOOR operate chrome budget 40-48 px */
+
+  /* 5. motion */
+  --t-ui:160ms; --t-reveal:320ms; --t-arc:700ms; --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* Taktwerk shared control language (definition.md section 4). Consumes tokens.css only. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--field);color:var(--ink);font:400 var(--fs-16)/var(--lh-body) var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+img,svg{display:block}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+span.num{white-space:nowrap}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-48px;z-index:50;background:var(--ink);color:var(--field);padding:8px 12px;border-radius:var(--r);font-size:var(--fs-14);transition:top var(--t-ui) var(--ease)}
+.skip:focus{top:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* type */
+h1,h2,h3,h4{font-family:var(--display);font-weight:600;text-wrap:balance}
+.h1{font-size:var(--fs-hero);line-height:var(--lh-display);letter-spacing:var(--tr-display)}
+.h2{font-size:var(--fs-head);line-height:var(--lh-head);letter-spacing:var(--tr-head);max-width:24ch}
+.h3{font-size:var(--fs-20);line-height:1.3;letter-spacing:-.01em}
+.cont{color:var(--muted)}
+.it{font-family:var(--display);font-style:italic;font-weight:300;color:var(--accent);letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:58ch}
+.cap{color:var(--muted);font-size:var(--fs-14);line-height:1.5;max-width:60ch}
+.cap b,.lead b{font-weight:600;color:var(--ink)}
+.folio{font:500 11px/1 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.chip-label{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-chip);background:var(--accent-tint);color:var(--accent);font:500 var(--fs-12)/1 var(--sans);letter-spacing:var(--tr-chip)}
+
+/* buttons: one filled (ink) + one ghost per view */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r);font:500 var(--fs-14)/1 var(--sans);border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color var(--t-ui) var(--ease),border-color var(--t-ui) var(--ease),transform var(--t-ui) var(--ease)}
+.btn .ar{width:14px;height:14px;flex:none;transition:transform var(--t-ui) var(--ease)}
+.btn-p{background:var(--ink);color:var(--field)}
+.btn-p:hover{background:var(--ink-2)}
+.btn-p:hover .ar{transform:translateX(2px)}
+.btn-g{background:var(--field);color:var(--ink);border-color:var(--line-strong)}
+.btn-g:hover{background:var(--field-2)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none}
+.btn[disabled] .ar{transform:none}
+.btn.is-busy{cursor:progress}
+.btn .spin{width:14px;height:14px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tact{background:none;border:0;cursor:pointer;font:500 var(--fs-14)/1.4 var(--sans);color:var(--ink);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color var(--t-ui) var(--ease)}
+.tact:hover{text-decoration-color:currentColor}
+@media (hover:none){.tact{text-decoration-color:var(--line-strong)}}
+
+/* fields */
+.field{display:block}
+.field label,.field .lbl{display:block;font:500 13px/1.3 var(--sans);margin-bottom:6px}
+.in{width:100%;height:40px;border:1px solid var(--line-strong);border-radius:var(--r);padding:0 12px;background:var(--field);font-size:var(--fs-14);color:var(--ink);transition:border-color var(--t-ui) var(--ease),box-shadow var(--t-ui) var(--ease)}
+textarea.in{height:auto;min-height:88px;padding:10px 12px;line-height:1.45;resize:vertical}
+.in::placeholder{color:var(--muted)}
+.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.in:disabled{background:var(--field-2);color:var(--muted);cursor:not-allowed}
+.in[aria-invalid="true"]{border-color:var(--danger)}
+.help{font-size:13px;line-height:1.4;color:var(--muted);margin-top:6px}
+.help.err{color:var(--danger);display:flex;gap:6px;align-items:flex-start}
+.help.err svg{flex:none;margin-top:1px}
+.help.err[hidden]{display:none}
+
+/* status chip (ref-3 donor) */
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:var(--r-chip);font:500 var(--fs-12)/1 var(--sans);background:var(--field);white-space:nowrap}
+.st i{width:6px;height:6px;border-radius:50%;flex:none;background:var(--ink)}
+.st i.now{background:var(--signal);box-shadow:0 0 0 1px var(--ink)} .st i.next{background:var(--accent)} .st i.warn{background:var(--warn)} .st i.bad{background:var(--danger)} .st i.open{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.st .c{font:500 11px/1 var(--mono);color:var(--muted)}
+
+/* now chip (lesson L1): the signal as a label. Yellow fill, ink text (11.2:1); never clickable, one per view */
+.nowc{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 7px;border-radius:var(--r-chip);background:var(--signal);color:var(--ink);font:600 11px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nowc b{font:600 11.5px/1 var(--sans)}
+
+/* segmented switch: never a pill */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);padding:2px;gap:2px;background:var(--field)}
+.seg button{height:30px;display:flex;align-items:center;gap:6px;padding:0 12px;font:500 13px/1 var(--sans);border-radius:var(--r-chip);color:var(--muted);background:none;border:0;cursor:pointer;transition:background-color var(--t-ui) var(--ease),color var(--t-ui) var(--ease)}
+.seg button:hover{color:var(--ink);background:var(--field-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--field)}
+
+/* ledger table */
+table.led{width:100%;border-collapse:collapse;font-size:13px}
+.led th{text-align:left;font:500 var(--fs-12)/1 var(--sans);color:var(--muted);padding:0 12px 10px 0;border-bottom:1px solid var(--line)}
+.led td{height:var(--row);border-bottom:1px solid var(--line);padding:0 12px 0 0}
+.led .r{text-align:right}
+
+/* tiles (intruder) */
+.t{position:relative;overflow:hidden}
+.t>svg{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:no-preference){
+  .draw path{stroke-dasharray:160;stroke-dashoffset:160;animation:draw var(--t-arc) ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+}
+
+/* tick comb: 5-minute ruler, taller every 15 and 60 */
+.comb{height:34px;background:
+  repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 96px) bottom/100% 34px no-repeat,
+  repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 24px) bottom/100% 20px no-repeat,
+  repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 8px) bottom/100% 10px no-repeat;border-bottom:1px solid var(--line)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* public chrome: ledger frame, masthead, bands, footer (designer.md device 1) */
+.frame{max-width:calc(var(--col) + 2px);margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line);position:relative}
+.band{border-bottom:1px solid var(--line);padding:var(--band-calm) 48px;position:relative}
+.band.dense{padding:var(--band-dense) 48px}
+.band.alt{background:var(--field-2)}
+.band-head{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:end}
+.band-head .cap{justify-self:start}
+
+.mast{display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--field);position:relative;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px/1 var(--display);letter-spacing:-.01em;text-decoration:none}
+.brand svg{width:22px;height:22px}
+.mast nav ul{display:flex;gap:4px;list-style:none}
+.mast nav a{display:block;padding:8px 10px;font-size:var(--fs-14);color:var(--ink-2);text-decoration:none;border-bottom:2px solid transparent;transition:color var(--t-ui) var(--ease),border-color var(--t-ui) var(--ease)}
+.mast nav a:hover{color:var(--ink);border-bottom-color:var(--line)}
+.mast nav a[aria-current="page"]{color:var(--ink);font-weight:500;border-bottom-color:var(--accent)}
+.mast .acts{display:flex;align-items:center;gap:16px}
+.menu-btn{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:var(--r);background:var(--field);cursor:pointer}
+.menu-btn svg{width:20px;height:20px}
+.sheet{display:none}
+
+.foot{border-top:0}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.foot-grid>div{padding:32px 24px;border-left:1px solid var(--line)}
+.foot-grid>div:first-child{border-left:0}
+.foot h4{font:500 var(--fs-12)/1 var(--sans);color:var(--muted);margin-bottom:14px;font-family:var(--sans)}
+.foot ul{list-style:none;display:grid;gap:10px;font-size:var(--fs-14)}
+.foot a{text-decoration:none;color:var(--ink-2)}
+.foot a:hover{text-decoration:underline;text-underline-offset:3px}
+.foot-base{display:flex;justify-content:space-between;gap:16px;padding:16px 24px;font-size:13px;color:var(--muted)}
+
+@media (max-width:1100px){.band{padding:var(--band-calm-s) 32px}.band.dense{padding:var(--band-dense-s) 32px}.band-head{grid-template-columns:1fr;gap:16px}}
+@media (max-width:900px){
+  .mast nav,.mast .acts .tact{display:none}
+  .menu-btn{display:inline-flex}
+  .sheet{display:block;position:absolute;left:-1px;right:-1px;top:64px;background:var(--field);border:1px solid var(--line);border-top:0;box-shadow:var(--shadow-float);padding:8px 16px 16px;z-index:19}
+  .sheet[hidden]{display:none}
+  .sheet ul{list-style:none}
+  .sheet a{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--line);text-decoration:none;font-size:var(--fs-16)}
+  .sheet a[aria-current="page"]{font-weight:600;box-shadow:inset 2px 0 0 var(--accent);padding-left:10px}
+  .sheet .sheet-acts{display:flex;gap:8px;margin-top:16px}
+  .sheet .sheet-acts .btn{flex:1;height:44px}
+  .foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot-grid>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--line)}
+  .foot-grid>div:nth-child(2){border-left:0}
+}
+@media (max-width:560px){
+  .band{padding:var(--band-calm-s) 16px}.band.dense{padding:var(--band-dense-s) 16px}
+  .mast{padding:0 16px;gap:12px}
+  .mast .acts .btn-g{height:44px}
+  .btn{height:44px}
+  .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .foot-grid>div{padding:24px 16px}
+  .foot-grid>div:nth-child(4){grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+  .foot-base{flex-direction:column;gap:4px;padding:16px}
+}
+
+
+/* 1 hook + sizer */
+.hook{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:end;padding-bottom:144px}
+.hook .h1{font-size:clamp(2.25rem,4.4vw,3.8125rem);max-width:15ch}
+.sizer{border:1px solid var(--line);border-radius:var(--r);padding:20px 20px 16px;background:var(--field)}
+.sizer label{display:flex;justify-content:space-between;align-items:baseline;font:500 var(--fs-14)/1.3 var(--sans)}
+.sizer output{font:500 var(--fs-31)/1 var(--mono)}
+.sizer input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;cursor:pointer;margin-top:8px}
+.sizer input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) 0 var(--p,33%),var(--line) var(--p,33%) 100%)}
+.sizer input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--field);border:1.5px solid var(--ink);margin-top:-8px;box-shadow:var(--shadow-float)}
+.sizer input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--accent-tint);border-color:var(--accent)}
+.sizer .track{position:relative;margin:0 10px} /* the range thumb centre runs from 10px to width-10px: every mark below is placed by value inside that inset (critic r2 #2) */
+.sizer .comb-s{height:12px;background:repeating-linear-gradient(90deg,var(--line-strong) 0 1px,transparent 1px calc(100%/15)) 0 0/calc(100% + 1px) 100%}
+.sizer .scale{position:relative;height:14px;font:500 11px/1 var(--mono);color:var(--muted);margin-top:6px}
+.sizer .scale span{position:absolute;left:calc((var(--v) - 1)/15*100%);transform:translateX(-50%)}
+.sizer .bands{position:relative;height:22px;margin-top:8px;border-top:1px solid var(--line)}
+.sizer .bands span{position:absolute;top:0;height:22px;left:calc((var(--a) - 1)/15*100%);width:calc((var(--b) - var(--a))/15*100%);border-left:1px solid var(--ink);padding:5px 0 0 6px;font:500 11px/1 var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden}
+.sizer .bands span.on{color:var(--ink);font-weight:600}
+/* lesson L1.2 'the plan that fits': the fitting band carries the signal (L1.1 at 390, where the chip is below the fold) */
+.sizer .bands span.on::before{content:"";position:absolute;left:0;right:0;top:-1px;height:4px;background:var(--signal);border-bottom:1px solid var(--ink)}
+.sizer .res{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:var(--fs-14)}
+.sizer .res b{font-weight:600}
+.sizer .res .num{font-size:var(--fs-16)}
+.bill{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.bill .cap{font-size:13px}
+
+/* 2 plans: ruled columns, tiles rise across the rule */
+.plans{padding:0 48px var(--band-calm);border-top:1px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:1fr 1.4fr 1fr;border-left:1px solid var(--line);border-right:1px solid var(--line);margin-top:-96px}
+.plan{border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--field);position:relative;transition:opacity var(--t-ui) var(--ease)}
+.plan:first-child{border-left:0}
+.plan .tile{height:144px;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.plan .tile svg{position:absolute;inset:0;width:100%;height:100%}
+.plan .body{padding:24px 24px 28px;display:flex;flex-direction:column;gap:16px;flex:1}
+.plan h2{font:600 var(--fs-25)/1.1 var(--display);letter-spacing:-.015em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.plan h2 .sz{font:500 var(--fs-14)/1 var(--mono);color:var(--muted);letter-spacing:0}
+.plan .price{font:500 var(--fs-49)/1 var(--mono);letter-spacing:-.03em;min-height:96px;display:flex;flex-direction:column;justify-content:flex-end}
+.plan.rec .price{font-size:var(--fs-61)}
+.plan .price small{font:400 var(--fs-14)/1.3 var(--sans);letter-spacing:0;color:var(--muted);display:block;margin-top:8px}
+.plan .was{font:400 13px/1.3 var(--sans);color:var(--muted);min-height:18px}
+.plan ul{list-style:none;border-top:1px solid var(--line)}
+.plan li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:var(--fs-14);color:var(--muted)}
+.plan li{white-space:nowrap}
+.plan li b{font-weight:500;color:var(--ink);text-align:right;font-family:var(--mono);font-size:13px}
+.plan .act{margin-top:auto;padding-top:8px;min-height:76px;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;align-items:flex-start}
+.plan .act .tact{height:36px;display:inline-flex;align-items:center}
+.plan .fit{position:absolute;z-index:2;top:-1px;left:-1px;right:-1px;height:5px;background:var(--signal);border-bottom:1px solid var(--ink);opacity:0;transition:opacity var(--t-ui) var(--ease)}
+.plan.is-fit .fit{opacity:1}
+.plan .fitlabel{display:inline-flex;align-items:center;align-self:flex-start;height:20px;padding:0 7px;border-radius:var(--r-chip);background:var(--signal);color:var(--ink);font:600 var(--fs-12)/1 var(--sans);visibility:hidden}
+.plan.is-fit .fitlabel{visibility:visible}
+.pgrid.is-over .plan{opacity:.45}
+.over{display:none;margin-top:20px;padding:16px 20px;border:1px solid var(--line);border-radius:var(--r);font-size:var(--fs-14);align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.over.on{display:flex}
+.pnote{margin-top:20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* 3 included + comparison */
+.inc-kick{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:12px;margin-bottom:28px}
+/* critic r2 #1: "what is included" is ONE sentence in the ledger, each item a ruled token with its footnote number */
+.inc-s{font:500 clamp(1.5rem,2.9vw,2.4rem)/1.42 var(--display);letter-spacing:-.015em;color:var(--muted);max-width:none;text-wrap:pretty}
+.inc-s b{color:var(--ink);font-weight:600;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+.inc-s sup{font:500 11px/1 var(--mono);color:var(--accent);vertical-align:super;margin-left:2px}
+.inc-notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;counter-reset:n;margin-top:36px;border-top:1px solid var(--line)}
+.inc-notes li{padding:14px 20px 14px 0;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);display:grid;grid-template-columns:22px 1fr}
+.inc-notes li::before{counter-increment:n;content:counter(n);font:500 11px/1.6 var(--mono);color:var(--accent)}
+.inc-notes .num{color:var(--ink)}
+.cmp{margin-top:64px}
+.cmp table{table-layout:fixed}
+.cmp th:first-child{width:38%}
+.cmp th{font-size:13px;color:var(--ink);padding-bottom:12px}
+.cmp th span{display:block;font:400 var(--fs-12)/1.3 var(--mono);color:var(--muted);margin-top:4px}
+.cmp td{font-size:var(--fs-14);color:var(--muted)}
+.cmp td:first-child{color:var(--ink)}
+.cmp td.v{font:500 13px/1 var(--mono);color:var(--ink)}
+.cmp td.v svg{width:16px;height:16px}
+.cmp td.no{color:var(--muted)}
+.cmp tr:hover td{background:var(--field-2)}
+.cmp .rec{background:var(--field-2)}
+.cmp-wrap{overflow-x:auto}
+
+/* 4 migration timeline on the comb */
+.move{padding:var(--band-calm) 0 0}
+.move .head{padding:0 48px}
+.move .head .h2{max-width:none}
+.move .head .cap{margin-top:14px;max-width:72ch}
+.tl{position:relative;margin-top:56px;border-top:1px solid var(--line)}
+.tl .comb{position:absolute;left:0;right:0;top:0;border-bottom:0;height:34px}
+.tl ol{list-style:none;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));position:relative;padding-top:34px}
+.tl li{position:relative;padding:16px 12px 32px 12px;border-left:1px solid var(--line);font-size:13px;color:var(--muted)}
+.tl li:first-child{border-left:0}
+.tl li.ev{grid-column:span var(--s,2)}
+.tl li.ev::before{content:"";position:absolute;left:-4px;top:-38px;width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.tl li.ev.go::before{left:-6px;top:-40px;width:11px;height:11px;background:var(--signal);box-shadow:0 0 0 1px var(--ink)}
+.tl .d{display:block;font:500 var(--fs-12)/1 var(--mono);color:var(--ink);margin-bottom:8px}
+.tl b{display:block;color:var(--ink);font-weight:500;margin-bottom:2px;font-size:var(--fs-14)}
+.who{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.who p{padding:20px 48px;font-size:var(--fs-14);color:var(--muted)}
+.who p+p{border-left:1px solid var(--line)}
+.who b{color:var(--ink);font-weight:500}
+
+/* 5 FAQ */
+.faq-kick{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.faq-kick h2{font:600 var(--fs-20)/1.2 var(--display)}
+.faq-kick .cap b{color:var(--ink)}
+.faq details{counter-increment:q}
+.faq-list{counter-reset:q}
+.faq summary::before{content:counter(q,decimal-leading-zero);font:500 var(--fs-12)/1 var(--mono);color:var(--muted);width:56px;flex:none}
+.faq summary span{flex:1}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font:500 var(--fs-20)/1.35 var(--display);letter-spacing:-.01em;transition:color var(--t-ui) var(--ease)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:var(--accent)}
+.faq summary svg{width:18px;height:18px;flex:none;color:var(--muted);transition:transform var(--t-ui) var(--ease)}
+.faq details[open] summary svg{transform:rotate(45deg)}
+.faq details p{padding:0 48px 24px 72px;color:var(--muted);max-width:64ch;font-size:var(--fs-16)}
+.faq details p b{color:var(--ink);font-weight:500}
+
+/* 6 invitation */
+.inv{padding-top:120px;padding-bottom:120px}
+.inv .h1{font-size:clamp(2.25rem,5vw,4rem);max-width:18ch}
+.inv .row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-top:32px;padding-top:20px;border-top:1px solid var(--line)}
+.inv .acts{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.strip{display:grid;grid-template-columns:3fr 8fr 15fr;border-bottom:1px solid var(--line);height:120px}
+.strip svg{width:100%;height:100%;display:block}
+.strip>div{position:relative;border-left:1px solid var(--line)}.strip>div:first-child{border-left:0}
+.strip span{position:absolute;right:10px;bottom:8px;font:500 11px/1 var(--mono);color:var(--ink);background:var(--field);padding:3px 5px;border-radius:3px}
+
+@media (max-width:1100px){
+  .plans{padding:0 32px var(--band-calm-s)}
+  .move .head{padding:0 32px}.who p{padding:20px 32px}
+  .tl ol{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .tl li.ev{grid-column:span 1}
+  .tl li.gap{display:none}
+}
+@media (max-width:900px){
+  .hook{grid-template-columns:1fr;gap:32px;padding-bottom:128px}
+  .pgrid{grid-template-columns:1fr;border:0;margin-top:-80px}
+  .plan{border:1px solid var(--line);border-top:0}
+  .plan:first-child{border-left:1px solid var(--line)}
+  .plan.rec{order:-1}
+  .plan .tile{height:112px}
+  .plan .fit{display:none} /* critic r2 / lessons L1.3: at one column the rule spans the full width; the chip alone marks the fit */
+  .plan .act{min-height:0}
+  .inc-notes{grid-template-columns:1fr 1fr}
+  .faq details p{padding-left:0}
+  .faq summary::before{width:40px}
+  .tl ol{grid-template-columns:1fr;padding-top:0}
+  .tl .comb{display:none}
+  .tl{margin-top:32px;margin-left:32px;border-top:0;border-left:1px solid var(--line)}
+  .tl li,.tl li:first-child{border-left:0;border-bottom:1px solid var(--line);padding:16px 32px 16px 24px}
+  .tl li.ev::before{left:-5px;top:20px}
+  .tl li.ev.go::before{left:-7px;top:18px} /* critic r1 #4: the switch-day dot sits on its own row */
+  .who{grid-template-columns:1fr}.who p+p{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:560px){
+  .hook{padding-bottom:112px}
+  .plans{padding:0 16px var(--band-calm-s)}
+  .plan .price,.plan.rec .price{font-size:var(--fs-39)}
+  .plan .act .btn{width:100%}
+  .plan .act{align-items:stretch}
+  .inc-notes{grid-template-columns:1fr}
+  .inc-s{font-size:1.375rem}
+  .faq summary{font-size:var(--fs-16)}
+  .inv{padding-top:80px;padding-bottom:80px}
+  .cmp table,.cmp thead,.cmp tbody{display:block}
+  .cmp .rec{padding-left:6px}
+  .cmp thead tr,.cmp tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+  .cmp thead th:first-child{display:none}
+  .cmp th:first-child{width:auto}
+  .cmp th span{display:none}
+  .cmp tbody tr{border-bottom:1px solid var(--line);padding:10px 0}
+  .cmp td{height:auto;border-bottom:0;padding:2px 0}
+  .cmp td:first-child{grid-column:1/-1;padding-bottom:6px}
+  .cmp td.v{line-height:1.3}
+  .move .head{padding:0 16px}.who p{padding:20px 16px}
+  .tl{margin-left:16px}
+  .tl li,.tl li:first-child{padding:16px 16px 16px 20px}
+  .faq details p{padding-right:0}
+  .strip{height:88px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="t-arcs" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--accent)"/><path d="M50 74L80 74A30 30 0 0 0 30.7 51Z" style="fill:var(--accent-mid)" opacity=".35"/><g fill="none" style="stroke:var(--accent-mid)"><path d="M90 74A40 40 0 0 0 10 74" stroke-width="1.6"/><path d="M90 74L83 74M89.4 67.1L85.9 67.7M87.6 60.3L84.3 61.5M84.6 54L78.6 57.5M80.6 48.3L78 50.5M75.7 43.4L73.5 46M70 39.4L66.5 45.4M63.7 36.4L62.5 39.7M56.9 34.6L56.3 38.1M50 34L50 41M43.1 34.6L43.7 38.1M36.3 36.4L37.5 39.7M30 39.4L33.5 45.4M24.3 43.4L26.5 46M19.4 48.3L22 50.5M15.4 54L21.4 57.5M12.4 60.3L15.7 61.5M10.6 67.1L14.1 67.7M10 74L17 74" stroke-width="1.2"/></g><g style="stroke:var(--accent-tint)" stroke-width="3" stroke-linecap="round"><path d="M50 74L94 74"/><path d="M50 74L21.7 40.3"/></g><circle cx="50" cy="74" r="4" style="fill:var(--accent-tint)"/><text x="50" y="86" text-anchor="middle" font-size="8" font-family="JetBrains Mono, monospace" font-weight="500" style="fill:var(--accent-tint)">130°</text></symbol>
+    <symbol id="t-arcs-tint" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--accent-tint)"/><g fill="none" style="stroke:var(--accent)"><path d="M86 86A70 70 0 0 0 16 16" stroke-width="1.4"/><path d="M86 86L80 86M84.9 73.8L82 74.4M81.8 62.1L79 63.1M76.6 51L71.4 54M69.6 41L67.3 42.9M61 32.4L59.1 34.7M51 25.4L48 30.6M39.9 20.2L38.9 23M28.2 17.1L27.6 20M16 16L16 22" stroke-width="1.1"/><path d="M64 86A48 48 0 0 0 40 44.4" stroke-width="3" stroke-dasharray="4 3"/><g stroke-width="1.2" opacity=".45"><path d="M16 86L78 86"/><path d="M16 86L69.7 55"/><path d="M16 86L16 24"/></g><path d="M16 86L49 28.8" stroke-width="3.2" stroke-linecap="round"/></g><circle cx="16" cy="86" r="4" style="fill:var(--accent)"/></symbol>
+    <symbol id="t-scallop" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--accent-tint)"/><path d="M10 69.2A40 40 0 0 1 15 50.7L26.4 57A27 27 0 0 0 23 69.5Z" style="fill:var(--accent)"/><path d="M15.7 49.3A40 40 0 0 1 29.3 35.7L36.1 46.9A27 27 0 0 0 26.9 56.1Z" style="fill:var(--accent)"/><path d="M30.7 35A40 40 0 0 1 49.2 30L49.5 43A27 27 0 0 0 37 46.4Z" style="fill:var(--accent)"/><path d="M50.8 30A40 40 0 0 1 69.3 35L63 46.4A27 27 0 0 0 50.5 43Z" style="fill:var(--accent)"/><path d="M70.7 35.7A40 40 0 0 1 84.3 49.3L73.1 56.1A27 27 0 0 0 63.9 46.9Z" style="fill:var(--field);stroke:var(--accent)" stroke-width="1.2"/><path d="M85 50.7A40 40 0 0 1 90 69.2L77 69.5A27 27 0 0 0 73.6 57Z" style="fill:var(--field);stroke:var(--accent)" stroke-width="1.2"/></symbol>
+    <symbol id="t-vo-form" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--accent-tint)"/><g transform="rotate(-5 54 60)"><rect x="18" y="12" width="76" height="104" style="fill:var(--field);stroke:var(--accent)" stroke-width="1.2"/><rect x="18" y="12" width="76" height="9" style="fill:var(--accent)"/><g fill="none" style="stroke:var(--accent)" stroke-width=".8"><rect x="24" y="27" width="6" height="8"/><rect x="31" y="27" width="6" height="8"/><rect x="38" y="27" width="6" height="8"/><rect x="45" y="27" width="6" height="8"/><rect x="52" y="27" width="6" height="8"/><rect x="59" y="27" width="6" height="8"/><rect x="66" y="27" width="6" height="8"/><path d="M24 42h40M24 47h28" style="stroke:var(--accent-mid)"/></g><rect x="24" y="52" width="34" height="13" fill="none" style="stroke:var(--accent)" stroke-width=".9"/><text x="27" y="61.5" font-size="7.5" font-family="JetBrains Mono, monospace" font-weight="500" style="fill:var(--ink)">17.11.</text><rect x="24" y="70" width="62" height="17" fill="none" style="stroke:var(--accent)" stroke-width="1.8"/><text x="28" y="81.5" font-size="9" font-family="JetBrains Mono, monospace" font-weight="600" style="fill:var(--accent)">28 Tage</text><path d="M24 95h52M24 101h36" fill="none" style="stroke:var(--accent-mid)" stroke-width=".8"/></g></symbol>
+    <symbol id="t-zettel" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--accent)"/><g transform="rotate(7 50 54)"><path d="M20 24l5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3 5 3 5-3v74H20Z" style="fill:var(--field)"/><g fill="none" style="stroke:var(--accent)" stroke-width="1.5" stroke-linecap="round"><path d="M27 38c5-3 9 2 14-1s8-2 12 1 9-3 14-1"/><path d="M27 50c6-2 10 2 16-1s9 1 15-1"/><path d="M27 62c4-2 9 3 13 0"/></g><text x="27" y="80" font-size="8" font-family="JetBrains Mono, monospace" font-weight="500" style="fill:var(--ink)">Flex 130°?</text></g><path d="M70 8v22a5 5 0 0 0 10 0V12a3 3 0 0 0-6 0v16" fill="none" style="stroke:var(--accent-mid)" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="t-vo-now" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--accent)"/><path d="M8 73.2A42 42 0 0 1 13.2 53.7L24.6 60A29 29 0 0 0 21 73.4Z" style="fill:var(--accent-tint)"/><path d="M14 52.3A42 42 0 0 1 28.3 38L35 49.2A29 29 0 0 0 25.2 59Z" style="fill:var(--accent-tint)"/><path d="M29.7 37.2A42 42 0 0 1 49.2 32L49.4 45A29 29 0 0 0 36 48.6Z" style="fill:var(--accent-tint)"/><path d="M50.8 32A42 42 0 0 1 70.3 37.2L64 48.6A29 29 0 0 0 50.6 45Z" style="fill:var(--accent-tint)"/><path d="M71.7 38A42 42 0 0 1 86 52.3L74.8 59A29 29 0 0 0 65 49.2Z" style="fill:var(--signal);stroke:var(--ink)" stroke-width="1"/><path d="M86.8 53.7A42 42 0 0 1 92 73.2L79 73.4A29 29 0 0 0 75.4 60Z" style="fill:none;stroke:var(--accent-tint)" stroke-width="1.2"/></symbol>
+    <symbol id="t-quarters" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--field)"/><path d="M18 30 C 40 20, 62 64, 84 72 C 70 84, 38 54, 18 30Z" style="fill:var(--accent-tint);stroke:var(--accent)" stroke-width="2.4" stroke-linejoin="round"/><g style="fill:var(--accent)"><rect x="8" y="22" width="14" height="14" rx="3" transform="rotate(-20 15 29)"/><rect x="80" y="66" width="14" height="14" rx="3" transform="rotate(-20 87 73)"/></g><g fill="none" style="stroke:var(--accent)" stroke-width="1" opacity=".5"><path d="M30 44 l4 -6M44 50 l4 -6M58 58 l4 -6"/></g></symbol>
+    <symbol id="t-half" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--accent)"/><path d="M50 100L94 100A44 44 0 0 0 6 100Z" style="fill:var(--accent-tint)"/><path d="M94 100L86 100M93.3 92.4L89.4 93.1M91.3 85L87.6 86.3M88.1 78L81.2 82M83.7 71.7L80.6 74.3M78.3 66.3L75.7 69.4M72 61.9L68 68.8M65 58.7L63.7 62.4M57.6 56.7L56.9 60.6M50 56L50 64M42.4 56.7L43.1 60.6M35 58.7L36.3 62.4M28 61.9L32 68.8M21.7 66.3L24.3 69.4M16.3 71.7L19.4 74.3M11.9 78L18.8 82M8.7 85L12.4 86.3M6.7 92.4L10.6 93.1M6 100L14 100" fill="none" style="stroke:var(--accent)" stroke-width="1.2"/><path d="M50 100L72 100A22 22 0 0 0 35.9 83.1Z" style="fill:var(--accent-mid)"/><path d="M50 100L24.3 69.4" style="stroke:var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="100" r="5" style="fill:var(--accent)"/></symbol>
+    <symbol id="t-dark" viewBox="0 0 100 100"><rect width="100" height="100" style="fill:var(--ink)"/><g fill="none" style="stroke:var(--accent-mid)"><path d="M92 100A92 92 0 0 0 0 8" stroke-width="1.4"/><path d="M92 100L85 100M91.6 92L88.7 92.2M90.6 84L87.6 84.5M88.9 76.2L82.1 78M86.5 68.5L83.6 69.6M83.4 61.1L80.7 62.4M79.7 54L73.6 57.5M75.4 47.2L72.9 49M70.5 40.9L68.2 42.8M65.1 34.9L60.1 39.9M59.1 29.5L57.2 31.8M52.8 24.6L51 27.1M46 20.3L42.5 26.4M38.9 16.6L37.6 19.3M31.5 13.5L30.4 16.4M23.8 11.1L22 17.9M16 9.4L15.5 12.4M8 8.4L7.8 11.3M0 8L0 15" stroke-width="1"/><path d="M64 100A64 64 0 0 0 0 36" stroke-width="1.2" opacity=".6"/><path d="M0 100L50.5 27.9" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="0" cy="100" r="6" style="fill:var(--accent-mid)"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="sig" viewBox="0 0 22 22"><rect width="22" height="22" rx="4" style="fill:var(--accent)"/><path d="M4 18 A14 14 0 0 1 18 4" fill="none" stroke-width="2.4" style="stroke:var(--accent-tint)"/><path d="M4 18 A8 8 0 0 1 12 10" fill="none" stroke-width="2.4" style="stroke:var(--accent-mid)"/></symbol>
+  </defs>
+</svg>
+
+<div class="frame">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="mast">
+  <a class="brand" href="landing.html" aria-label="Taktwerk, Startseite"><svg viewBox="0 0 22 22" aria-hidden="true"><use href="#sig"/></svg>Taktwerk</a>
+  <nav aria-label="Hauptnavigation"><ul>
+    <li><a href="landing.html#tag" data-nav="tag">Kalender</a></li>
+    <li><a href="landing.html#verordnungen" data-nav="vo">Verordnungen</a></li>
+    <li><a href="landing.html#doku" data-nav="doku">Doku</a></li>
+    <li><a href="landing.html#datenschutz" data-nav="ds">Datenschutz</a></li>
+    <li><a href="pricing.html" data-nav="preise" aria-current="page">Preise</a></li>
+  </ul></nav>
+  <div class="acts">
+    <a class="tact" href="today.html">Anmelden</a>
+    <a class="btn btn-g" href="landing.html#demo">Demo vereinbaren</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menü öffnen"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+  <div class="sheet" id="sheet" hidden>
+    <ul>
+      <li><a href="landing.html#tag" data-nav="tag">Kalender <svg width="16" height="16" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+      <li><a href="landing.html#verordnungen" data-nav="vo">Verordnungen <svg width="16" height="16" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+      <li><a href="landing.html#doku" data-nav="doku">Doku <svg width="16" height="16" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+      <li><a href="landing.html#datenschutz" data-nav="ds">Datenschutz <svg width="16" height="16" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+      <li><a href="pricing.html" data-nav="preise" aria-current="page">Preise <svg width="16" height="16" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+    </ul>
+    <div class="sheet-acts"><a class="btn btn-g" href="today.html">Anmelden</a></div>
+  </div>
+</header>
+
+<main id="main">
+
+    <section class="band hook" aria-labelledby="h-pr">
+    <div>
+      <span class="chip-label">Preise</span>
+      <h1 class="h1" id="h-pr" style="margin-top:16px">Ein Preis für die ganze <span class="it">Praxis.</span> <span class="cont">Nicht pro Kopf, nicht pro Patientin.</span></h1>
+      <p class="lead" style="margin-top:20px">Alle Module sind in jedem Plan. Der Preis richtet sich nur danach, wie viele Therapeut:innen bei Ihnen behandeln.</p>
+    </div>
+    <div>
+      <div class="sizer">
+        <label for="size">Wie viele Therapeut:innen behandeln bei Ihnen? <output id="size-out" for="size" class="num">6</output></label>
+        <input type="range" id="size" min="1" max="16" step="1" value="6" aria-valuetext="6 Therapeut:innen">
+        <div class="track" aria-hidden="true">
+          <div class="comb-s"></div>
+          <div class="scale"><span style="--v:1">1</span><span style="--v:3">3</span><span style="--v:8">8</span><span style="--v:15">15</span><span style="--v:16">15+</span></div>
+          <div class="bands"><span data-p="Klein" style="--a:1;--b:3.5">Klein</span><span data-p="Praxis" style="--a:3.5;--b:8.5">Praxis</span><span data-p="Zentrum" style="--a:8.5;--b:15.5">Zentrum</span><span data-p="over" style="--a:15.5;--b:16">+</span></div>
+        </div>
+        <div class="res" aria-live="polite"><span>Passend: <b id="res-plan">Praxis</b></span><span class="num" id="res-price">149 € im Monat</span></div>
+      </div>
+      <div class="bill">
+        <div class="seg" role="group" aria-label="Zahlweise">
+          <button type="button" aria-pressed="true" data-bill="month">Monatlich</button>
+          <button type="button" aria-pressed="false" data-bill="year">Jährlich</button>
+        </div>
+        <span class="cap">Jährlich zahlen: rund 15 % weniger.</span>
+      </div>
+    </div>
+  </section>
+
+    <section class="plans" id="plaene" aria-label="Pläne">
+    <div class="pgrid" id="pgrid">
+      <article class="plan" id="klein" data-min="1" data-max="3" data-m="69" data-y="59" aria-labelledby="p-klein">
+        <span class="fit" aria-hidden="true"></span>
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 300 144" preserveAspectRatio="xMidYMid slice" data-arcs="3" data-tone="tint"></svg></div>
+        <div class="body">
+          <span class="fitlabel">Passt zu Ihrer Praxis</span>
+          <h2 id="p-klein">Klein <span class="sz">1 bis 3</span></h2>
+          <div class="price"><span class="pv">69 €</span><small class="pu">pro Monat, netto</small></div>
+          <div class="was"></div>
+          <ul>
+            <li>Therapeut:innen <b>bis 3</b></li>
+            <li>SMS pro Monat <b>300</b></li>
+            <li>Standorte <b>1</b></li>
+            <li>Umzug Ihrer Daten <b>Importhilfe</b></li>
+            <li>Einführung im Team <b>Checkliste</b></li>
+          </ul>
+          <div class="act"><a class="tact" href="#start">Klein 30 Tage testen</a></div>
+        </div>
+      </article>
+      <article class="plan rec" id="praxis" data-min="4" data-max="8" data-m="149" data-y="127" aria-labelledby="p-praxis">
+        <span class="fit" aria-hidden="true"></span>
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 420 144" preserveAspectRatio="xMidYMid slice" data-arcs="8" data-tone="pine"></svg></div>
+        <div class="body">
+          <span class="fitlabel">Passt zu Ihrer Praxis</span>
+          <h2 id="p-praxis">Praxis <span class="sz">4 bis 8</span></h2>
+          <div class="price"><span class="pv">149 €</span><small class="pu">pro Monat, netto</small></div>
+          <div class="was"></div>
+          <ul>
+            <li>Therapeut:innen <b>bis 8</b></li>
+            <li>SMS pro Monat <b>800</b></li>
+            <li>Standorte <b>1</b></li>
+            <li>Umzug Ihrer Daten <b>übernehmen wir</b></li>
+            <li>Einführung im Team <b>60 Min. online</b></li>
+          </ul>
+          <div class="act"><a class="btn btn-p" href="#start">Praxis 30 Tage testen <svg class="ar" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="cap" style="font-size:13px">Ohne Zahlungsdaten. Endet von selbst.</span></div>
+        </div>
+      </article>
+      <article class="plan" id="zentrum" data-min="9" data-max="15" data-m="249" data-y="212" aria-labelledby="p-zentrum">
+        <span class="fit" aria-hidden="true"></span>
+        <div class="tile" aria-hidden="true"><svg viewBox="0 0 300 144" preserveAspectRatio="xMidYMid slice" data-arcs="15" data-tone="white"></svg></div>
+        <div class="body">
+          <span class="fitlabel">Passt zu Ihrer Praxis</span>
+          <h2 id="p-zentrum">Zentrum <span class="sz">9 bis 15</span></h2>
+          <div class="price"><span class="pv">249 €</span><small class="pu">pro Monat, netto</small></div>
+          <div class="was"></div>
+          <ul>
+            <li>Therapeut:innen <b>bis 15</b></li>
+            <li>SMS pro Monat <b>1.500</b></li>
+            <li>Standorte <b>bis 3</b></li>
+            <li>Umzug Ihrer Daten <b>übernehmen wir</b></li>
+            <li>Einführung im Team <b>60 Min. online</b></li>
+          </ul>
+          <div class="act"><a class="tact" href="#start">Zentrum 30 Tage testen</a></div>
+        </div>
+      </article>
+    </div>
+    <div class="over" id="over" role="status"><span><b>Mehr als 15 Therapeut:innen?</b> <span class="cont">Dafür machen wir ein Angebot nach Standorten und Team.</span></span><a class="tact" href="landing.html#demo">Angebot anfragen</a></div>
+    <div class="pnote"><span class="cap">Alle Preise netto zzgl. USt. Weitere SMS 0,09 € pro Stück. Nach dem Test wählen Sie monatlich oder jährlich, Zahlung per SEPA-Lastschrift oder Rechnung.</span></div>
+  </section>
+  <div class="comb" aria-hidden="true"></div>
+
+    <section class="band" id="inklusive" aria-labelledby="h-inc">
+    <div class="inc-kick"><span class="folio">In jedem Plan</span><span class="folio">kein Modul kostet extra</span></div>
+    <p class="inc-s" id="h-inc" role="heading" aria-level="2">Jeder Plan hat <b>den Kalender für alle Räume</b><sup>1</sup>, <b>die Verordnungen mit ihren Fristen</b><sup>2</sup>, <b>die Doku im Termin</b><sup>3</sup>, <b>SMS-Erinnerungen</b><sup>4</sup>, <b>den Export für die GKV-Abrechnung</b><sup>5</sup>, <b>die Tablet-App</b><sup>6</sup>, <b>Hilfe am Telefon</b><sup>7</sup> und <b>Server in Frankfurt</b><sup>8</sup>.</p>
+    <ol class="inc-notes">
+      <li><span>Therapeut:innen, Räume und Geräte, Tag und Woche.</span></li>
+      <li><span>Einheiten, 28-Tage-Beginn, 14-Tage-Unterbrechung, Zuzahlung.</span></li>
+      <li><span>Befund, Maßnahme, Reaktion, Textbausteine Ihrer Praxis.</span></li>
+      <li><span>Am Vortag, Absage per Antwort ABSAGEN.</span></li>
+      <li><span>Eine Datei je Kasse am Monatsende, für Ihre Abrechnungsstelle.</span></li>
+      <li><span>Im Browser und als App für iPad und Android-Tablets.</span></li>
+      <li><span>Mo bis Fr, 8 bis 18 Uhr, <span class="num">040 238 417 60</span>.</span></li>
+      <li><span>AV-Vertrag nach Art. 28 DSGVO, Zugriffe protokolliert.</span></li>
+    </ol>
+    <div class="cmp">
+      <h3 class="h3" style="margin-bottom:20px">Was sich zwischen den Plänen unterscheidet</h3>
+      <div class="cmp-wrap">
+      <table class="led">
+        <thead><tr><th scope="col">Leistung</th><th scope="col">Klein<span>1 bis 3</span></th><th scope="col" class="rec">Praxis<span>4 bis 8</span></th><th scope="col">Zentrum<span>9 bis 15</span></th></tr></thead>
+        <tbody>
+          <tr><td>Therapeut:innen</td><td class="v">3</td><td class="v rec">8</td><td class="v">15</td></tr>
+          <tr><td>SMS pro Monat</td><td class="v">300</td><td class="v rec">800</td><td class="v">1.500</td></tr>
+          <tr><td>Standorte</td><td class="v">1</td><td class="v rec">1</td><td class="v">3</td></tr>
+          <tr><td>Umzug Ihrer Daten</td><td class="v no">Importhilfe</td><td class="v rec">übernehmen wir</td><td class="v">übernehmen wir</td></tr>
+          <tr><td>Einführung im Team</td><td class="v no">Checkliste</td><td class="v rec">60 Min. online</td><td class="v">60 Min. online</td></tr>
+          <tr><td>Alle Module, Updates, Support</td><td class="v"><svg aria-label="enthalten"><use href="#i-check"/></svg></td><td class="v rec"><svg aria-label="enthalten"><use href="#i-check"/></svg></td><td class="v"><svg aria-label="enthalten"><use href="#i-check"/></svg></td></tr>
+          <tr><td>Preis pro Monat, monatlich</td><td class="v">69 €</td><td class="v rec">149 €</td><td class="v">249 €</td></tr>
+          <tr><td>Preis pro Monat, jährlich</td><td class="v">59 €</td><td class="v rec">127 €</td><td class="v">212 €</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+    <section class="band move alt" id="umzug" aria-labelledby="h-move">
+    <div class="head">
+      <h2 class="h2" id="h-move">Vierzehn Tage bis zum ersten Montag mit Taktwerk.</h2>
+      <p class="cap"><b>Das Terminbuch darf so lange mitlaufen.</b> Wir übernehmen Ihre Patientenliste, alle offenen Verordnungen mit den restlichen Einheiten und die Termine der nächsten acht Wochen. Aus Excel, CSV oder dem Export Ihrer bisherigen Software.</p>
+    </div>
+    <div class="tl">
+      <div class="comb" aria-hidden="true"></div>
+      <ol>
+        <li class="ev" style="--s:2"><span class="d">Tag 1</span><b>Export schicken</b>Sie senden Ihre Liste, wir prüfen sie am selben Tag.</li>
+        <li class="ev" style="--s:4"><span class="d">Tag 3</span><b>Testimport</b>Sie sehen Ihre eigenen Verordnungen in Taktwerk und geben sie frei.</li>
+        <li class="ev" style="--s:3"><span class="d">Tag 7</span><b>Einführung</b>60 Minuten online, Empfang und Therapie getrennt.</li>
+        <li class="ev go" style="--s:4"><span class="d">Tag 10</span><b>Umstellung</b>Am Wochenende. Montag früh läuft der Kalender.</li>
+        <li class="ev" style="--s:2"><span class="d">Tag 14</span><b>Nachfrage</b>Wir rufen an.</li>
+      </ol>
+    </div>
+    <div class="who">
+      <p><b>Klein:</b> Sie importieren selbst mit der Importhilfe und einer Checkliste. Wir prüfen den Testimport auf Anfrage.</p>
+      <p><b>Praxis und Zentrum:</b> Wir importieren für Sie und gehen den Testimport mit Ihnen am Telefon durch.</p>
+    </div>
+  </section>
+
+    <section class="band" id="faq" aria-labelledby="h-faq">
+    <div class="faq">
+      <div class="faq-kick"><h2 id="h-faq">Fragen vor dem Wechsel</h2><p class="cap"><b>Ihre Frage fehlt?</b> Rufen Sie an: <span class="num">040 238 417 60</span>.</p></div>
+      <div class="faq-list">
+        <details open><summary><span>Wie lange sind wir gebunden?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p><b>Monatlich zahlen:</b> zum Monatsende kündbar. <b>Jährlich zahlen:</b> zum Ende des Vertragsjahres. Der Test endet nach 30 Tagen von selbst, ohne Kündigung.</p></details>
+        <details><summary><span>Was passiert mit unseren Daten, wenn wir kündigen?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Sie können jederzeit alles als CSV und PDF exportieren: Patient:innen, Verordnungen, Notizen. Nach der Kündigung löschen wir Ihre Daten auf Anfrage nach 30 Tagen und bestätigen das schriftlich.</p></details>
+        <details><summary><span>Brauchen wir neue Geräte?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Nein. Taktwerk läuft im Browser am Empfang und als App auf iPad und Android-Tablets, die Sie schon haben.</p></details>
+        <details><summary><span>Rechnet Taktwerk mit den Krankenkassen ab?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Nein. Taktwerk bereitet die Daten je Verordnung auf und erzeugt die Exportdatei für Ihre Abrechnungsstelle. Die Abrechnung selbst läuft weiter über Ihre Abrechnungsstelle.</p></details>
+        <details><summary><span>Wer sieht die Behandlungsnotizen?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Therapeut:innen sehen die Notizen ihrer Patient:innen, die Praxisinhaberin alle. Der Empfang sieht Termine und Verordnungen, keine Befunde. Jeder Lesezugriff wird protokolliert.</p></details>
+        <details><summary><span>Was kosten SMS über das Kontingent hinaus?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>0,09 € pro SMS, netto. Eine Praxis mit 6 Therapeut:innen und rund 180 Terminen pro Woche verschickt etwa 780 Erinnerungen im Monat und bleibt im Plan Praxis im Kontingent.</p></details>
+        <details><summary><span>Wir wechseln mitten im Quartal. Geht das?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Ja. Offene Verordnungen kommen mit ihren bereits erbrachten Einheiten herüber, so zählt der Bogen an der richtigen Stelle weiter.</p></details>
+      </div>
+    </div>
+  </section>
+
+    <section class="band inv" id="start" aria-labelledby="h-start">
+    <h2 class="h1" id="h-start">30 Tage testen, mit Ihren eigenen Terminen.</h2>
+    <div class="row">
+      <p class="cap">Ohne Zahlungsdaten, ohne Kündigung. Lieber erst sehen? In der Demo zeigen wir Taktwerk mit zwei Ihrer Verordnungen.</p>
+      <div class="acts"><a class="btn btn-g" href="#">Test starten</a><a class="tact" href="landing.html#demo">Demo vereinbaren</a></div>
+    </div>
+  </section>
+    <div class="strip" aria-hidden="true">
+    <div><svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" data-arcs="3" data-tone="tint"></svg><span>3</span></div>
+    <div><svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" data-arcs="8" data-tone="pine"></svg><span>8</span></div>
+    <div><svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMid slice" data-arcs="15" data-tone="white"></svg><span>15</span></div>
+  </div>
+</main>
+<div class="comb" aria-hidden="true"></div>
+<footer class="foot">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="landing.html"><svg viewBox="0 0 22 22" aria-hidden="true"><use href="#sig"/></svg>Taktwerk</a>
+      <p class="cap" style="margin-top:14px;max-width:36ch">Termine, Verordnungen und Behandlungsnotizen für Physiotherapiepraxen mit 2 bis 15 Therapeut:innen.</p>
+    </div>
+    <div><h4>Produkt</h4><ul><li><a href="landing.html#tag">Kalender</a></li><li><a href="landing.html#verordnungen">Verordnungen</a></li><li><a href="landing.html#doku">Doku</a></li><li><a href="pricing.html">Preise</a></li></ul></div>
+    <div><h4>Vertrauen</h4><ul><li><a href="landing.html#datenschutz">Datenschutz</a></li><li><a href="#">AV-Vertrag</a></li><li><a href="#">Impressum</a></li><li><a href="#">AGB</a></li></ul></div>
+    <div><h4>Kontakt</h4><ul><li><a href="mailto:hallo@taktwerk.de">hallo@taktwerk.de</a></li><li><a href="tel:+494023841760" class="num">040 238 417 60</a></li><li>Mo bis Fr, 8 bis 18 Uhr</li></ul></div>
+  </div>
+  <div class="foot-base"><span>Taktwerk GmbH, Hamburg-Altona</span><span>Preise netto zzgl. USt.</span></div>
+</footer>
+
+</div>
+<script>
+// public chrome: mobile menu (aria-expanded mutates real state), Escape closes
+(function(){
+  const b=document.querySelector('.menu-btn'), s=document.getElementById('sheet');
+  if(!b||!s) return;
+  const set=o=>{b.setAttribute('aria-expanded',String(o));b.setAttribute('aria-label',o?'Menü schließen':'Menü öffnen');b.querySelector('use').setAttribute('href',o?'#i-x':'#i-menu');s.hidden=!o;};
+  b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!s.hidden){set(false);b.focus();}});
+  s.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
+})();
+
+// plan tiles that count: N concentric quarter arcs from the bottom-left corner (splice 3)
+document.querySelectorAll('svg[data-arcs]').forEach(svg=>{
+  const n=+svg.dataset.arcs, tone=svg.dataset.tone, [,,W,H]=svg.getAttribute('viewBox').split(' ').map(Number);
+  const bg={pine:'var(--accent)',tint:'var(--accent-tint)',white:'var(--field)'}[tone];
+  const st={pine:'var(--accent-mid)',tint:'var(--accent)',white:'var(--accent)'}[tone];
+  const max=Math.hypot(W,H)*.92, step=max/(n+1);
+  let out=`<rect width="${W}" height="${H}" style="fill:${bg}"/><g class="draw" fill="none" stroke-width="${n>10?3:4}" style="stroke:${st}">`;
+  for(let i=1;i<=n;i++){const r=step*i;out+=`<path d="M0 ${H-r} A${r} ${r} 0 0 1 ${r} ${H}"/>`;}
+  out+=`</g><circle cx="0" cy="${H}" r="${step*.45}" style="fill:${st}"/>`;
+  svg.innerHTML=out;
+});
+// sizer + billing switch
+(function(){
+  const r=document.getElementById('size'), o=document.getElementById('size-out'), plans=[...document.querySelectorAll('.plan')],
+    grid=document.getElementById('pgrid'), over=document.getElementById('over'), rp=document.getElementById('res-plan'), rpr=document.getElementById('res-price');
+  let bill='month';
+  const upd=()=>{
+    const n=+r.value, isOver=n>15;
+    o.textContent=isOver?'15+':n; r.style.setProperty('--p',((n-1)/15*100)+'%');
+    r.setAttribute('aria-valuetext',isOver?'mehr als 15 Therapeut:innen':n+' Therapeut:innen');
+    let fit=null;
+    plans.forEach(p=>{const f=!isOver&&n>=+p.dataset.min&&n<=+p.dataset.max;p.classList.toggle('is-fit',f);if(f)fit=p;
+      p.querySelector('.pv').textContent=(bill==='year'?p.dataset.y:p.dataset.m)+' €';
+      p.querySelector('.pu').textContent=bill==='year'?'pro Monat, jährlich bezahlt, netto':'pro Monat, netto';
+      p.querySelector('.was').textContent=bill==='year'?'statt '+p.dataset.m+' € bei monatlicher Zahlung':'';});
+    grid.classList.toggle('is-over',isOver); over.classList.toggle('on',isOver);
+    rp.textContent=isOver?'individuelles Angebot':fit.querySelector('h2').firstChild.textContent.trim();
+    document.querySelectorAll('.bands span').forEach(b=>b.classList.toggle('on',b.dataset.p===(isOver?'over':rp.textContent)));
+    rpr.textContent=isOver?'auf Anfrage':(bill==='year'?fit.dataset.y:fit.dataset.m)+' € im Monat';
+  };
+  r.addEventListener('input',upd);
+  document.querySelectorAll('[data-bill]').forEach(b=>b.addEventListener('click',()=>{bill=b.dataset.bill;document.querySelectorAll('[data-bill]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));upd();}));
+  upd();
+})();
+</script>
+</body>
+</html>

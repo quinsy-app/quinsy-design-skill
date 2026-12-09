@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taktwerk · Blend-Board</title>
+<style>
+:root{
+  --field:#ffffff; --field-2:#f7f7f5; --ink:#121413; --ink-2:#2b2e2d; --muted:#646a68; --line:#e3e5e3; --line-strong:#868c8a;
+  --accent:#1d5a4f; --signal:#f0c43c; --accent-tint:#dcebe5; --accent-mid:#7fb3a3; --warn:#9a5b06; --danger:#b42318;
+  --muted-dark:#a6aca9; --line-dark:#2b2e2d;
+  --display:"Inter Display","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --col:1120px; --gut:24px; --r:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--field);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* the ledger frame */
+.frame{max-width:calc(var(--col) + 2px);margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line);position:relative}
+.band{border-bottom:1px solid var(--line);padding:96px 48px}
+.band.dense{padding:48px}
+.band.alt{background:var(--field-2)}
+.chip-label{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:var(--accent-tint);color:var(--accent);font:500 12px/1 var(--sans);letter-spacing:.01em}
+.folio{font:500 11px/1 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance}
+.h2{font-size:clamp(1.75rem,3.2vw,2.5rem);line-height:1.15;letter-spacing:-.015em;max-width:24ch}
+.h2 .cont,.h1 .cont{color:var(--muted)}
+.it{font-family:var(--display);font-style:italic;font-weight:300;color:var(--accent);letter-spacing:-.01em}
+p.lead{color:var(--muted);max-width:58ch;margin-top:14px}
+.cap b{font-weight:600;color:var(--ink)} .cap{color:var(--muted);font-size:14px;line-height:1.5}
+
+/* tick comb: 5-minute ruler */
+.comb{height:34px;border-bottom:1px solid var(--line);background:
+  repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 96px) bottom/100% 34px no-repeat,
+  repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 24px) bottom/100% 20px no-repeat,
+  repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 8px) bottom/100% 10px no-repeat}
+
+/* masthead */
+.mast{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px/1 var(--display);letter-spacing:-.01em}
+.brand svg{display:block}
+.mast nav{display:flex;gap:28px;font-size:14px;color:var(--ink-2)}
+.mast .acts{display:flex;gap:8px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r);font:500 14px/1 var(--sans);border:1px solid transparent;cursor:pointer;text-decoration:none;transition:background .16s ease-out,transform .16s ease-out}
+.btn .ar{transition:transform .16s ease-out}
+.btn-p{background:var(--ink);color:#fff}
+.btn-p:hover,.btn-p.is-hover{background:var(--ink-2)} .btn-p:hover .ar,.btn-p.is-hover .ar{transform:translateX(2px)}
+.btn-g{background:#fff;color:var(--ink);border-color:var(--line-strong)}
+.btn-g:hover,.btn-g.is-hover{background:var(--field-2)}
+.btn:focus-visible,.btn.is-focus{outline:2px solid var(--accent);outline-offset:2px}
+.btn[disabled],.btn.is-dis{opacity:.45;cursor:not-allowed}
+.btn.is-active{transform:translateY(1px)}
+.tact{font:500 14px/1 var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
+
+/* hero mosaic (splice 1) */
+.hero{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(150px,auto);margin:0 -1px;position:relative}
+.hero>*{min-width:0}
+.t{position:relative;overflow:hidden}
+.t svg.pat{position:absolute;inset:0;width:100%;height:100%;display:block}
+.t-text{grid-column:2/span 3;grid-row:1/span 2;background:var(--field);padding:44px 40px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line);border-width:0 1px}
+.h1{font-size:clamp(2.4rem,4.6vw,4rem);line-height:1.04;letter-spacing:-.028em}
+.live{display:block;font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:22px}
+.live .dot{display:inline-block;margin-right:9px;vertical-align:0;width:8px;height:8px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 1px var(--ink)}
+.live .num{color:var(--ink)}
+/* L1 signal: yellow means "jetzt"; fill only, ink on it, ink edge on light */
+.nowc{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 7px;border-radius:4px;background:var(--signal);color:var(--ink);font:600 11px/1 var(--mono);font-variant-numeric:tabular-nums}
+.nowc b{font:600 11.5px/1 var(--sans)}
+.st i.sig{background:var(--signal);box-shadow:0 0 0 1px var(--ink)}
+.hero .ctas{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+.t-cal{grid-column:5/span 2;grid-row:2/span 2;background:var(--field-2);border-left:1px solid var(--line);padding:18px}
+.bleed-l{position:absolute;right:100%;top:0;width:min(160px,calc((100vw - 1122px)/2));height:100%}
+.bleed-r{position:absolute;left:100%;top:0;width:min(160px,calc((100vw - 1122px)/2));height:100%}
+
+/* mini calendar */
+.cal{background:#fff;border:1px solid var(--line);border-radius:var(--r);font-size:12px;overflow:hidden;box-shadow:0 1px 2px rgba(18,20,19,.06),0 8px 24px -12px rgba(18,20,19,.18)}
+.cal-h{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:500}
+.cal-g{display:grid;grid-template-columns:38px repeat(3,1fr);position:relative}
+.cal-g .hd{padding:7px 8px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-g .tm{font:500 10px/1 var(--mono);color:var(--muted);padding:6px 6px 0;height:44px;border-top:1px solid var(--line)}
+.cal-g .cl{border-left:1px solid var(--line);border-top:1px solid var(--line);height:44px;position:relative}
+.ap{position:absolute;z-index:2;left:4px;right:4px;border-radius:4px;padding:4px 6px;background:var(--field-2);border:1px solid var(--line);font-size:11px;line-height:1.25;overflow:hidden}
+.ap b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap span{color:var(--muted)}
+.ap.next{background:var(--accent);border-color:var(--accent);color:#fff} .ap.next span{color:var(--accent-tint)}
+.now{position:absolute;left:38px;right:0;height:3px;background:var(--signal);border-bottom:1px solid var(--ink);z-index:1}
+.now:before{content:"";position:absolute;left:-5px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 1px var(--ink)}
+
+/* sections */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.cell{padding:32px;border-left:1px solid var(--line)} .cell:first-child{border-left:0;padding-left:0}
+.swatches{display:flex;height:120px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:28px}
+.sw{position:relative;min-width:0}
+.sw i{position:absolute;left:8px;bottom:8px;font:500 11px/1.3 var(--mono);font-style:normal;white-space:nowrap}
+.swlist{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:20px;border-top:1px solid var(--line)}
+.swlist div{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.swlist b{display:block;font-weight:500}
+.swlist span{color:var(--muted);font:400 12px/1.4 var(--mono)}
+.dotc{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
+
+.spec{display:grid;grid-template-columns:140px 1fr;border-top:1px solid var(--line);margin-top:28px}
+.spec>div{padding:18px 0;border-bottom:1px solid var(--line)}
+.spec .k{font:500 11px/1.4 var(--mono);color:var(--muted);letter-spacing:.04em;padding-top:22px}
+
+.ctl{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;border-top:1px solid var(--line)}
+.ctl>div{padding:24px 24px 24px 0;border-bottom:1px solid var(--line)}
+.ctl>div+div{padding-left:24px;border-left:1px solid var(--line)}
+.ctl h4,.motif h4{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.04em;margin-bottom:16px;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.state{font:400 11px/1 var(--mono);color:var(--muted);width:100%;margin-top:-2px;margin-bottom:6px}
+.field{display:block;margin-bottom:14px}
+.field label{display:block;font:500 13px/1.3 var(--sans);margin-bottom:6px}
+.field .in{height:40px;border:1px solid var(--line-strong);border-radius:var(--r);padding:0 12px;display:flex;align-items:center;font-size:14px;color:var(--ink);background:#fff}
+.field .in.ph{color:var(--muted)}
+.field .in.focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.field .in.err{border-color:var(--danger)}
+.field .help{font-size:13px;color:var(--muted);margin-top:6px}
+.field .help.err{color:var(--danger)}
+.st{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:4px;font-size:12px;font-weight:500;background:#fff}
+.st i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.st .c{font:500 11px/1 var(--mono);color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);padding:2px;gap:2px}
+.seg span{height:30px;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:500;border-radius:4px;color:var(--muted)}
+.seg span.on{background:var(--ink);color:#fff}
+table.led{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.led th{text-align:left;font:500 12px/1 var(--sans);color:var(--muted);padding:0 10px 10px 0;border-bottom:1px solid var(--line)}
+.led td{height:40px;border-bottom:1px solid var(--line);padding:0 10px 0 0;white-space:nowrap}
+.led td.r,.led th.r{text-align:right}
+.led tr.sel td{background:var(--field-2)} .led tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--accent);padding-left:8px}
+
+.motifs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:28px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.motif{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px}
+.motif .tile{aspect-ratio:1;position:relative;margin-bottom:12px}
+.motif .tile svg{position:absolute;inset:0;width:100%;height:100%}
+.mats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;gap:0;border-top:1px solid var(--line)}
+.mats>div{padding:20px 20px 20px 0;border-bottom:1px solid var(--line)}
+.mats>div+div{padding-left:20px;border-left:1px solid var(--line)}
+.mat-demo{height:96px;border:1px solid var(--line);border-radius:4px;margin-bottom:12px;position:relative;overflow:hidden;background:#fff}
+
+/* sample section */
+.sample{display:grid;grid-template-columns:5fr 4fr;gap:0;margin-top:40px;border-top:1px solid var(--line)}
+.sample>div{padding:32px 32px 0 0}
+.sample>div+div{padding:32px 0 0 32px;border-left:1px solid var(--line)}
+.pcard{border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:0 1px 2px rgba(18,20,19,.06),0 8px 24px -12px rgba(18,20,19,.18);overflow:hidden}
+.pcard .top{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.pcard .who{font:600 18px/1.2 var(--display);letter-spacing:-.01em}
+.pcard .meta{font-size:13px;color:var(--muted);margin-top:4px}
+.arcwrap{display:flex;gap:18px;align-items:center;padding:18px}
+.arcwrap svg{width:180px;flex:none}
+.arcwrap .big{font:600 34px/1 var(--display);letter-spacing:-.02em}
+.arcwrap .big small{font:500 14px var(--sans);color:var(--muted);letter-spacing:0}
+.note{padding:0 18px 18px}
+.note .in{min-height:64px;align-items:flex-start;padding-top:10px;line-height:1.45}
+
+/* dark band (splice 2 sample) */
+.dark{background:var(--ink);color:#fff;display:grid;grid-template-columns:2fr 3fr}
+.dark .tiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+.dark .tiles .t{aspect-ratio:1}
+.dark .txt{padding:56px 48px;border-left:1px solid var(--line-dark)}
+.dark .h2 .cont{color:var(--muted-dark)}
+.dark ul{list-style:none;margin-top:28px;border-top:1px solid var(--line-dark)}
+.dark li{padding:14px 0;border-bottom:1px solid var(--line-dark);font-size:14px;color:var(--muted-dark)}
+.dark li b{color:#fff;font-weight:500}
+
+.strip{display:grid;grid-template-columns:repeat(8,1fr)}
+.strip .t{aspect-ratio:1}
+.foot{display:flex;justify-content:space-between;padding:22px 24px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+
+@media (prefers-reduced-motion:no-preference){
+  .draw path{stroke-dasharray:160;stroke-dashoffset:160;animation:draw .7s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+}
+@media (max-width:1180px){ .bleed-l,.bleed-r{display:none} }
+@media (max-width:900px){
+  .band{padding:64px 28px} .band.dense{padding:32px 28px}
+  .mast nav{display:none}
+  .hero{grid-template-columns:repeat(4,1fr)}
+  .t-text{grid-column:1/span 4;grid-row:auto;padding:40px 28px;border-width:0}
+  .t-cal{grid-column:1/span 4;grid-row:auto;border-left:0}
+  .hero .t.hide-m{display:none}
+  .hero .t{grid-column:span 2 !important;grid-row:auto !important;min-height:140px}
+  .hero .t.top{order:-1}
+  .ctl{grid-template-columns:1fr 1fr} .ctl>div:nth-child(3){border-left:0;padding-left:0}
+  .motifs{grid-template-columns:repeat(3,1fr)}
+  .sample{grid-template-columns:1fr} .sample>div+div{border-left:0;padding-left:0}
+  .dark{grid-template-columns:1fr} .dark .tiles{grid-template-columns:repeat(4,1fr)} .dark .txt{border-left:0;border-top:1px solid var(--line-dark)}
+  .swlist{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .band{padding:56px 16px} .band.dense{padding:28px 16px}
+  .mast{padding:0 16px} .mast .acts .btn-g{display:none}
+  .hero{grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(120px,auto)}
+  .hero .t{grid-column:span 1 !important;min-height:120px}
+  .t-text,.t-cal{grid-column:1/span 2;padding:32px 16px}
+  .t-cal{padding:16px}
+  .grid2{grid-template-columns:1fr} .cell{padding:24px 0;border-left:0;border-top:1px solid var(--line)} .cell:first-child{border-top:0}
+  .ctl{grid-template-columns:1fr} .ctl>div+div{border-left:0;padding-left:0}
+  .motifs{grid-template-columns:1fr 1fr}
+  .mats{grid-template-columns:1fr} .mats>div+div{border-left:0;padding-left:0}
+  .spec{grid-template-columns:1fr} .spec .k{padding-bottom:0;border-bottom:0}
+  .swatches{height:96px} .sw i{display:none}
+  .strip{grid-template-columns:repeat(4,1fr)}
+  .dark .txt{padding:40px 16px}
+  .arcwrap{flex-direction:column;align-items:flex-start}
+  .btn{height:44px}
+  .foot{flex-direction:column;gap:6px;padding:18px 16px}
+  .led .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="t-arcs" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1d5a4f"/><g class="draw" fill="none" stroke="#7fb3a3" stroke-width="5"><path d="M0 25 A25 25 0 0 1 25 0"/><path d="M0 45 A45 45 0 0 1 45 0"/><path d="M0 65 A65 65 0 0 1 65 0"/><path d="M0 85 A85 85 0 0 1 85 0"/><path d="M15 100 A85 85 0 0 1 100 15"/></g></symbol>
+    <symbol id="t-arcs-tint" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dcebe5"/><g class="draw" fill="none" stroke="#1d5a4f" stroke-width="4"><path d="M100 30 A70 70 0 0 0 30 100"/><path d="M100 50 A50 50 0 0 0 50 100"/><path d="M100 70 A30 30 0 0 0 70 100"/><path d="M100 88 A12 12 0 0 0 88 100"/></g></symbol>
+    <symbol id="t-scallop" viewBox="0 0 100 100"><rect width="100" height="100" fill="#dcebe5"/><g fill="#1d5a4f"><path d="M0 25 A12.5 12.5 0 0 1 25 25 A12.5 12.5 0 0 1 50 25 A12.5 12.5 0 0 1 75 25 A12.5 12.5 0 0 1 100 25 V50 H0Z"/><path d="M0 75 A12.5 12.5 0 0 1 25 75 A12.5 12.5 0 0 1 50 75 A12.5 12.5 0 0 1 75 75 A12.5 12.5 0 0 1 100 75 V100 H0Z"/></g></symbol>
+    <symbol id="t-checker" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><g fill="#dcebe5"><rect width="25" height="25"/><rect x="50" width="25" height="25"/><rect x="25" y="25" width="25" height="25"/><rect x="75" y="25" width="25" height="25"/><rect y="50" width="25" height="25"/><rect x="50" y="50" width="25" height="25"/><rect x="25" y="75" width="25" height="25"/><rect x="75" y="75" width="25" height="25"/></g><g fill="#1d5a4f"><circle cx="12.5" cy="12.5" r="3"/><circle cx="62.5" cy="12.5" r="3"/><circle cx="37.5" cy="37.5" r="3"/><circle cx="87.5" cy="37.5" r="3"/><circle cx="12.5" cy="62.5" r="3"/><circle cx="62.5" cy="62.5" r="3"/><circle cx="37.5" cy="87.5" r="3"/><circle cx="87.5" cy="87.5" r="3"/></g></symbol>
+    <symbol id="t-checker-sig" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><g fill="#dcebe5"><rect x="0" y="0" width="25" height="25"/><rect x="50" y="0" width="25" height="25"/><rect x="75" y="25" width="25" height="25"/><rect x="0" y="50" width="25" height="25"/><rect x="25" y="75" width="25" height="25"/><rect x="75" y="75" width="25" height="25"/></g><g fill="#f0c43c"><rect x="25" y="25" width="25" height="25"/><rect x="50" y="50" width="25" height="25"/></g><g fill="#1d5a4f"><circle cx="12.5" cy="12.5" r="3"/><circle cx="62.5" cy="12.5" r="3"/><circle cx="87.5" cy="37.5" r="3"/><circle cx="12.5" cy="62.5" r="3"/><circle cx="37.5" cy="87.5" r="3"/><circle cx="87.5" cy="87.5" r="3"/></g><g fill="#121413"><circle cx="37.5" cy="37.5" r="3"/><circle cx="62.5" cy="62.5" r="3"/></g></symbol>
+    <symbol id="t-quarters" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><g fill="#1d5a4f"><path d="M0 0 H50 A50 50 0 0 1 0 50Z"/><path d="M100 100 H50 A50 50 0 0 1 100 50Z"/></g><g fill="#dcebe5"><path d="M100 0 V50 A50 50 0 0 1 50 0Z"/><path d="M0 100 V50 A50 50 0 0 1 50 100Z"/></g></symbol>
+    <symbol id="t-half" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1d5a4f"/><path d="M10 100 A40 40 0 0 1 90 100Z" fill="#dcebe5"/><path d="M30 100 A20 20 0 0 1 70 100Z" fill="#1d5a4f"/><circle cx="50" cy="30" r="7" fill="#7fb3a3"/></symbol>
+    <symbol id="t-dark" viewBox="0 0 100 100"><rect width="100" height="100" fill="#121413"/><g class="draw" fill="none" stroke="#7fb3a3" stroke-width="3"><path d="M0 100 A100 100 0 0 1 100 0"/><path d="M25 100 A75 75 0 0 1 100 25" opacity=".7"/><path d="M50 100 A50 50 0 0 1 100 50" opacity=".5"/></g><circle cx="100" cy="0" r="5" fill="#7fb3a3"/></symbol>
+  </defs>
+</svg>
+
+<div class="frame">
+  <header class="mast">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="4" fill="#1d5a4f"/><path d="M4 18 A14 14 0 0 1 18 4" fill="none" stroke="#dcebe5" stroke-width="2.4"/><path d="M4 18 A8 8 0 0 1 12 10" fill="none" stroke="#7fb3a3" stroke-width="2.4"/></svg>Taktwerk <span class="folio" style="margin-left:6px">Blend-Board v2</span></div>
+    <nav><span>Palette</span><span>Schrift</span><span>Bedienelemente</span><span>Motive</span><span>Probe</span></nav>
+    <div class="acts"><a class="btn btn-g" href="#probe">Probe ansehen</a><a class="btn btn-p" href="#frage">Freigeben <span class="ar">→</span></a></div>
+  </header>
+
+    <section class="hero" aria-label="Hero-Mosaik">
+    <div class="bleed-l"><svg class="pat" viewBox="0 0 100 300" preserveAspectRatio="xMaxYMid slice" style="width:100%;height:100%"><use href="#t-scallop" width="100" height="100"/><use href="#t-arcs" y="100" width="100" height="100"/><use href="#t-checker" y="200" width="100" height="100"/></svg></div>
+    <div class="t hide-m" style="grid-column:1;grid-row:1"><svg class="pat" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><use href="#t-arcs"/></svg></div>
+    <div class="t-text">
+      <div class="live"><span class="dot"></span>Praxis Brandt, heute: <span class="num" id="done">21</span> von <span class="num">38</span> Behandlungen dokumentiert</div>
+      <h1 class="h1">Der Tag steht. <span class="cont">Die Doku ist fertig, bevor die nächste Patientin</span> <span class="it">klingelt.</span></h1>
+      <div class="ctas"><a class="btn btn-p" href="#">Demo vereinbaren <span class="ar">→</span></a><a class="btn btn-g" href="#">Preise ansehen</a></div>
+    </div>
+    <div class="t top" style="grid-column:5;grid-row:1"><svg class="pat" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><use href="#t-checker-sig"/></svg></div>
+    <div class="t top" style="grid-column:6;grid-row:1"><svg class="pat" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><use href="#t-half"/></svg></div>
+    <div class="t hide-m" style="grid-column:1;grid-row:2"><svg class="pat" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><use href="#t-quarters"/></svg></div>
+    <div class="t-cal">
+      <div class="cal" role="img" aria-label="Tageskalender, drei Räume">
+        <div class="cal-h"><span>Di, 8. Dez.</span><span class="nowc"><b>Jetzt</b>10:12</span></div>
+        <div class="cal-g">
+          <div class="hd" style="border-left:0"></div><div class="hd">Raum 1</div><div class="hd">Raum 2</div><div class="hd">Halle</div>
+          <div class="tm">10:00</div><div class="cl"><div class="ap" style="top:4px;height:36px"><b>H. Okafor</b><span>KG · 3/6</span></div></div><div class="cl"></div><div class="cl"><div class="ap" style="top:4px;height:80px"><b>Gruppe Rücken</b><span>KGG · 6 P.</span></div></div>
+          <div class="tm">10:30</div><div class="cl"><div class="ap next" style="top:4px;height:36px"><b>M. Reuter</b><span>MT · 5/10</span></div></div><div class="cl"><div class="ap" style="top:4px;height:36px"><b>J. Lindqvist</b><span>MLD · 2/6</span></div></div><div class="cl"></div>
+          <div class="tm">11:00</div><div class="cl"></div><div class="cl"><div class="ap" style="top:4px;height:36px"><b>E. Kaya</b><span>KG · 1/6</span></div></div><div class="cl"></div>
+          <div class="now" style="top:48px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="t" style="grid-column:1/span 2;grid-row:3"><svg class="pat" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice"><use href="#t-arcs-tint" width="100" height="100"/><use href="#t-scallop" x="100" width="100" height="100"/></svg></div>
+    <div class="t" style="grid-column:3/span 2;grid-row:3"><svg class="pat" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice"><use href="#t-quarters" width="100" height="100"/><use href="#t-arcs" x="100" width="100" height="100"/></svg></div>
+    <div class="bleed-r"><svg class="pat" viewBox="0 0 100 300" preserveAspectRatio="xMinYMid slice" style="width:100%;height:100%"><use href="#t-half" width="100" height="100"/><use href="#t-arcs-tint" y="100" width="100" height="100"/><use href="#t-scallop" y="200" width="100" height="100"/></svg></div>
+  </section>
+  <div class="comb" aria-hidden="true" style="border-top:1px solid var(--line)"></div>
+
+    <section class="band" id="palette">
+    <span class="chip-label">Palette</span>
+    <h2 class="h2" style="margin-top:16px">Weiß, Tinte, eine Linie. <span class="cont">Kieferngrün als Grund der Kacheln, und ein Gelb, das immer nur eines meint: jetzt.</span></h2>
+    <div class="swatches" aria-label="Palette in Flächenanteilen">
+      <div class="sw" style="flex:56;background:var(--field)"><i>field 56%</i></div>
+      <div class="sw" style="flex:14;background:var(--field-2);border-left:1px solid var(--line)"><i>field-2 14%</i></div>
+      <div class="sw" style="flex:10;background:var(--ink);color:#fff"><i>ink 10%</i></div>
+      <div class="sw" style="flex:6;background:var(--muted);color:#fff"><i>muted 6%</i></div>
+      <div class="sw" style="flex:6;background:var(--accent);color:#fff"><i>pine 6%</i></div>
+      <div class="sw" style="flex:4;background:var(--accent-tint);color:var(--accent)"><i>tint 4%</i></div>
+      <div class="sw" style="flex:2;background:var(--signal)" title="gelb 2%"></div>
+      <div class="sw" style="flex:3;background:var(--line)"><i></i></div>
+      <div class="sw" style="flex:1;background:var(--accent-mid)"></div>
+    </div>
+    <div class="swlist">
+      <div><b><span class="dotc" style="background:#fff"></span>field</b><span>#ffffff · Seite</span></div>
+      <div><b><span class="dotc" style="background:var(--field-2)"></span>field-2</b><span>#f7f7f5 · Wechselband, App</span></div>
+      <div><b><span class="dotc" style="background:var(--ink)"></span>ink</b><span>#121413 · 18,5:1</span></div>
+      <div><b><span class="dotc" style="background:var(--muted)"></span>muted</b><span>#646a68 · 5,5:1</span></div>
+      <div><b><span class="dotc" style="background:var(--line)"></span>line</b><span>#e3e5e3 · Haarlinie</span></div>
+      <div><b><span class="dotc" style="background:var(--accent)"></span>pine (Grund, Auswahl)</b><span>#1d5a4f · 8,0:1</span></div>
+      <div><b><span class="dotc" style="background:var(--accent-tint)"></span>pine-tint</b><span>#dcebe5 · Kachelgrund</span></div>
+      <div><b><span class="dotc" style="background:var(--signal)"></span>Kachelgelb (Signal: jetzt)</b><span>#f0c43c · Tinte darauf 11,2:1</span></div>
+      <div><b><span class="dotc" style="background:var(--warn)"></span><span class="dotc" style="background:var(--danger)"></span>warn / danger</b><span>nur Bedeutung</span></div>
+    </div>
+  </section>
+
+    <section class="band alt" id="schrift">
+    <span class="chip-label">Schrift</span>
+    <h2 class="h2" style="margin-top:16px">Eine Familie, sachlich gesetzt. <span class="cont">Inter Display für Überschriften, Inter für alles, was man bedient, Mono für Zeiten und Nummern.</span></h2>
+    <div class="spec">
+      <div class="k">HERO · 64/1.04 · 600 · −2,8 %</div><div><div class="h1" style="font-size:clamp(2.2rem,4.4vw,3.6rem)">Jeder Termin <span class="cont">an seinem</span> <span class="it">Platz.</span></div></div>
+      <div class="k">ABSCHNITT · 40/1.15 · 600</div><div><div class="h2" style="max-width:none">Verordnungen im Blick. <span class="cont">Restliche Einheiten, Fristen, Zuzahlung.</span></div></div>
+      <div class="k">LEITWORT · INTER DISPLAY LIGHT ITALIC</div><div><span class="it" style="font-size:40px;line-height:1.1">klingelt · atmet · passt</span><div class="cap" style="margin-top:6px"><b>Ein Wort pro Seite.</b> Kieferngrün, in der Überschrift, nie in Bedienelementen.</div></div>
+      <div class="k">TEXT · 16/1.55 · 400</div><div><p style="max-width:62ch">Taktwerk ersetzt das Terminbuch, die Excel-Liste für Heilmittelverordnungen und die handschriftlichen Notizen. Ein Kalender für alle Räume und Therapeut:innen, jede Verordnung mit ihren restlichen Einheiten.</p></div>
+      <div class="k">BILDUNTERSCHRIFT</div><div><p class="cap" style="max-width:60ch"><b>Notiz zwischen zwei Patienten.</b> Drei Felder, Textbausteine aus Ihrer Praxis, gespeichert mit dem Termin. Auf dem Tablet in unter einer Minute.</p></div>
+      <div class="k">MONO · 13 · TABULAR</div><div class="mono" style="font-size:14px">08:00 – 08:20 · VO 2025-0418 · KG 6× · 4/6 · 10,00 € Zuzahlung</div>
+    </div>
+  </section>
+
+    <section class="band" id="bedienung">
+    <span class="chip-label">Bedienelemente</span>
+    <h2 class="h2" style="margin-top:16px">Tinte füllt, die Linie rahmt. <span class="cont">Eine gefüllte Schaltfläche pro Ansicht, nie eine Pille, nie grün, nie gelb.</span></h2>
+    <div class="ctl">
+      <div>
+        <h4>Schaltflächen</h4>
+        <div class="row"><span class="btn btn-p">Demo vereinbaren <span class="ar">→</span></span><span class="btn btn-g">Preise ansehen</span></div>
+        <div class="state">ruhig</div>
+        <div class="row"><span class="btn btn-p is-hover">Demo vereinbaren <span class="ar">→</span></span><span class="btn btn-g is-hover">Preise ansehen</span></div>
+        <div class="state">hover</div>
+        <div class="row"><span class="btn btn-p is-focus">Speichern <span class="ar">→</span></span><span class="btn btn-p is-dis">Speichern <span class="ar">→</span></span></div>
+        <div class="state">fokus · deaktiviert</div>
+        <div class="row" style="margin-top:12px"><a class="tact" href="#">Alle Termine heute</a></div>
+        <div class="state">textaktion</div>
+        <div class="row" style="margin-top:12px"><span class="seg"><span>Monatlich</span><span class="on">Jährlich −15 %</span></span></div>
+        <div class="state">umschalter</div>
+      </div>
+      <div>
+        <h4>Eingabe</h4>
+        <div class="field"><label>Praxisname</label><div class="in ph">z. B. Physiotherapie am Hafen</div></div>
+        <div class="field"><label>Anzahl Therapeut:innen</label><div class="in focus num">6</div><div class="help">Inklusive Teilzeit. Sie können später ändern.</div></div>
+        <div class="field"><label>E-Mail</label><div class="in err">info@praxis-brandt</div><div class="help err" role="alert">Bitte prüfen Sie die Adresse, es fehlt die Endung (z. B. .de).</div></div>
+      </div>
+      <div>
+        <h4>Status</h4>
+        <div class="row"><span class="nowc"><b>Jetzt</b>10:12</span><span class="st"><i class="sig"></i>Als Nächstes</span></div>
+        <div class="row"><span class="st"><i style="background:var(--accent)"></i>Ausgewählt</span><span class="st"><i style="background:var(--ink)"></i>Bestätigt <span class="c">12</span></span></div>
+        <div class="row"><span class="st"><i style="border:1.5px solid var(--line-strong)"></i>Offen <span class="c">3</span></span><span class="st"><i style="background:var(--warn)"></i>Noch 2 Einheiten</span></div>
+        <div class="row"><span class="st"><i style="background:var(--danger)"></i>Verordnung abgelaufen</span></div>
+        <h4 style="margin-top:22px">Tabelle</h4>
+        <table class="led">
+          <thead><tr><th>Patient:in</th><th class="hide-s">Verordnung</th><th class="r">Rest</th></tr></thead>
+          <tbody>
+            <tr><td>H. Okafor</td><td class="hide-s mono">KG 6×</td><td class="r num">3</td></tr>
+            <tr class="sel"><td>M. Reuter</td><td class="hide-s mono">MT 10×</td><td class="r num">5</td></tr>
+            <tr><td>E. Kaya</td><td class="hide-s mono">KG 6×</td><td class="r num" style="color:var(--warn)">2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="comb" aria-hidden="true"></div>
+
+    <section class="band alt" id="motive">
+    <span class="chip-label">Motive und Material</span>
+    <h2 class="h2" style="margin-top:16px">Bewegungsbögen. <span class="cont">Der Bewegungsumfang eines Gelenks, als flache Kachel gezeichnet. Sie stoßen aneinander wie Fliesen, ohne Rundung, ohne Schatten.</span></h2>
+    <div class="motifs">
+      <div class="motif"><div class="tile"><svg viewBox="0 0 100 100"><use href="#t-arcs"/></svg></div><div class="cap"><b>Bogen.</b> Bewegungsumfang.</div></div>
+      <div class="motif"><div class="tile"><svg viewBox="0 0 100 100"><use href="#t-arcs-tint"/></svg></div><div class="cap"><b>Gegenbogen.</b> Tint mit Kieferlinie.</div></div>
+      <div class="motif"><div class="tile"><svg viewBox="0 0 100 100"><use href="#t-scallop"/></svg></div><div class="cap"><b>Welle.</b> Reihe, Wiederholung.</div></div>
+      <div class="motif"><div class="tile"><svg viewBox="0 0 100 100"><use href="#t-checker-sig"/></svg></div><div class="cap"><b>Raster mit Jetzt.</b> Höchstens drei gelbe Felder pro Mosaik.</div></div>
+      <div class="motif"><div class="tile"><svg viewBox="0 0 100 100"><use href="#t-quarters"/></svg></div><div class="cap"><b>Viertel.</b> Gelenk, Drehung.</div></div>
+    </div>
+    <div class="mats">
+      <div><div class="mat-demo" style="background:#fff;border-left:1px solid var(--line)"><div style="position:absolute;inset:0 33%;border-left:1px solid var(--line);border-right:1px solid var(--line)"></div><div style="position:absolute;left:0;right:0;top:48px;border-top:1px solid var(--line)"></div></div><p class="cap"><b>Haarlinien-Rahmen.</b> Die Seite als Praxisbuch: senkrechte Linien an der Spalte, waagrechte zwischen den Bändern.</p></div>
+      <div><div class="mat-demo"><div class="comb" style="position:absolute;left:0;right:0;bottom:0;border:0"></div><span class="mono" style="position:absolute;left:8px;top:10px;font-size:10px;color:var(--muted)">08:00 · 08:15 · 08:30</span></div><p class="cap"><b>Taktkamm.</b> Zwischen den Bändern ein Lineal in 5-Minuten-Schritten. In der App ist es die Zeitleiste.</p></div>
+      <div><div class="mat-demo" style="background:var(--ink);border-color:var(--ink)"><svg viewBox="0 0 100 100" style="position:absolute;right:0;top:0;height:100%"><use href="#t-dark"/></svg></div><p class="cap"><b>Ein dunkles Band.</b> Höchstens eines pro Seite, für das, was Ruhe braucht: Datenschutz.</p></div>
+    </div>
+  </section>
+
+    <section class="band" id="probe">
+    <span class="chip-label">Probe: ein Abschnitt der Startseite</span>
+    <h2 class="h2" style="margin-top:16px">Die nächste Patientin, auf einen Blick. <span class="cont">Wer kommt, welche Verordnung, wie viele Einheiten noch, und Platz für die Notiz.</span></h2>
+    <div class="sample">
+      <div>
+        <p class="cap" style="max-width:46ch"><b>Verordnung als Bogen.</b> Jede Heilmittelverordnung hat ihre Einheiten. Erledigte sind Tinte, die von heute ist gelb, der Rest wartet als Linie. Zwei vor Schluss wird der Bogen bernsteinfarben und Taktwerk erinnert an die Folgeverordnung.</p>
+        <table class="led" style="margin-top:24px">
+          <thead><tr><th>Zeit</th><th>Patient:in</th><th class="hide-s">Raum</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="num">10:00</td><td>H. Okafor</td><td class="hide-s">Raum 1</td><td><span class="st"><i style="background:var(--ink)"></i>Da</span></td></tr>
+            <tr class="sel"><td class="num">10:30</td><td>M. Reuter</td><td class="hide-s">Raum 1</td><td><span class="st"><i class="sig"></i>Als Nächstes</span></td></tr>
+            <tr><td class="num">11:00</td><td>E. Kaya</td><td class="hide-s">Raum 2</td><td><span class="st"><i style="background:var(--warn)"></i>Noch 2</span></td></tr>
+            <tr><td class="num">11:20</td><td>T. Albers</td><td class="hide-s">Halle</td><td><span class="st"><i style="border:1.5px solid var(--line-strong)"></i>Offen</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="pcard">
+          <div class="top"><div><div class="who">Martina Reuter</div><div class="meta">10:30 · Raum 1 · bei Jonas Petersen</div></div><span class="nowc">in 18 Min.</span></div>
+          <div class="arcwrap">
+            <svg id="rxarc" viewBox="0 0 160 92" role="img" aria-label="Verordnung MT 10 Einheiten, 4 erledigt, nächste ist Einheit 5"></svg>
+            <div><div class="big">6 <small>von 10 übrig</small></div><div class="cap" style="margin-top:8px"><b>MT 10×</b> · VO vom 12.11.<br>gültig bis 10.02. · Zuzahlung bezahlt</div></div>
+          </div>
+          <div class="note"><div class="field" style="margin:0"><label>Kurznotiz zur Einheit 5</label><div class="in ph">Schulter li., Flexion 140° (+10°), Schmerz 3/10 …</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <section class="dark" aria-label="Datenschutz-Band">
+    <div class="tiles">
+      <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-dark"/></svg></div>
+      <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-arcs"/></svg></div>
+      <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-half"/></svg></div>
+      <div class="t"><svg class="pat" viewBox="0 0 100 100" style="transform:scaleX(-1)"><use href="#t-dark"/></svg></div>
+    </div>
+    <div class="txt">
+      <span class="folio" style="color:var(--muted-dark)">Datenschutz</span>
+      <h2 class="h2" style="margin-top:14px;color:#fff">Gesundheitsdaten bleiben in Deutschland. <span class="cont">Verschlüsselt, mit Rollen für Empfang und Therapie, jeder Zugriff protokolliert.</span></h2>
+      <ul>
+        <li><b>Rechenzentrum in Frankfurt.</b> ISO 27001, Auftragsverarbeitung nach Art. 28 DSGVO.</li>
+        <li><b>Nur, wer behandelt, liest die Notiz.</b> Der Empfang sieht Termine, nicht Befunde.</li>
+      </ul>
+    </div>
+  </section>
+
+    <div class="strip" aria-hidden="true">
+    <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-quarters"/></svg></div>
+    <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-arcs-tint"/></svg></div>
+    <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-arcs"/></svg></div>
+    <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-checker"/></svg></div>
+    <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-scallop"/></svg></div>
+    <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-half"/></svg></div>
+    <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-arcs-tint"/></svg></div>
+    <div class="t"><svg class="pat" viewBox="0 0 100 100"><use href="#t-quarters"/></svg></div>
+  </div>
+
+  <section class="band dense" id="frage">
+    <h2 class="h2" style="max-width:30ch">Passt diese Richtung? <span class="cont">Ein Ja, oder sagen Sie, was nicht stimmt: Farbe, Kacheln, Schrift, Ton.</span></h2>
+    <p class="cap" style="margin-top:14px;max-width:70ch"><b>Neu in v2, nach Ihrer Rückmeldung „nur fehlt eine Akzentfarbe“:</b> Kachelgelb #f0c43c aus dem Kachelmosaik von Ref. 1. Es markiert nur, was jetzt ist: die Uhrzeit im Kalender, die heutige Einheit einer Verordnung, das passende Paket. Alles andere ist unverändert.</p>
+    <p class="cap" style="margin-top:14px;max-width:70ch"><b>Gerüst:</b> Ref. 2 (ruhiges Praxisbuch mit Haarlinien). <b>Eindringling:</b> Ref. 1 (flaches Kachelmosaik, Kieferngrün als Grund, Gelb als Signal für jetzt, ein kursives Wort), 20 %. <b>Nie:</b> Werbeflächen, Limettengrün, Pillen, Karussells, Portal-Stapel, dunkle Textwände, Overlays.</p>
+  </section>
+  <footer class="foot"><span>Taktwerk · Blend-Board · nur zur Abstimmung</span><span class="mono">design/blend/board.html</span></footer>
+</div>
+
+<script>
+// prescription arc: N segments on a semicircle; done = ink, today's unit = signal yellow with ink edge (L1), rest = hairline outline
+(function(){
+  const svg=document.getElementById('rxarc'), N=10, done=4, cx=80, cy=86, R=76, r=60, gap=1.4;
+  const pt=(a,rad)=>[cx+rad*Math.cos(a), cy-rad*Math.sin(a)];
+  let out='';
+  for(let i=0;i<N;i++){
+    const a0=Math.PI-(i/N)*Math.PI-(gap/180*Math.PI), a1=Math.PI-((i+1)/N)*Math.PI+(gap/180*Math.PI);
+    const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r),[x3,y3]=pt(a0,r);
+    const d=`M${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} L${x2.toFixed(2)} ${y2.toFixed(2)} A${r} ${r} 0 0 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z`;
+    const st=i<done?'fill="#121413"':i===done?'fill="#f0c43c" stroke="#121413" stroke-width="1"':'fill="#fff" stroke="#868c8a" stroke-width="1"';
+    out+=`<path d="${d}" ${st}/>`;
+  }
+  out+=`<text x="80" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="13" font-weight="500" fill="#121413">5/10</text>`;
+  svg.innerHTML=out;
+})();
+</script>
+</body>
+</html>

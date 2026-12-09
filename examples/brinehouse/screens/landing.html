@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brinehouse · fermentation cellar, Leipzig</title>
+<meta name="description" content="Sauerkraut, kimchi, miso, hot sauce and kvass from a 1920s brewery cellar in Leipzig. Every jar carries its batch number, salt, start and tasting date.">
+<style>
+/* Brinehouse tokens. Built ONLY from design/blend/definition.md (sections named in brackets).
+   Screens inline this file; do not add values here that the definition does not name. */
+:root {
+  /* palette [§1] */
+  --field: #F3F1DA;          /* brine cream, persuade 50 %, app 72 % */
+  --field-raised: #FAF9EC;   /* panels, inputs, pin heads */
+  --field-sunk: #E7E4C6;     /* crock: hatched tracks, quiet bands */
+  --cellar: #150706;         /* dark chapters, footer */
+  --cellar-raised: #24100D;
+  --ink: #1B0C09;
+  --ink-2: #5E5646;
+  --whey: #8F8871;           /* un-inked statement words only, >= 40 px */
+  --line: #D3CFB3;           /* decorative hairline */
+  --line-strong: #8E8770;    /* input borders, UI lines (3:1) */
+  --line-cellar: #7A6E62;    /* lines on cellar (3:1) */
+  --on-cellar-2: #A79A8B;    /* secondary text on cellar (definition: #8C7F70 family, lifted for 11 px mono) */
+  --paprika: #E25F05;        /* accent, <= 5 % persuade, <= 2 % app; graphics, never text on field */
+  --danger: #A8160F;
+  --danger-on-cellar: #F0564A;  /* derived: §4 error state on cellar surfaces (danger fails there), 5.7:1 */
+  --dill: #3E6A2C;
+  /* ferment colours, drawings only [§1] */
+  --f-kraut: #D9C37A; --f-miso: #CDB27A; --f-kimchi: #B8442A; --f-sauce: #E25F05; --f-kvass: #4A2312; --f-brine: #E9E3B8;
+
+  /* type [§2] */
+  --sans: Inter, "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "Liberation Mono", monospace;
+  --t-display: clamp(56px, 9vw, 136px);
+  --t-chapter: clamp(40px, 6.2vw, 92px);
+  --t-h2: clamp(28px, 3.4vw, 44px);
+  --t-h3: 22px;
+  --t-body: 17px;
+  --t-small: 14px;
+  --t-label: 11px;
+
+  /* composition [§3] */
+  --pad-x: clamp(24px, 5.2vw, 64px);   /* 24 @390, 40 @760, 64 @1440 [§3 edge margins] */
+  --sec: clamp(96px, 14vh, 168px);
+  --container: 1200px;
+  --app-max: 1280px;
+  --app-pad: clamp(16px, 2.3vw, 32px);  /* 16 / 24 / 32 [§3 operate edge margins] */
+  --t-app: 15px;                       /* operate scale 1.2 on 14 base, body one step up for reading logs [§2] */
+
+  /* control language [§4] */
+  --r-ctl: 3px; --r-chip: 2px; --r-panel: 0;
+  --float-shadow: 0 10px 30px rgb(27 12 9 / .18);
+  --focus-ring: 0 0 0 5px rgb(226 95 5 / .35);
+
+  /* motion [§5] */
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --t-ctl: 160ms;
+}
+
+/* ===== Brinehouse shared chrome + control language (step 5). Inlined into every screen by build.py.
+   Every value comes from tokens.css / definition.md §4. ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--field); color: var(--ink); font-family: var(--sans); font-size: var(--t-body); line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { overflow-x: clip; }
+img, svg { display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4 { text-wrap: balance; font-weight: 760; }
+p { text-wrap: pretty; }
+.mono { font-family: var(--mono); }
+.num { font-variant-numeric: tabular-nums; }
+.lab { font-family: var(--mono); font-size: var(--t-label); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); font-weight: 500; line-height: 1.3; }
+.dark .lab, .lab.on-dark { color: var(--on-cellar-2); }
+.wrap { max-width: calc(var(--container) + 2 * var(--pad-x)); margin: 0 auto; padding-inline: var(--pad-x); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.dark :focus-visible { outline-color: var(--field); }
+.dark { background: var(--cellar); color: var(--field); }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--field); padding: 10px 14px; border-radius: var(--r-ctl); }
+.skip:focus { top: 12px; }
+
+/* ---------- statements (ink-fill) ---------- */
+.statement { font-weight: 800; letter-spacing: -0.045em; line-height: .9; }
+.chapter { font-weight: 760; font-size: var(--t-chapter); letter-spacing: -0.038em; line-height: .98; }
+.inkfill .w { color: var(--whey); transition: color .5s var(--ease); }
+.inkfill .w.inked { color: var(--ink); }
+.dark .inkfill .w { color: #5A4A44; }
+.dark .inkfill .w.inked { color: var(--field); }
+.inkfill .w.last.inked { color: var(--paprika); }
+.dataline { font-family: var(--mono); font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
+.dataline .rule { width: 40px; height: 2px; background: var(--paprika); }
+
+/* ---------- label button (two compartments) ---------- */
+.btn { display: inline-flex; align-items: stretch; height: 48px; border-radius: var(--r-ctl); background: var(--ink); color: var(--field);
+  font: 600 15px/1 var(--sans); letter-spacing: -0.005em; text-decoration: none; border: 0; cursor: pointer; overflow: hidden;
+  transition: transform .14s var(--ease), background-color var(--t-ctl) var(--ease); flex: none; }
+.btn .b-l { display: flex; align-items: center; padding: 0 18px; white-space: nowrap; }
+.btn .b-d { display: flex; align-items: center; gap: 6px; padding: 0 14px; border-left: 1px solid rgb(243 241 218 / .22); white-space: nowrap;
+  font: 500 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; transition: background-color var(--t-ctl) var(--ease), color var(--t-ctl) var(--ease); }
+.btn:hover .b-d { background: var(--paprika); color: var(--ink); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled], .btn[aria-disabled="true"] { background: #CFCAB0; color: var(--ink-2); cursor: not-allowed; }
+.btn[disabled] .b-d, .btn[aria-disabled="true"] .b-d { border-left-color: rgb(94 86 70 / .3); background: transparent; color: var(--ink-2); }
+.btn[aria-busy="true"] .b-d { min-width: 58px; justify-content: center; }
+.btn-o { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.btn-o .b-d { border-left-color: rgb(27 12 9 / .25); }
+.btn-o:hover { background: var(--field-sunk); }
+.dark .btn { background: var(--field); color: var(--ink); }
+.dark .btn .b-d { border-left-color: rgb(27 12 9 / .2); }
+.dark .btn-o { background: transparent; color: var(--field); box-shadow: inset 0 0 0 1.5px var(--field); }
+.dark .btn-o:hover { background: var(--cellar-raised); }
+.dark .btn-o .b-d { border-left-color: rgb(243 241 218 / .25); }
+.btn-s { height: 40px; font-size: 14px; }
+.btn-s .b-l { padding: 0 14px; } .btn-s .b-d { padding: 0 11px; font-size: 11px; }
+.bub { display: inline-flex; gap: 4px; align-items: flex-end; height: 14px; }
+.bub i { width: 5px; height: 5px; border-radius: 50%; border: 1.25px solid currentColor; animation: rise 1s var(--ease) infinite; }
+.bub i:nth-child(2) { animation-delay: .15s; } .bub i:nth-child(3) { animation-delay: .3s; }
+@keyframes rise { 0% { transform: translateY(3px); opacity: .3; } 50% { transform: translateY(-4px); opacity: 1; } 100% { transform: translateY(3px); opacity: .3; } }
+
+.tlink { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color var(--t-ctl) var(--ease); }
+.tlink::after { content: " \2192"; font-family: var(--mono); font-size: .8em; }
+.tlink:hover { text-decoration-color: var(--paprika); text-decoration-thickness: 2px; }
+
+/* segmented control */
+.seg { display: inline-flex; border: 1px solid var(--ink); border-radius: var(--r-ctl); overflow: hidden; background: transparent; }
+.seg button { border: 0; background: transparent; color: var(--ink); font: 600 14px/1.15 var(--sans); padding: 10px 16px; text-align: left; cursor: pointer;
+  transition: background-color var(--t-ctl) var(--ease), color var(--t-ctl) var(--ease); }
+.seg button + button { border-left: 1px solid var(--ink); }
+.seg button small { display: block; font: 500 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-top: 4px; }
+.seg button:hover { background: var(--field-sunk); }
+.seg button[aria-pressed="true"], .seg button[aria-checked="true"] { background: var(--ink); color: var(--field); }
+.seg button[aria-pressed="true"] small, .seg button[aria-checked="true"] small { color: #C9C3A6; }
+.dark .field label, .dark .field .flab, .dark .field .help { color: var(--on-cellar-2); }
+.dark .seg { border-color: var(--field); }
+.dark .seg button { color: var(--field); }
+.dark .seg button + button { border-left-color: var(--field); }
+.dark .seg button small { color: var(--on-cellar-2); }
+.dark .seg button:hover { background: var(--cellar-raised); }
+.dark .seg button[aria-pressed="true"] { background: var(--field); color: var(--ink); }
+.dark .seg button[aria-pressed="true"] small { color: var(--ink-2); }
+
+/* inputs */
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field label, .field .flab { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.inp { min-width: 0; height: 48px; display: flex; align-items: center; background: var(--field-raised); border: 1px solid var(--line-strong); border-radius: var(--r-ctl);
+  transition: border-color var(--t-ctl) var(--ease); }
+.inp input, .inp textarea, .inp select { flex: 1; min-width: 0; width: 100%; height: 100%; border: 0; background: transparent; padding: 0 14px; font: 400 16px var(--sans); color: var(--ink); outline: none; }
+.inp .pre, .inp .unit { font: 500 13px var(--mono); color: var(--ink-2); padding: 0 12px; letter-spacing: .04em; white-space: nowrap; }
+.inp .pre { padding-right: 0; }
+.inp:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px rgb(226 95 5 / .3); }
+.inp.err { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.inp[aria-disabled="true"] { background: var(--field-sunk); color: var(--ink-2); }
+.field .help { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.field .msg-err { font-size: 13px; color: var(--danger); line-height: 1.4; }
+.dark .inp { background: var(--cellar-raised); border-color: var(--line-cellar); }
+.dark .inp input, .dark .inp textarea { color: var(--field); }
+.dark .inp .pre, .dark .inp .unit { color: var(--on-cellar-2); }
+.dark .inp:focus-within { border-color: var(--field); box-shadow: 0 0 0 1px var(--field), 0 0 0 5px rgb(226 95 5 / .35); }
+
+/* stage chips */
+.chip { display: inline-flex; align-items: center; gap: 7px; height: 22px; padding: 0 8px; border: 1px solid rgb(27 12 9 / .4); border-radius: var(--r-chip);
+  font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--ink); }
+.dark .chip { color: var(--field); border-color: rgb(243 241 218 / .4); }
+.chip.ready { color: var(--dill); border-color: rgb(62 106 44 / .5); }
+.chip.soldout { color: var(--ink-2); text-decoration: line-through; }
+.g { display: inline-block; width: 8px; height: 8px; border: 1.25px solid currentColor; border-radius: 50%; flex: none; }
+.g-ferm { background: var(--paprika); border-color: var(--paprika); }
+.g-tast { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.g-jar { border-radius: 0; background: currentColor; }
+.g-ship { border: 0; border-radius: 0; width: 9px; height: 1.5px; background: currentColor; position: relative; }
+.g-ship::after { content: ""; position: absolute; right: 0; top: -2.5px; width: 5px; height: 5px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); }
+.g-sold { background: transparent; }
+
+/* pin head (HTML) */
+.ph { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--field-raised);
+  font: 600 10px var(--mono); color: var(--ink); flex: none; letter-spacing: 0; }
+.ph.live { background: var(--paprika); }
+.dark .ph { border-color: var(--field); background: var(--cellar-raised); color: var(--field); }
+.dark .ph.live { background: var(--paprika); color: var(--ink); border-color: var(--paprika); }
+
+/* ---------- day pill (the one floating element, public pages) ---------- */
+.daypill { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column;
+  background: rgb(27 12 9 / .94); color: var(--field); border-radius: var(--r-ctl); box-shadow: var(--float-shadow); border: 1px solid var(--ink);
+  font-size: 13px; transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.daypill.hide { opacity: 0; transform: translate(-50%, -8px); pointer-events: none; }
+.daypill.tuck:not(:focus-within) { opacity: 0; transform: translate(-50%, -8px); pointer-events: none; }
+.daypill > button { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 14px; border: 0; background: transparent; color: inherit; cursor: pointer; white-space: nowrap; }
+.daypill .dp-day { font: 500 11px var(--mono); letter-spacing: .12em; min-width: 52px; text-align: left; }
+.daypill .dp-name { font-weight: 500; }
+.daypill .sep { width: 1px; height: 16px; background: rgb(243 241 218 / .25); }
+.daypill .ticks { display: flex; gap: 3px; align-items: flex-end; height: 12px; }
+.daypill .ticks i { display: block; width: 1px; height: 6px; background: rgb(243 241 218 / .45); transition: background-color .18s var(--ease), height .18s var(--ease); }
+.daypill .ticks i.wk { height: 10px; }
+.daypill .ticks i.on { background: var(--field); }
+.daypill .ticks i.cur { background: var(--paprika); width: 2px; height: 12px; }
+.daypill ol { list-style: none; display: none; padding: 6px 8px 10px; border-top: 1px solid rgb(243 241 218 / .18); }
+.daypill[data-open="true"] ol { display: grid; gap: 2px; }
+.daypill ol a { display: flex; gap: 12px; padding: 6px 6px; color: rgb(243 241 218 / .55); text-decoration: none; font-size: 13px; border-radius: 2px; }
+.daypill ol a:hover { background: rgb(243 241 218 / .08); color: var(--field); }
+.daypill ol a .mono { font-size: 11px; letter-spacing: .1em; width: 52px; flex: none; }
+.daypill ol a[aria-current="true"] { color: var(--field); }
+.daypill ol a[aria-current="true"] .mono { color: var(--paprika); }
+
+/* ---------- masthead ---------- */
+.mast { position: relative; z-index: 30; }
+.mast-in { display: flex; align-items: center; gap: 28px; height: 76px; }
+.word { font-weight: 800; letter-spacing: -0.05em; font-size: 26px; line-height: 1; text-decoration: none; display: inline-flex; align-items: baseline; gap: 8px; }
+.word sup { font: 500 9.5px var(--mono); letter-spacing: .12em; color: var(--ink-2); transform: translateY(-10px); }
+.nav { display: flex; gap: 26px; margin-left: auto; align-items: center; }
+.nav a { font-size: 15px; font-weight: 500; text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; transition: border-color var(--t-ctl) var(--ease); }
+.nav a:hover { border-bottom-color: var(--paprika); }
+.nav a[aria-current="page"] { border-bottom-color: var(--ink); }
+.mast .signin { font-size: 15px; font-weight: 500; }
+.menu-btn { display: none; height: 40px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: var(--r-ctl); background: transparent; font: 600 14px var(--sans); cursor: pointer; align-items: center; gap: 10px; }
+.menu-btn i { display: block; width: 16px; height: 1.5px; background: currentColor; box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
+.menu-btn[aria-expanded="true"] i { box-shadow: none; }
+.sheet { display: none; }
+.ticker { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line); height: 38px; overflow: hidden; display: flex; align-items: center; position: relative; }
+.ticker-lab { flex: none; padding-right: 16px; background: var(--field); position: relative; z-index: 2; height: 100%; display: flex; align-items: center; gap: 10px; border-right: 1px solid var(--line); }
+.ticker-lab::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--paprika); }
+.ticker-track { display: flex; white-space: nowrap; font: 500 13px var(--sans); gap: 0; }
+.ticker-track > span { padding: 0 18px; display: inline-flex; align-items: center; gap: 18px; }
+.ticker-track > span::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--paprika); margin-left: 18px; }
+.ticker-track b { font-weight: 600; }
+.ticker-track .mono { font-size: 11.5px; letter-spacing: .08em; color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) { .ticker-track { animation: tick 60s linear infinite; } }
+@keyframes tick { to { transform: translateX(-50%); } }
+
+/* ---------- footer ---------- */
+.foot { background: var(--cellar); color: var(--field); padding-top: 72px; overflow: hidden; position: relative; }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); gap: 40px 56px; padding-bottom: 56px; }
+.foot h2 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.03em; line-height: 1.02; font-weight: 760; }
+.foot p, .foot li { color: #CFC6B6; font-size: 15px; }
+.foot ul { list-style: none; display: grid; gap: 8px; }
+.foot a { text-decoration: none; display: inline-block; padding-block: 3px; min-height: 24px; }
+.foot-legal nav a { padding-block: 6px; }
+.foot a:hover { text-decoration: underline; text-decoration-color: var(--paprika); text-underline-offset: 4px; }
+.foot .lookup { display: flex; gap: 0; margin-top: 18px; max-width: 380px; }
+.foot .lookup .inp { flex: 1; border-radius: var(--r-ctl) 0 0 var(--r-ctl); }
+.foot .lookup .btn { border-radius: 0 var(--r-ctl) var(--r-ctl) 0; }
+.foot .giant { font-weight: 800; letter-spacing: -0.065em; line-height: .74; font-size: min(18.4vw, 292px); white-space: nowrap; color: var(--field); margin-left: -0.04em; padding-bottom: 6px; }
+.foot .giant span { color: var(--paprika); }
+.foot-legal { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-block: 18px; border-top: 1px solid var(--line-cellar); font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--on-cellar-2); }
+.foot-legal nav { display: flex; gap: 20px; flex-wrap: wrap; }
+
+/* reveal with fallback (craft loop: fast scroll never blanks content) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .rv { opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+  .js .rv.in { opacity: 1; transform: none; }
+}
+
+/* ---------- chrome responsive ---------- */
+@media (max-width: 1080px) {
+  .nav, .mast .signin, .mast .mast-cta { display: none; }
+  .menu-btn { display: inline-flex; margin-left: auto; }
+  .sheet[data-open="true"] { display: block; position: absolute; z-index: 6; left: 0; right: 0; top: 76px; background: var(--field); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 8px var(--pad-x) 24px; box-shadow: var(--float-shadow); }
+  .sheet a.sl { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; }
+  .sheet a.sl span { font: 500 11px var(--mono); letter-spacing: .1em; color: var(--ink-2); }
+  .sheet .btn { margin-top: 18px; }
+  .foot-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .foot-grid > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  html { font-size: 16px; }
+  .mast-in { height: 64px; }
+  .sheet[data-open="true"] { top: 64px; }
+  .word { font-size: 23px; }
+  .daypill { top: auto; bottom: 12px; max-width: calc(100vw - 24px); }
+  .daypill.tuck:not(:focus-within) { transform: translate(-50%, 8px); }
+  .daypill .ticks, .daypill .sep { display: none; }
+  .daypill > button { gap: 10px; }
+  .daypill ol { order: -1; border-top: 0; border-bottom: 1px solid rgb(243 241 218 / .18); }
+  .foot-grid { grid-template-columns: minmax(0,1fr); }
+  .btn .b-l { padding: 0 14px; } .btn .b-d { padding: 0 11px; }
+  .ticker-lab .t-long { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+.dark .inp.err { border-color: var(--danger-on-cellar); box-shadow: 0 0 0 1px var(--danger-on-cellar); }
+.dark .field .msg-err { color: var(--danger-on-cellar); }
+
+
+/* ===================== landing ===================== */
+.jar .line *, .jar .pin path, .crate *, .crock .ln, .crock .ln * { vector-effect: non-scaling-stroke; }
+.jar { overflow: visible; width: 100%; height: auto; }
+.jar .pin .head { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .drop-wait .pin .head { opacity: 0; transform: translateY(-10px); }
+  .js .drop .pin .stem { stroke-dashoffset: 0 !important; transition: stroke-dashoffset .32s var(--ease) calc(var(--d) * 90ms + 300ms); }
+  .js .drop .pin .head { opacity: 1; transform: none; transition: opacity .2s var(--ease) calc(var(--d) * 90ms + 560ms), transform .2s var(--ease) calc(var(--d) * 90ms + 560ms); }
+}
+
+/* --- 1 hero --- */
+.hero { position: relative; z-index: 3; min-height: calc(100vh - 114px); overflow-x: clip; }
+.hero-in { position: relative; padding-top: clamp(40px, 7vh, 88px); padding-bottom: 72px; }
+.hero-copy { position: relative; z-index: 2; max-width: 690px; }
+.hero h1 { font-size: clamp(58px, 9.4vw, 140px); margin-top: 20px; max-width: 7.2ch; }
+.hero .dataline { margin-top: 26px; }
+.hero-lede { margin-top: 26px; max-width: 46ch; font-size: 19px; line-height: 1.5; color: var(--ink-2); }
+.hero-lede b { color: var(--ink); font-weight: 600; }
+.ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
+.hero-jar { position: absolute; z-index: 1; top: -6px; right: calc(var(--pad-x) * -1 + 26px); width: min(55vw, 840px); pointer-events: none; }
+.hero-jar-m, .pinlegend { display: none; }
+
+/* --- 2 the shop jar (monument viewport) --- */
+.shop { position: relative; min-height: 100vh; padding-top: clamp(120px, 18vh, 200px); padding-bottom: var(--sec); }
+.shop-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 32px; }
+.shop h2 { grid-column: 1 / span 7; font-size: var(--t-chapter); }
+.shop-obj { grid-column: 9 / span 3; align-self: end; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.shop-obj svg { width: 100%; max-width: 230px; }
+.shop-obj .lab { text-align: center; }
+.shop p.body { grid-column: 3 / span 5; margin-top: 56px; color: var(--ink-2); max-width: 44ch; }
+
+/* --- 3 the label (cellar, loud) --- */
+.facts { position: relative; padding-block: var(--sec); overflow: hidden; }
+.facts-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 0 clamp(48px, 7vw, 120px); align-items: start; }
+.facts-grid .biglabel { grid-column: 1; grid-row: 1 / span 2; }
+.facts-grid .facts-side { grid-column: 2; grid-row: 1; }
+.facts-grid .factlist { grid-column: 2; grid-row: 2; }
+.biglabel { position: relative; margin-left: calc(-1 * var(--pad-x) - 9vw); background: var(--field-raised); color: var(--ink); padding: 48px 56px 44px calc(var(--pad-x) + 9vw);
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.biglabel .bl-top { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.biglabel .bl-main { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.biglabel .bl-no { font-weight: 800; letter-spacing: -0.06em; line-height: .8; font-size: clamp(120px, 17vw, 280px); margin: 30px 0 22px -0.04em; white-space: nowrap; }
+.biglabel .ph { background: var(--field-raised); color: var(--ink); border-color: var(--ink); }
+.biglabel .ph.live { background: var(--paprika); }
+.biglabel .bl-no small { font-size: .3em; letter-spacing: -0.02em; vertical-align: .9em; margin-right: .04em; }
+.biglabel .bl-rule { height: 6px; background: var(--paprika); width: 44%; }
+.biglabel .bl-name { font: 500 clamp(15px, 1.6vw, 22px) var(--mono); letter-spacing: .14em; margin-top: 22px; }
+.biglabel .bl-facts { list-style: none; margin-top: 28px; border-top: 1px solid var(--ink); font: 500 clamp(14px, 1.3vw, 18px) var(--mono); letter-spacing: .08em; }
+.biglabel .bl-facts li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.biglabel .bl-facts li span small { color: var(--ink-2); font-size: .78em; margin-left: 10px; }
+.facts-side h2 { font-size: var(--t-chapter); }
+.facts-side .dataline { margin-top: 20px; color: #C9BFB0; }
+.factlist { list-style: none; margin-top: 44px; border-top: 1px solid var(--line-cellar); }
+.factlist li { display: grid; grid-template-columns: 38px 1fr; gap: 4px 14px; padding: 18px 0 20px; border-bottom: 1px solid var(--line-cellar); }
+.factlist b { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+.factlist p { grid-column: 2; color: #CFC6B6; font-size: 15.5px; line-height: 1.5; }
+.facts-stems { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.facts-stems path { fill: none; stroke: var(--field); stroke-width: 1; opacity: .55; }
+.facts-stems circle { fill: var(--field); }
+
+/* --- 4 the crock scene (pinned) --- */
+.scene { position: relative; background: var(--field); }
+.scene-track { height: 460vh; }
+.stage { position: sticky; top: 0; height: 100vh; min-height: 640px; overflow: hidden; }
+.stage::before { content: ""; position: absolute; inset: 0; opacity: .5; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='48'%3E%3Cg fill='none' stroke='%23D3CFB3' stroke-width='1'%3E%3Cpath d='M0 .5H72M0 24.5H72M18.5 0V24M54.5 0V24M.5 24V48M36.5 24V48'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 60%, transparent); }
+.stage-in { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 0 clamp(32px, 5vw, 80px); padding-top: clamp(64px, 10vh, 104px); padding-bottom: 40px; }
+.stage-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: end; gap: 24px; border-bottom: 1px solid var(--ink); padding-bottom: 14px; }
+.stage-head h2 { font-size: var(--t-h2); letter-spacing: -0.03em; line-height: 1; }
+.stage-head .lab { text-align: right; }
+.crock-wrap { position: relative; align-self: center; height: 100%; max-height: 640px; display: flex; align-items: center; justify-content: center; }
+.crock { width: 100%; height: 100%; max-height: 600px; overflow: visible; }
+.crock { transition: opacity .4s var(--ease); }
+.scene[data-act="3"] .crock { opacity: .22; }
+.jarred { position: absolute; left: 12%; right: 12%; bottom: 8%; display: flex; gap: 5%; align-items: flex-end; opacity: 0; transform: translateY(24px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+.jarred .cap { position: absolute; left: 0; right: 0; bottom: -30px; text-align: center; }
+.jarred > div { flex: 1; }
+.scene[data-act="3"] .jarred { opacity: 1; transform: none; }
+.stage-data { align-self: center; padding-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 40px; }
+.daynum { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 22px; }
+.daynum .big { font-weight: 800; font-size: clamp(120px, 15vw, 232px); line-height: .78; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+.daynum .of { padding-bottom: 6px; }
+.daynum .of .mono { font-size: 13px; letter-spacing: .1em; display: block; }
+.daynum .of .date { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; display: block; font-variant-numeric: tabular-nums; }
+.acts { list-style: none; border-top: 1px solid var(--ink); }
+.acts li { padding: 14px 0 16px; border-bottom: 1px solid var(--line); color: var(--whey); transition: color .3s var(--ease); }
+.acts li .lab { color: inherit; }
+.acts li h3 { font-size: 22px; letter-spacing: -0.02em; margin-top: 4px; }
+.acts li p { font-size: 15px; line-height: 1.5; margin-top: 6px; max-height: 0; overflow: hidden; opacity: 0; transition: opacity .3s var(--ease); }
+.acts li.on { color: var(--ink); }
+.acts li.on p { max-height: 200px; opacity: 1; color: var(--ink-2); }
+.logcard { background: var(--field-raised); border: 1px solid var(--ink); padding: 16px 18px; align-self: start; }
+.logcard .lc-head { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.logcard .lc-text { font-size: 16px; line-height: 1.45; margin-top: 12px; min-height: 4.4em; }
+.logcard .lc-vals { display: flex; gap: 18px; margin-top: 12px; font: 500 12px var(--mono); letter-spacing: .06em; }
+.phchart { margin-top: 18px; }
+.phchart svg { width: 100%; height: auto; overflow: visible; }
+.scene-progress { position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; height: 14px; }
+.scene-progress i { width: 1px; height: 6px; background: var(--line-strong); }
+.scene-progress i.wk { height: 12px; }
+.scene-progress i.on { background: var(--ink); }
+.scene-progress i.cur { background: var(--paprika); width: 2px; height: 14px; }
+
+/* --- 5 proof: shelf + diary --- */
+.vault { position: relative; padding-top: var(--sec); padding-bottom: calc(var(--sec) * .7); }
+.vault-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(32px, 5vw, 80px); align-items: end; }
+.vault-head h2 { font-size: var(--t-chapter); }
+.vault-head p { color: var(--ink-2); max-width: 44ch; margin-top: 18px; }
+.lookup-f { display: grid; gap: 10px; }
+.lookup-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.lookup-row .inp { width: 150px; }
+.lookup-row .inp input { font: 600 20px var(--mono); letter-spacing: .06em; }
+.shelf-wrap { margin-top: 64px; position: relative; }
+.shelf { list-style: none; display: flex; align-items: flex-end; gap: clamp(12px, 2.6vw, 44px); padding-inline: var(--pad-x); max-width: calc(var(--container) + 2 * var(--pad-x)); margin: 0 auto; }
+.shelf::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); }
+.shelf-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 9px; background: repeating-linear-gradient(135deg, rgb(27 12 9 / .22) 0 1px, transparent 1px 6px), var(--field-sunk); border-bottom: 1px solid var(--line-strong); }
+.shelf li { flex: var(--g, 1) 1 0; min-width: 0; }
+.jbtn { width: 100%; background: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; text-align: center; }
+.jbtn .art { width: calc(var(--w) * 1px); max-width: 100%; }
+.jbtn .art .paint path.ragged { transition: transform .4s var(--ease); }
+.jbtn .meta { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px 16px; }
+.jbtn .nm { font-weight: 650; font-size: 16px; letter-spacing: -0.01em; }
+.jbtn .dy { font: 500 11px var(--mono); letter-spacing: .1em; color: var(--ink-2); white-space: nowrap; line-height: 1.5; }
+.jbtn[aria-pressed="true"] .nm { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.jbtn:focus-visible { outline-offset: 6px; }
+.slip-zone { position: relative; margin-top: 28px; }
+.slip { position: relative; width: min(820px, 100%); margin-left: var(--slip-x, 0); background: var(--field-raised); border: 1px solid rgb(27 12 9 / .55); box-shadow: 0 18px 30px -18px rgb(27 12 9 / .45);
+  padding: 22px 26px 18px; transform: rotate(-.6deg); transition: margin-left .4s var(--ease); }
+.slip::before { content: ""; position: absolute; left: var(--tab-x, 60px); top: -9px; width: 16px; height: 16px; background: var(--field-raised); border-left: 1px solid rgb(27 12 9 / .55); border-top: 1px solid rgb(27 12 9 / .55); transform: rotate(45deg); transition: left .4s var(--ease); }
+.slip-head { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 20px; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--ink); }
+.slip-head h3 { font-size: 26px; letter-spacing: -0.025em; line-height: 1.05; }
+.slip-head .facts-mono { grid-column: 1 / -1; font: 500 12px var(--mono); letter-spacing: .08em; color: var(--ink-2); text-transform: uppercase; }
+.log { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+.log th { text-align: left; font: 500 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); padding: 12px 14px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.log td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.log td.m { font: 500 12.5px var(--mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.log td.r, .log th.r { text-align: right; }
+.log tr.plan td { color: var(--ink-2); border-bottom-style: dashed; }
+.log tr.plan td:nth-child(4) { font-style: normal; }
+.log tr.today td { background: var(--field-sunk); }
+.log .ph-bar { display: inline-block; width: 54px; height: 8px; margin-left: 8px; vertical-align: 0; background: repeating-linear-gradient(135deg, rgb(27 12 9 / .18) 0 1px, transparent 1px 5px), var(--field-sunk); position: relative; }
+.log .ph-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+.log tr.today .ph-bar i { background: var(--paprika); }
+.slip-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; font-size: 13px; color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) { .log tr.stream { animation: logline .3s var(--ease) both; animation-delay: calc(var(--i) * 45ms); } }
+@keyframes logline { from { opacity: 0; transform: translateX(-6px); } }
+
+/* --- bubble band + 6 crate --- */
+.band { height: 150px; overflow: hidden; position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) { .band .drift { animation: drift 24s linear infinite; } }
+@keyframes drift { to { transform: translateY(-24px); } }
+.crate-sec { position: relative; padding-bottom: var(--sec); }
+.crate-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px clamp(40px, 6vw, 96px); }
+.crate-art { position: relative; z-index: 2; margin-top: clamp(-150px, -10vw, -60px); }
+.crate-art svg { width: calc(var(--n) / 6 * 100%); min-width: 0; }
+.crate-grid { margin-top: 56px; }
+.crate-art svg { height: auto; overflow: visible; display: block; }
+.cj { transition: transform .32s var(--ease), opacity .32s var(--ease); transform-box: fill-box; }
+.crate-copy { padding-top: 0; }
+.crate-copy h2 { font-size: clamp(40px, 5vw, 72px); }
+.crate-copy > p { color: var(--ink-2); margin-top: 22px; max-width: 46ch; }
+.sizes { margin-top: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--ink); border-radius: var(--r-ctl); overflow: hidden; }
+.sizes button { border: 0; background: transparent; padding: 14px 16px 16px; text-align: left; cursor: pointer; display: grid; gap: 4px; transition: background-color var(--t-ctl) var(--ease), color var(--t-ctl) var(--ease); }
+.sizes button + button { border-left: 1px solid var(--ink); }
+.sizes button:hover { background: var(--field-sunk); }
+.sizes button[aria-checked="true"] { background: var(--ink); color: var(--field); }
+.sizes .sz-n { font: 500 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.sizes .sz-name { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.sizes .sz-p { font-weight: 800; font-size: 30px; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; margin-top: 6px; }
+.sizes .sz-p small { font-size: 13px; font-weight: 400; letter-spacing: 0; }
+.inside { list-style: none; margin-top: 22px; border-top: 1px solid var(--ink); }
+.inside li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.inside li .mono { font-size: 12px; letter-spacing: .06em; color: var(--ink-2); margin-left: auto; white-space: nowrap; }
+.inside li .r { flex: 0 0 22px; height: 1px; background: var(--ink); }
+.nextline { margin-top: 16px; font-size: 14px; color: var(--ink-2); }
+.nextline b { color: var(--ink); font-weight: 600; }
+.gift { position: relative; margin-top: clamp(64px, 9vw, 120px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(40px, 6vw, 96px); align-items: center; }
+.gift-tag { position: relative; justify-self: end; width: min(380px, 100%); background: var(--field-raised); border: 1px solid var(--ink); padding: 26px 28px 24px 52px; transform: rotate(-4deg); box-shadow: 0 22px 30px -20px rgb(27 12 9 / .5); }
+.gift-tag::before { content: ""; position: absolute; left: 18px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--field); }
+.gift-tag::after { content: ""; position: absolute; left: -120px; top: 50%; width: 145px; height: 1.5px; background: var(--paprika); transform: rotate(9deg); transform-origin: right center; }
+.gift-tag .to { font-weight: 800; font-size: 40px; letter-spacing: -0.04em; line-height: .95; margin: 10px 0 12px; }
+.gift-tag .note { font-size: 15px; color: var(--ink-2); }
+.gift-copy h3 { font-size: var(--t-h2); letter-spacing: -0.03em; line-height: 1.02; }
+.gift-copy p { margin-top: 14px; max-width: 48ch; color: var(--ink-2); }
+.gift-copy .ctas { margin-top: 24px; }
+
+/* --- 7 workshops (cellar) --- */
+.ws { padding-top: var(--sec); padding-bottom: 72px; overflow: hidden; }
+.ws-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 64px; align-items: end; }
+.ws-head h2 { font-size: var(--t-chapter); }
+.ws-head p { color: #CFC6B6; max-width: 42ch; }
+.rail { scroll-padding-inline-start: max(var(--pad-x), calc((100vw - var(--container)) / 2)); display: flex; gap: 28px; margin-top: 64px; padding: 26px var(--pad-x) 40px max(var(--pad-x), calc((100vw - var(--container)) / 2)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--line-cellar) transparent; }
+.ticket { flex: 0 0 330px; scroll-snap-align: start; background: var(--field-raised); color: var(--ink); padding: 0; transform: rotate(var(--rot, 0deg)); box-shadow: 0 20px 30px -18px rgb(0 0 0 / .7); display: flex; flex-direction: column; }
+.ticket.next { flex-basis: 440px; } .ticket.next .t-day { font-size: 96px; } .ticket.next .t-title { font-size: 28px; }
+.ticket.mid { flex-basis: 310px; }
+.ticket.stub { flex-basis: 236px; } .ticket.stub .t-day { font-size: 38px; } .ticket.stub .t-title { font-size: 18px; } .ticket.stub .t-body > p { display: none; }
+.ticket.stub .seats i { width: 10px; height: 10px; } .ticket.stub .t-foot .price { font-size: 20px; } .ticket.stub .t-top { padding: 14px 18px 12px; } .ticket.stub .t-body { padding: 12px 18px 16px; }
+.t-soon { display: block; margin-top: 12px; color: var(--ink); }
+.rail { align-items: flex-start; }
+.ticket:nth-child(odd) { --rot: -1.6deg; } .ticket:nth-child(even) { --rot: 1.1deg; margin-top: 18px; } .ticket:nth-child(3n) { --rot: -.5deg; }
+.t-top { padding: 18px 22px 16px; border-bottom: 1.5px dashed var(--line-strong); }
+.t-date { display: flex; justify-content: space-between; font: 500 11.5px var(--mono); letter-spacing: .1em; }
+.t-day { font-weight: 800; font-size: 52px; letter-spacing: -0.05em; line-height: .9; margin-top: 14px; font-variant-numeric: tabular-nums; }
+.t-title { font-size: 22px; font-weight: 720; letter-spacing: -0.02em; margin-top: 10px; }
+.t-body { padding: 14px 22px 18px; display: grid; gap: 12px; flex: 1; }
+.t-body p { font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.seats { display: flex; gap: 3px; align-items: center; }
+.seats i { width: 14px; height: 14px; border: 1px solid var(--ink); }
+.seats i.t { background: var(--ink); }
+.seats .mono { font-size: 11px; letter-spacing: .08em; margin-left: 10px; white-space: nowrap; }
+.t-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 4px; }
+.t-foot .price { font-weight: 800; font-size: 26px; letter-spacing: -0.03em; }
+.ticket.sold .t-day, .ticket.sold .t-title { color: var(--ink-2); }
+.ticket .btn { background: var(--ink); color: var(--field); }
+.ticket .btn .b-d { border-left-color: rgb(243 241 218 / .22); }
+.ticket .btn-o { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.ticket .btn-o .b-d { border-left-color: rgb(27 12 9 / .25); }
+.ticket .btn-o:hover { background: var(--field-sunk); }
+.ticket .chip { color: var(--ink-2); border-color: rgb(27 12 9 / .4); }
+.ws-note { margin-top: 8px; color: var(--on-cellar-2); font-size: 14px; }
+
+/* --- 8 visit (cellar) --- */
+.visit { padding-top: 40px; padding-bottom: var(--sec); }
+.visit-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(40px, 5vw, 80px); align-items: end; }
+.visit-grid p { margin-top: 0 !important; }
+.vault-stage { position: relative; margin-top: 48px; }
+.vault-stage .hours { position: absolute; left: 0; bottom: 6%; width: min(300px, 25%); margin: 0; }
+.visit h2 { font-size: var(--t-chapter); }
+.visit p { color: #CFC6B6; margin-top: 18px; max-width: 38ch; }
+.hours { margin-top: 30px; border: 1px solid var(--field); background: var(--field-raised); color: var(--ink); padding: 16px 18px; display: grid; gap: 8px; max-width: 360px; }
+.hours .row { display: flex; justify-content: space-between; gap: 12px; font: 500 13px var(--mono); letter-spacing: .06em; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.hours .row:last-child { border-bottom: 0; padding-bottom: 0; }
+.hours .rule { height: 2px; width: 60px; background: var(--paprika); }
+.vault-draw { margin: 0; }
+.vault-draw svg { width: 100%; height: auto; overflow: visible; }
+
+/* ===================== responsive ===================== */
+@media (max-width: 1080px) {
+  .hero-jar { width: 50vw; right: calc(var(--pad-x) * -1); top: 40px; }
+  .facts-grid { grid-template-columns: minmax(0, 1fr); }
+  .biglabel { margin-right: calc(-1 * var(--pad-x)); padding-right: var(--pad-x); }
+  .facts-grid .biglabel, .facts-grid .facts-side, .facts-grid .factlist { grid-column: 1; }
+  .facts-grid .facts-side { grid-row: 1; }
+  .facts-grid .biglabel { grid-row: 2; margin-top: 56px; }
+  .facts-grid .factlist { grid-row: 3; }
+  .facts-stems { display: none; }
+  .stage-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .daynum .big { font-size: clamp(96px, 18vw, 180px); }
+  .stage-data { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .phchart { display: none; }
+  .vault-head, .ws-head { grid-template-columns: minmax(0, 1fr); }
+  .crate-grid, .gift { grid-template-columns: minmax(0, 1fr); }
+  .crate-grid { margin-top: 36px; }
+  .gift-tag { justify-self: start; margin-left: 40px; }
+  .visit-grid { grid-template-columns: minmax(0, 1fr); }
+  .vault-stage .hours { position: relative; width: auto; max-width: 420px; bottom: auto; margin-top: 24px; }
+  .vault-draw { margin-right: calc(-1 * var(--pad-x)); }
+}
+@media (max-width: 1100px) {
+  .shelf-wrap { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 2px; scrollbar-width: thin; }
+  .shelf { position: relative; width: max-content; gap: 24px; }
+  .shelf li { flex: 0 0 auto; width: max(180px, calc(var(--w) * 1px + 40px)); scroll-snap-align: center; }
+  .shelf::after { width: 100%; }
+}
+@media (max-width: 820px) {
+  .hero { min-height: 0; }
+  .hero-in { padding-bottom: 0; }
+  .hero-jar { display: none; }
+  .hero-jar-m { display: block; width: min(560px, 88%); margin: 28px calc(-1 * var(--pad-x)) 0 auto; }
+  .pinlegend { display: grid; list-style: none; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 14px; max-width: 520px; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .pinlegend li { display: flex; align-items: center; gap: 8px; }
+  .pinlegend .ph { width: 22px; height: 22px; font-size: 9.5px; }
+  .shop { min-height: 0; padding-top: 160px; }
+  .shop-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .shop h2 { grid-column: 1 / -1; }
+  .shop-obj { grid-column: 2; margin-top: 40px; }
+  .shop p.body { grid-column: 1 / -1; margin-top: 32px; }
+  .stage-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; padding-top: 64px; }
+  .crock-wrap { height: 34vh; min-height: 220px; order: 2; }
+  .stage-data { order: 3; align-self: start; }
+  .daynum .big { font-size: 96px; }
+  .hero h1 { font-size: 12.4vw; }
+  .acts li:not(.on) { display: none; }
+  .acts li { border-bottom: 0; padding-bottom: 0; }
+  .logcard { display: none; }
+}
+@media (max-width: 600px) {
+  .hero h1 { font-size: clamp(54px, 15.6vw, 72px); max-width: none; }
+  .hero-lede { font-size: 17px; }
+  .hero-jar-m { width: 100%; margin-top: 20px; }
+  .shop { padding-top: 96px; }
+  .shop-grid { grid-template-columns: minmax(0, 1fr); }
+  .shop-obj { grid-column: 1; justify-self: start; align-items: flex-start; width: 62%; }
+  .shop-obj .lab { text-align: left; }
+  .biglabel { margin-left: calc(-1 * var(--pad-x)); padding: 28px var(--pad-x) 26px var(--pad-x); }
+  .biglabel .bl-no { font-size: 31vw; margin: 18px 0 14px -0.04em; }
+  .biglabel .bl-facts { grid-template-columns: 1fr; gap: 8px; }
+  .biglabel .bl-top .lab:last-child { display: none; }
+  .stage { min-height: 0; }
+  .stage-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .stage-head .lab { text-align: left; }
+  .stage-head h2 { font-size: 30px; }
+  .daynum { gap: 14px; }
+  .daynum .big { font-size: 84px; }
+  .daynum .of .date { font-size: 18px; }
+  .jarred { width: 60%; right: 0; }
+  .lookup-row .inp { width: 128px; }
+  .shelf-wrap { margin-top: 40px; }
+  .shelf { gap: 18px; }
+  .shelf li { width: max(150px, calc(var(--w) * 1px + 40px)); }
+  .slip { padding: 18px 16px 14px; transform: none; margin-left: 0 !important; }
+  .slip::before { display: none; }
+  .slip-head { grid-template-columns: 1fr; }
+  .log .hide-s { display: none; }
+  .log td, .log th { padding-right: 10px; }
+  .crate-art { margin-top: -70px; }
+  .crate-art svg { width: calc((var(--n) + 2) / 8 * 100%); }
+  .inside li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+  .inside li .mono { grid-column: 2; margin-left: 0; }
+  .slip-head .chip { justify-self: start; }
+  .sizes { grid-template-columns: 1fr; }
+  .sizes button { grid-template-columns: 1fr auto; align-items: center; padding: 12px 14px; }
+  .sizes button + button { border-left: 0; border-top: 1px solid var(--ink); }
+  .sizes .sz-p { grid-row: 1 / span 2; grid-column: 2; margin-top: 0; font-size: 26px; }
+  .gift-tag { margin-left: 22px; width: calc(100% - 30px); }
+  .gift-tag .to { font-size: 34px; }
+  .ticket { flex-basis: 282px; } .ticket.next { flex-basis: 300px; } .ticket.next .t-day { font-size: 64px; } .ticket.stub { flex-basis: 210px; }
+  .vault-draw { overflow-x: auto; margin-left: calc(-1 * var(--pad-x)); padding-left: var(--pad-x); scrollbar-width: thin; scrollbar-color: var(--line-cellar) transparent; }
+  .vault-draw svg { width: 760px; max-width: none; }
+  .t-day { font-size: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-track { height: auto; }
+  .stage { position: relative; height: auto; min-height: 0; }
+  .stage-in { height: auto; padding-bottom: 72px; }
+  .acts li p { max-height: none; opacity: 1; }
+  .acts li { color: var(--ink); }
+  .acts li.on p { color: var(--ink-2); }
+  .acts li:not(.on) { display: block !important; }
+  .crock-wrap { height: 560px; }
+  .scene-progress { display: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 820px) { .crock-wrap { height: 380px; } .logcard { display: block; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-in">
+    <a class="word" href="landing.html" aria-label="Brinehouse, home">Brinehouse<sup>LEIPZIG</sup></a>
+    <nav class="nav" aria-label="Main">
+      <a href="landing.html#now" data-nav="now">In the cellar now</a>
+      <a href="pricing.html" data-nav="share">Cellar Share</a>
+      <a href="landing.html#workshops" data-nav="workshops">Workshops</a>
+      <a href="landing.html#visit" data-nav="visit">Visit</a>
+    </nav>
+    <a class="signin tlink" href="dashboard.html">Sign in</a>
+    <a class="btn btn-s mast-cta" href="pricing.html"><span class="b-l">Join the Cellar Share</span><span class="b-d">from €24</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sheet"><i aria-hidden="true"></i>Menu</button>
+  </div>
+  <div class="sheet" id="sheet" data-open="false">
+    <a class="sl" href="landing.html#now">In the cellar now <span>5 BATCHES</span></a>
+    <a class="sl" href="pricing.html">Cellar Share <span>FROM €24</span></a>
+    <a class="sl" href="landing.html#workshops">Workshops <span>NEXT SAT 12.12</span></a>
+    <a class="sl" href="landing.html#visit">Visit <span>FRI · SAT</span></a>
+    <a class="sl" href="dashboard.html">Sign in <span>MEMBERS</span></a>
+    <a class="btn" href="pricing.html"><span class="b-l">Join the Cellar Share</span><span class="b-d">from €24</span></a>
+  </div>
+  <div class="ticker" aria-label="Batches in the vault today">
+    <div class="wrap" style="display:flex;align-items:center;height:100%;width:100%;overflow:hidden">
+      <span class="ticker-lab lab"><span class="t-long">In the vault ·&nbsp;</span>08.12.26 · 13.6 °C</span>
+      <div class="ticker-track" aria-hidden="true">
+        <span><b>Napa kimchi No. 042</b><span class="mono">DAY 18 OF 21 · TASTING FRI</span></span><span><b>White miso No. 039</b><span class="mono">DAY 89 OF 90 · TASTING TOMORROW</span></span><span><b>Hot sauce No. 043</b><span class="mono">DAY 28 OF 42</span></span><span><b>Rye kvass No. 044</b><span class="mono">DAY 3 OF 5 · BOTTLING THU</span></span><span><b>Sauerkraut No. 041</b><span class="mono">JARRED · 176 JARS</span></span>
+        <span><b>Napa kimchi No. 042</b><span class="mono">DAY 18 OF 21 · TASTING FRI</span></span><span><b>White miso No. 039</b><span class="mono">DAY 89 OF 90 · TASTING TOMORROW</span></span><span><b>Hot sauce No. 043</b><span class="mono">DAY 28 OF 42</span></span><span><b>Rye kvass No. 044</b><span class="mono">DAY 3 OF 5 · BOTTLING THU</span></span><span><b>Sauerkraut No. 041</b><span class="mono">JARRED · 176 JARS</span></span>
+      </div>
+      <p class="sr">Napa kimchi No. 042, day 18 of 21. White miso No. 039, day 89 of 90. Hot sauce No. 043, day 28 of 42. Rye kvass No. 044, day 3 of 5. Sauerkraut No. 041, jarred.</p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="salt" data-day="00" data-chapter="Cabbage, salt" aria-labelledby="h1">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="lab">Fermentation cellar, Leipzig · a crate of ferments every month</p>
+      <h1 id="h1" class="statement inkfill" data-last="1">Cabbage, salt and 21&nbsp;days.</h1>
+      <div class="dataline"><span>No. 041</span><span class="rule" aria-hidden="true"></span><span>2.0 % salt</span><span>Started 03.11.26</span><span>Tasted ready 24.11.26</span></div>
+      <p class="hero-lede"><b>Brinehouse ferments sauerkraut, kimchi, miso, hot sauce and kvass under an old Leipzig brewery, and sends them in a crate on the first Thursday of every month.</b> We write down every day of every batch. The jar tells you what we wrote.</p>
+      <div class="ctas">
+        <a class="btn" href="pricing.html"><span class="b-l">Get a crate every month</span><span class="b-d">from €24</span></a>
+        <a class="btn btn-o" href="#diary"><span class="b-l">Read a jar's diary</span><span class="b-d">No. 041</span></a>
+      </div>
+    </div>
+    <div class="hero-jar drop-wait" id="herojar" aria-hidden="false" data-jar='{"id":"hero","kind":"kraut","no":"041","name":"SAUERKRAUT","sub":"2.0 % NACL · 500 G","w":200,"h":330,"level":0.6,"cons":"axis","paint":1,"bubbles":9,"aria":"Drawing of jar No. 041, sauerkraut, with four pins: batch number, 2.0 % salt, started 03.11.26, tasted 24.11.26","vb":[-40,-34,378,392],
+      "pins":[{"x":150,"y":15,"hx":238,"hy":-10,"n":"03","t":"STARTED 03.11.26","fs":7.4},{"x":190,"y":127,"hx":238,"hy":62,"n":"02","t":"2.0 % SALT","fs":7.4},{"x":168,"y":200,"hx":238,"hy":134,"n":"01","t":"NO. 041","fs":7.4,"live":true},{"x":184,"y":300,"hx":238,"hy":250,"n":"04","t":"TASTED 24.11.26","fs":7.4}]}'></div>
+    <div class="hero-jar-m drop-wait" data-jar='{"id":"herom","kind":"kraut","no":"041","name":"SAUERKRAUT","sub":"2.0 % NACL · 500 G","w":200,"h":330,"level":0.6,"cons":true,"paint":1,"aria":"Drawing of jar No. 041 with four numbered pins","vb":[-40,-34,320,392],
+      "pins":[{"x":150,"y":15,"hx":246,"hy":-6,"n":"03"},{"x":190,"y":127,"hx":246,"hy":70,"n":"02"},{"x":168,"y":200,"hx":246,"hy":150,"n":"01","live":true},{"x":184,"y":300,"hx":246,"hy":250,"n":"04"}]}'></div>
+    <ol class="pinlegend" aria-label="What the pins mark"><li><b class="ph live">01</b>No. 041</li><li><b class="ph">02</b>2.0 % salt</li><li><b class="ph">03</b>Started 03.11.26</li><li><b class="ph">04</b>Tasted 24.11.26</li></ol>
+  </div>
+</section>
+
+<section class="shop" id="shopjar" data-day="01" data-chapter="The shop jar" aria-labelledby="h-shop">
+  <div class="wrap shop-grid">
+    <h2 id="h-shop" class="chapter inkfill">Most jars tell you one date: when to throw them away.</h2>
+    <figure class="shop-obj rv">
+      <div data-shopjar></div>
+      <figcaption class="lab">Supermarket sauerkraut<br>pasteurised · one date on the lid</figcaption>
+    </figure>
+    <p class="body rv">To stand on a shelf for years, a ferment is heated until nothing in it is alive. Its lid can't tell you when it was started, when it was ready, or who decided that.</p>
+  </div>
+</section>
+
+<section class="facts dark" id="four" data-day="21" data-chapter="Four facts" aria-labelledby="h-four">
+  <svg class="facts-stems" aria-hidden="true"></svg>
+  <div class="wrap facts-grid">
+    <div class="biglabel rv" aria-label="The label of jar No. 041, enlarged">
+      <div class="bl-top"><span class="lab">Brinehouse · Leipzig</span><span class="lab">Vault 2 · crock C-3</span></div>
+      <div class="bl-main"><p class="bl-no"><small>No.</small>041</p><span class="ph live" data-pin="1">01</span></div>
+      <div class="bl-rule"></div>
+      <p class="bl-name">SAUERKRAUT · 500 G · WHITE CABBAGE, SEA SALT</p>
+      <ul class="bl-facts">
+        <li><span>2.0 % NACL<small>1.24 KG ON 62 KG</small></span><b class="ph" data-pin="2">02</b></li>
+        <li><span>STARTED 03.11.26<small>BY MH</small></span><b class="ph" data-pin="3">03</b></li>
+        <li><span>TASTED 24.11.26<small>DAY 21 · READY</small></span><b class="ph" data-pin="4">04</b></li>
+      </ul>
+    </div>
+    <div class="facts-side">
+      <h2 id="h-four" class="chapter inkfill">Ours tell you four.</h2>
+      <div class="dataline"><span>Printed on every lid</span><span class="rule" aria-hidden="true"></span><span>212 batches since 2021</span></div>
+    </div>
+      <ol class="factlist">
+        <li><span class="ph live" data-to="1">01</span><b>No. 041</b><p>The 41st batch we started this year. Type the number in below and read its whole diary.</p></li>
+        <li><span class="ph" data-to="2">02</span><b>2.0 % salt</b><p>Salt by weight of the cabbage: 1.24 kg on 62 kg. Enough to keep it safe, little enough to still taste the cabbage.</p></li>
+        <li><span class="ph" data-to="3">03</span><b>Started 03.11.26</b><p>The day Mira Hölzel, our cellar master, shredded and salted it in crock C-3.</p></li>
+        <li><span class="ph" data-to="4">04</span><b>Tasted ready 24.11.26</b><p>The day she tasted it and wrote "ready". Not a best-before date. A birthday.</p></li>
+      </ol>
+  </div>
+</section>
+
+<section class="scene" id="days" data-day="00" data-day-label="DAY 00–23" data-chapter="21 days in C-3" data-act="1" aria-labelledby="h-days">
+  <div class="scene-track">
+    <div class="stage">
+      <div class="wrap stage-in">
+        <div class="stage-head">
+          <h2 id="h-days">Twenty-one days in crock&nbsp;C-3.</h2>
+          <p class="lab">How it works · No. 041 from salt to jar<br>Vault 2 · 13.6 °C</p>
+        </div>
+        <div class="crock-wrap">
+          <svg class="crock" id="crock" viewBox="-44 40 516 440" role="img" aria-label="Cross-section of crock C-3: cabbage under brine, bubbles rising, the level and colour change as the days pass"></svg>
+          <div class="jarred" aria-hidden="true">
+            <div data-jar='{"id":"jr1","kind":"kraut","no":"041","name":"SAUERKRAUT","w":120,"h":190,"level":0.62,"bubbles":3,"vb":[-4,-4,128,198]}'></div>
+            <div data-jar='{"id":"jr2","kind":"kraut","no":"041","name":"SAUERKRAUT","w":120,"h":190,"level":0.62,"bubbles":3,"vb":[-4,-4,128,198]}'></div>
+            <div data-jar='{"id":"jr3","kind":"kraut","no":"041","name":"SAUERKRAUT","w":120,"h":190,"level":0.62,"bubbles":3,"vb":[-4,-4,128,198]}'></div>
+            <p class="cap lab">176 × 500 g · No. 041</p>
+          </div>
+        </div>
+        <div class="stage-data">
+          <div class="daynum" aria-live="polite">
+            <span class="big" id="dayBig">00</span>
+            <span class="of"><span class="mono" id="dayOf">DAY · OF 21</span><span class="date" id="dayDate">Tue 03.11.26</span></span>
+          </div>
+          <ol class="acts">
+            <li class="on" data-act="1"><span class="lab">01 · Day 00</span><h3>Salt.</h3><p>62 kg of shredded cabbage from Taucha, 1.24 kg of sea salt. Pressed into the crock until the cabbage's own juice covers it. Nothing else goes in.</p></li>
+            <li data-act="2"><span class="lab">02 · Days 01–20</span><h3>Wait.</h3><p>Lactic bacteria that live on cabbage leaves eat its sugar and make acid. The bubbles are their CO₂. The sourness is the pH falling from 6.2 to 3.4.</p></li>
+            <li data-act="3"><span class="lab">03 · Days 21–23</span><h3>Taste, then jar.</h3><p>Mira tastes from day 14. On day 21 she wrote "ready". Two days later: 176 jars, each labelled No. 041.</p></li>
+          </ol>
+          <div>
+            <div class="logcard" aria-live="polite">
+              <div class="lc-head"><span class="lab">From the diary</span><span class="lab" id="lcDay">Day 00 · 03.11.26</span></div>
+              <p class="lc-text" id="lcText">Shredded 62.0 kg white cabbage from Gärtnerei Lindner, Taucha. Salted with 1.24 kg sea salt = 2.0 %.</p>
+              <div class="lc-vals"><span id="lcPh">pH 6.2</span><span id="lcT">14.0 °C</span><span id="lcBy">MH</span></div>
+            </div>
+            <div class="phchart"><svg id="phchart" viewBox="-30 -14 330 130" role="img" aria-label="pH of batch 041 falling from 6.2 on day 0 to 3.4 on day 21"></svg></div>
+          </div>
+        </div>
+      </div>
+      <div class="scene-progress" id="sceneProg" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section class="vault" id="now" data-day="35" data-chapter="In the vault today" aria-labelledby="h-now">
+  <div class="wrap vault-head">
+    <div>
+      <p class="lab">In vault 2 today · Tue 08.12.26</p>
+      <h2 id="h-now" class="chapter" style="margin-top:14px">Every batch keeps a diary. Open&nbsp;one.</h2>
+      <p>These five are in the cellar right now. The colour in each drawing shows how far along it is. Pick one, or type the number from a jar you already have.</p>
+    </div>
+    <form class="lookup-f" id="diary" novalidate>
+      <div class="field">
+        <label for="lk">Batch number on your lid</label>
+        <div class="lookup-row">
+          <div class="inp" id="lkInp"><span class="pre">No.</span><input id="lk" inputmode="numeric" maxlength="3" value="041" autocomplete="off" aria-describedby="lkMsg"></div>
+          <button class="btn" type="submit" id="lkBtn"><span class="b-l">Open diary</span><span class="b-d" id="lkData">7 entries</span></button>
+        </div>
+        <p class="help" id="lkMsg">This year's numbers run from 001 to 044.</p>
+      </div>
+    </form>
+  </div>
+  <div class="shelf-wrap">
+    <ul class="shelf" aria-label="Batches in the cellar today">
+      <li style="--g:1"><button class="jbtn" type="button" aria-pressed="false" data-b="042" style="--w:150"><span class="art" data-jar='{"id":"s042","kind":"kimchi","no":"042","name":"NAPA KIMCHI","w":150,"h":220,"level":0.66,"paint":0.86,"bubbles":6,"vb":[-6,-6,162,232]}'></span><span class="meta"><span class="chip"><i class="g g-tast"></i>Tasting Fri</span><span class="nm">Napa kimchi</span><span class="dy">NO. 042<br>DAY 18 OF 21</span></span></button></li>
+      <li style="--g:1.4"><button class="jbtn" type="button" aria-pressed="true" data-b="041" style="--w:200"><span class="art" data-jar='{"id":"s041","kind":"kraut","no":"041","name":"SAUERKRAUT","sub":"2.0 % NACL · 500 G","w":200,"h":290,"level":0.62,"paint":1,"bubbles":5,"vb":[-6,-6,212,302]}'></span><span class="meta"><span class="chip ready"><i class="g g-jar"></i>Jarred · 176</span><span class="nm">Sauerkraut</span><span class="dy">NO. 041<br>READY 24.11</span></span></button></li>
+      <li style="--g:1"><button class="jbtn" type="button" aria-pressed="false" data-b="039" style="--w:150"><span class="art" data-jar='{"id":"s039","kind":"miso","no":"039","name":"WHITE MISO","w":150,"h":150,"level":0.74,"paint":0.95,"bubbles":2,"vb":[-6,-6,162,162]}'></span><span class="meta"><span class="chip"><i class="g g-tast"></i>Tasting tomorrow</span><span class="nm">White miso</span><span class="dy">NO. 039<br>DAY 89 OF 90</span></span></button></li>
+      <li style="--g:.7"><button class="jbtn" type="button" aria-pressed="false" data-b="043" style="--w:70"><span class="art" data-jar='{"id":"s043","kind":"sauce","no":"043","name":"HOT SAUCE","w":70,"h":210,"level":0.72,"paint":0.62,"bubbles":4,"vb":[-6,-6,82,222]}'></span><span class="meta"><span class="chip"><i class="g g-ferm"></i>Fermenting</span><span class="nm">Hot sauce</span><span class="dy">NO. 043<br>DAY 28 OF 42</span></span></button></li>
+      <li style="--g:.9"><button class="jbtn" type="button" aria-pressed="false" data-b="044" style="--w:100"><span class="art" data-jar='{"id":"s044","kind":"kvass","no":"044","name":"RYE KVASS","w":100,"h":250,"level":0.7,"paint":0.5,"bubbles":8,"vb":[-6,-6,112,262]}'></span><span class="meta"><span class="chip"><i class="g g-ferm"></i>Fermenting</span><span class="nm">Rye kvass</span><span class="dy">NO. 044<br>DAY 3 OF 5</span></span></button></li>
+    </ul>
+  </div>
+  <div class="wrap slip-zone">
+    <article class="slip" id="slip" aria-live="polite"></article>
+  </div>
+</section>
+
+<div class="band" data-bubbles="150" aria-hidden="true"></div>
+
+<section class="crate-sec" id="crate" data-day="65" data-chapter="In your crate" aria-labelledby="h-crate">
+  <div class="wrap">
+    <div class="crate-art" id="crateArt"></div>
+    <div class="crate-grid">
+      <div class="crate-copy">
+        <p class="lab">The Cellar Share</p>
+        <h2 id="h-crate" class="chapter" style="margin-top:14px">One crate, the first Thursday of every month.</h2>
+        <p>You choose how many jars. The cellar fills them with whatever tasted ready that month, each with its number. The pine crate comes back to us with your empty jars.</p>
+      </div>
+      <div class="crate-pick">
+        <div class="sizes" role="radiogroup" aria-label="Crate size">
+          <button type="button" role="radio" aria-checked="false" data-n="2" data-p="24"><span class="sz-n">2 jars</span><span class="sz-name">Pantry</span><span class="sz-p">€24<small> /month</small></span></button>
+          <button type="button" role="radio" aria-checked="true" data-n="4" data-p="42"><span class="sz-n">4 jars</span><span class="sz-name">Household</span><span class="sz-p">€42<small> /month</small></span></button>
+          <button type="button" role="radio" aria-checked="false" data-n="6" data-p="58"><span class="sz-n">6 jars</span><span class="sz-name">Kitchen</span><span class="sz-p">€58<small> /month</small></span></button>
+        </div>
+        <ul class="inside" id="inside" aria-label="In the January crate"></ul>
+        <p class="nextline">Next crate <b>Thu 07.01.27</b>. Change or skip until Sun 03.01.27, 23:59. Shipping in Germany included.</p>
+        <div class="ctas">
+          <a class="btn" id="crateCta" href="pricing.html"><span class="b-l">Choose your crate</span><span class="b-d" id="crateCtaD">€42 a month</span></a>
+          <a class="tlink" href="pricing.html" style="align-self:center">See all three sizes</a>
+        </div>
+      </div>
+    </div>
+    <div class="gift" id="gift">
+      <div class="gift-tag rv" aria-hidden="true">
+        <span class="lab">Gift · 3 crates · from 07.01.27</span>
+        <p class="to">For Ilse.</p>
+        <p class="note">"You always said the kraut at Oma's tasted different. Here are three months of finding out." — Jonas</p>
+      </div>
+      <div class="gift-copy">
+        <h3>Giving it? Their name goes on the first label.</h3>
+        <p>Three crates, paid once, no subscription afterwards. Your note is printed on a card in the first crate, and they choose the month it starts. Order by Sunday 20.12 and the card arrives by post before Christmas Eve.</p>
+        <div class="ctas"><a class="btn" href="pricing.html#gift"><span class="b-l">Give three crates</span><span class="b-d">from €72</span></a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ws dark" id="workshops" data-day-label="TODAY" data-day="08.12" data-chapter="Workshops" aria-labelledby="h-ws">
+  <div class="wrap ws-head">
+    <h2 id="h-ws" class="chapter inkfill">Or salt your own at the long&nbsp;table.</h2>
+    <p>Three or four hours at the long table in vault 1, twelve seats. You go home with a jar you made, and it gets its own batch number in our diary. Members pay 10 % less.</p>
+  </div>
+  <div class="rail" id="rail" tabindex="0" aria-label="Upcoming workshops, nearest first; scroll sideways"></div>
+</section>
+
+<section class="visit dark" id="visit" data-day-label="TODAY" data-day="08.12" data-chapter="Visit the cellar" aria-labelledby="h-visit">
+  <div class="wrap">
+    <div class="visit-grid">
+      <h2 id="h-visit" class="chapter inkfill" data-last="1">Come down the 41&nbsp;steps.</h2>
+      <div>
+        <p>The cellar shop is in vault 1. Every Saturday at 12:00 Mira walks whoever is there through the vaults, free, 30 minutes. There is no lift: call ahead and we bring your jars up to the courtyard.</p>
+        <div class="ctas"><a class="btn" href="#"><span class="b-l">Get directions</span><span class="b-d">Tram 14</span></a><a class="tlink" href="tel:+4934121930410" style="align-self:center">+49 341 2193 0410</a></div>
+      </div>
+    </div>
+    <div class="vault-stage">
+      <figure class="vault-draw"><svg id="vaultSvg" viewBox="0 40 900 490" role="img" aria-label="Cross-section of the cellar: 41 steps down from the courtyard to whitewashed brick vaults; vault 1 with the shop and the 12-seat table, vault 2 with the crocks at 13.6 °C"></svg></figure>
+      <div class="hours" aria-label="Opening hours">
+        <span class="lab" style="color:var(--ink-2)">Cellar shop · Hof C</span>
+        <div class="row"><span>FRI</span><span>15:00–19:00</span></div>
+        <div class="row"><span>SAT</span><span>11:00–17:00</span></div>
+        <div class="row"><span>CELLAR WALK</span><span>SAT 12:00 · FREE</span></div>
+        <div class="rule"></div>
+        <span style="font-size:14px">Zschochersche Straße 59<br>04229 Leipzig · Tram 14, Felsenkeller</span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<nav class="daypill" data-open="false" aria-label="Chapters">
+  <button type="button" aria-expanded="false"><span class="dp-day">DAY 00</span><span class="sep" aria-hidden="true"></span><span class="dp-name">Cabbage, salt</span><span class="ticks" aria-hidden="true"></span></button>
+  <ol></ol>
+</nav>
+
+<footer class="foot dark">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h2>Find the number on your jar. Read its diary.</h2>
+        <form class="lookup" action="landing.html#diary" onsubmit="return false">
+          <label class="sr" for="foot-no">Batch number</label>
+          <div class="inp"><span class="pre">No.</span><input id="foot-no" inputmode="numeric" maxlength="3" placeholder="041" autocomplete="off"></div>
+          <button class="btn" type="submit"><span class="b-l">Read</span><span class="b-d">→</span></button>
+        </form>
+      </div>
+      <div>
+        <p class="lab" style="margin-bottom:14px">The cellar</p>
+        <ul>
+          <li>Hof C, Zschochersche Straße 59<br>04229 Leipzig-Plagwitz</li>
+          <li class="mono" style="font-size:13px">FRI 15–19 · SAT 11–17</li>
+          <li><a href="tel:+4934121930410">+49 341 2193 0410</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="lab" style="margin-bottom:14px">Go on</p>
+        <ul>
+          <li><a href="pricing.html">The Cellar Share, from € 24 a month</a></li>
+          <li><a href="pricing.html#gift">Give 3 crates, from € 72</a></li>
+          <li><a href="landing.html#workshops">Workshops, next Sat 12.12.26</a></li>
+          <li><a href="dashboard.html">Members: sign in</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="giant" aria-hidden="true">Brinehouse<span>.</span></p>
+  <div class="wrap foot-legal"><span>© 2026 Brinehouse · 212 batches logged since 2021</span><nav aria-label="Legal"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">AGB</a></nav></div>
+</footer>
+
+
+<script>
+/* Brinehouse shared data (from design/world.md). Inlined by build.py into every screen, so a seat count or a date
+   exists once: landing tickets and the dashboard workshop list both render from BH_WORLD.workshops. */
+window.BH_WORLD = {
+  today: '08.12.26',
+  workshops: [
+    { id: 'kc-1212', title: 'Kraut & Crock', dow: 'SAT', day: '12.12', year: '26', time: '14:00–17:00', start: '14:00', vault: 'VAULT 1', price: 65, member: 58.5, taken: 9, waitlist: 0,
+      text: 'Shred, salt and pack 1 L of sauerkraut. Ready on 02.01.27.' },
+    { id: 'kn-1712', title: 'Kimchi night', dow: 'THU', day: '17.12', year: '26', time: '18:30–21:30', start: '18:30', vault: 'VAULT 1', price: 75, member: 67.5, taken: 12, waitlist: 4,
+      text: 'Napa cabbage, gochugaru, a long table. 1 L of kimchi to take home.' },
+    { id: 'kc-0901', title: 'Kraut & Crock', dow: 'SAT', day: '09.01', year: '27', time: '14:00–17:00', start: '14:00', vault: 'VAULT 1', price: 65, member: 58.5, taken: 2, waitlist: 0,
+      text: 'Shred, salt and pack 1 L of sauerkraut. Ready on 30.01.27.', anna: 2 },
+    { id: 'kn-2101', title: 'Kimchi night', dow: 'THU', day: '21.01', year: '27', time: '18:30–21:30', start: '18:30', vault: 'VAULT 1', price: 75, member: 67.5, taken: 4, waitlist: 0,
+      text: 'Napa cabbage, gochugaru, a long table. 1 L of kimchi to take home.' },
+    { id: 'mk-2301', title: 'Miso & koji', dow: 'SAT', day: '23.01', year: '27', time: '11:00–15:00', start: '11:00', vault: 'VAULT 3', price: 85, member: 76.5, taken: 2, waitlist: 0,
+      text: 'Start 1 kg of white miso on rice koji. It stays with us until April; we call you when it is ready.', note: 'ready in April' },
+  ],
+  seats: 12,
+};
+
+</script>
+<script>
+/* Brinehouse drawn objects (method/imagery.md option 3): jars, bottles, crates, the shop jar, the bubble band.
+   Hairline engineering drawings in the blend's material: 1.25 px ink lines, construction lines, ferment colour
+   painted in with a ragged edge, label = flat panel with the batch number large. Inlined by build.py. */
+window.BH = (() => {
+  const C = { ink: '#1B0C09', ink2: '#5E5646', field: '#F3F1DA', raised: '#FAF9EC', sunk: '#E7E4C6', cons: '#B9B396', paprika: '#E25F05',
+    brine: '#E9E3B8', kraut: '#D9C37A', miso: '#CDB27A', kimchi: '#B8442A', sauce: '#E25F05', kvass: '#4A2312', cellarLid: '#3A2420', fresh: '#DCDDB0' };
+  const rng = (seed) => { let h = 1779033703; for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
+  const f = (n) => Math.round(n * 10) / 10;
+  const SHAPE = { kraut: 'jar', kimchi: 'jar', miso: 'low', sauce: 'bottle', kvass: 'flask', shop: 'jar' };
+
+  // outline path of a vessel of width w, height h (body bottom at h), offset o (inner wall)
+  function outline(shape, w, h, o = 0) {
+    if (shape === 'bottle' || shape === 'flask') {
+      const nw = shape === 'bottle' ? w * 0.3 : w * 0.32, nx = (w - nw) / 2, sh = shape === 'bottle' ? h * 0.42 : h * 0.4, top = shape === 'bottle' ? 22 : 22;
+      return `M${f(nx + o)} ${top + o} L${f(nx + o)} ${f(sh * .5)} C${f(nx + o)} ${f(sh * .9)} ${o} ${f(sh * .82)} ${o} ${f(sh + 10)} L${o} ${f(h - 10)} Q${o} ${f(h - o)} ${10 + o} ${f(h - o)} L${f(w - 10 - o)} ${f(h - o)} Q${f(w - o)} ${f(h - o)} ${f(w - o)} ${f(h - 10)} L${f(w - o)} ${f(sh + 10)} C${f(w - o)} ${f(sh * .82)} ${f(w - nx - o)} ${f(sh * .9)} ${f(w - nx - o)} ${f(sh * .5)} L${f(w - nx - o)} ${top + o} Z`;
+    }
+    const nw = shape === 'low' ? w * .78 : w * .66, nx = (w - nw) / 2, sy = shape === 'low' ? 52 : 68;
+    return `M${f(nx + o)} ${26 + o} L${f(nx + o)} ${36 + o} C${f(nx + o)} ${48 + o} ${o} ${50 + o} ${o} ${sy + o} L${o} ${f(h - 16)} Q${o} ${f(h - o)} ${16 + o} ${f(h - o)} L${f(w - 16 - o)} ${f(h - o)} Q${f(w - o)} ${f(h - o)} ${f(w - o)} ${f(h - 16)} L${f(w - o)} ${sy + o} C${f(w - o)} ${50 + o} ${f(w - nx - o)} ${48 + o} ${f(w - nx - o)} ${36 + o} L${f(w - nx - o)} ${26 + o} Z`;
+  }
+  function lid(shape, w, dark) {
+    if (shape === 'bottle' || shape === 'flask') {
+      const lw = w * (shape === 'bottle' ? .38 : .4), lx = (w - lw) / 2;
+      let s = `<rect x="${f(lx)}" y="6" width="${f(lw)}" height="16" rx="3"/>`;
+      for (let x = lx + 6; x < lx + lw - 3; x += 7) s += `<line x1="${f(x)}" y1="9" x2="${f(x)}" y2="19" stroke-width=".6"/>`;
+      return { rect: [lx, 6, lw, 16], s };
+    }
+    const lw = w * (shape === 'low' ? .82 : .72), lx = (w - lw) / 2;
+    let s = `<rect x="${f(lx)}" y="4" width="${f(lw)}" height="22" rx="3"/>`;
+    for (let x = lx + 6; x < lx + lw - 3; x += 7) s += `<line x1="${f(x)}" y1="7" x2="${f(x)}" y2="23" stroke-width=".6"/>`;
+    return { rect: [lx, 4, lw, 22], s };
+  }
+
+  /* jar(opts) -> svg string
+     kind, no, name, sub, w, h, level (0-1 of body height filled with ferment), brine (0-1 brine level), paint (0-1),
+     dark (lines in field colour), label (bool), cons (construction lines), pins [{x,y,hx,hy,n,t,side,live}], vb [x,y,w,h], cls, aria */
+  function pinsSvg(list, dark) {
+    const line = dark ? C.field : C.ink; let pins = '';
+    (list || []).forEach((p, i) => {
+      const tx = p.side === 'l' ? p.hx - 20 : p.hx + 20, anchor = p.side === 'l' ? 'end' : 'start', ex = p.side === 'l' ? p.hx + 14 : p.hx - 14;
+      pins += `<g class="pin" style="--d:${i}"><path class="stem" d="M${p.x} ${p.y} L${ex} ${p.hy} L${p.hx} ${p.hy}" fill="none" stroke="${line}" stroke-width="1"/><circle cx="${p.x}" cy="${p.y}" r="2.6" fill="${line}"/>` +
+        `<g class="head"><circle cx="${p.hx}" cy="${p.hy}" r="12" fill="${p.live ? C.paprika : (dark ? '#24100D' : C.raised)}" stroke="${p.live && dark ? C.paprika : line}" stroke-width="1.5"/><text x="${p.hx}" y="${p.hy + 3.8}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="10.5" font-weight="600" fill="${p.live ? C.ink : line}">${p.n}</text>` +
+        (p.t ? `<text x="${tx}" y="${p.hy + 4}" text-anchor="${anchor}" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="${p.fs || 11.5}" letter-spacing=".08em" fill="${line}">${p.t}</text>` : '') + `</g></g>`;
+    });
+    return pins;
+  }
+  function jar(o) {
+    const id = o.id || ('j' + Math.floor(Math.random() * 1e6)); const R = rng(id);
+    const shape = SHAPE[o.kind] || 'jar'; const w = o.w || 200, h = o.h || 330;
+    const line = o.dark ? C.field : C.ink; const col = o.color || C[o.kind] || C.kraut;
+    const level = o.level ?? .62, brine = o.brine ?? (level + .07);
+    const yS = f(h - (h - 70) * level), yB = f(h - (h - 70) * Math.min(.98, brine));
+    const paint = o.paint ?? 1;
+    const vb = o.vb || [-12, -12, w + 24, h + 24];
+    const L = lid(shape, w, o.dark);
+    let shreds = '', bubbles = '';
+    if (shape === 'jar' || shape === 'low') {
+      const n = Math.round(w * (h - yS) / 900);
+      for (let i = 0; i < n; i++) { const x = 8 + R() * (w - 16), y = yS + 10 + R() * (h - yS - 20), l = 4 + R() * 8, d = (R() - .5) * 14; shreds += `<path d="M${f(x)} ${f(y)} Q${f(x + l / 2)} ${f(y - 3)} ${f(x + l)} ${f(y + d * .4)}"/>`; }
+    }
+    const nb = o.bubbles ?? 7;
+    for (let i = 0; i < nb; i++) { const x = 10 + R() * (w - 20), y = yB + 6 + R() * Math.max(10, (h - yB) * .5); bubbles += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(1.2 + R() * 2.4)}"/>`; }
+    // ragged paint edge (dry brush from intruder v1), moved by paint progress
+    let rag = `M-20 ${h + 40} `; const steps = 18; for (let i = 0; i <= steps; i++) { rag += `L${f(-20 + i * (w + 40) / steps)} ${f(-12 + R() * 10)} `; } rag += `L${w + 20} ${h + 40} Z`;
+    const pTy = f((1 - paint) * (h + 40));
+    let cons = '';
+    if (o.cons) {
+      cons = `<g stroke="${o.dark ? '#5F534B' : C.cons}" stroke-width=".75" fill="none"><line x1="${w / 2}" y1="-10" x2="${w / 2}" y2="${h + 14}" stroke-dasharray="6 3 1 3"/><line x1="-30" y1="${h}" x2="${w + 30}" y2="${h}"/>`;
+      if (o.cons !== 'axis') for (let i = 0; i <= 10; i++) { const y = f(h - (h - 70) * i / 10); cons += `<line x1="${i % 5 ? -18 : -22}" y1="${y}" x2="-12" y2="${y}"/>`; }
+      cons += `</g>` + (o.cons === 'axis' ? '' : `<text x="-26" y="${h + 3}" text-anchor="end" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="7" fill="${o.dark ? '#7A6E62' : C.cons}">0</text><text x="-26" y="${f(h - (h - 70) * .5 + 3)}" text-anchor="end" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="7" fill="${o.dark ? '#7A6E62' : C.cons}">50</text>`);
+    }
+    // label
+    let lbl = '';
+    if (o.label !== false && o.no) {
+      const lw = shape === 'bottle' || shape === 'flask' ? w * .82 : w * .7, lx = (w - lw) / 2;
+      const ly = h * (o.ly ?? (shape === 'low' ? .38 : shape === 'jar' ? .45 : .56));
+      const lh = h * (o.lh ?? (shape === 'low' ? .46 : shape === 'jar' ? .34 : .26));
+      const big = Math.min(lw * .21, lh * .34);
+      lbl = `<g class="lbl"><rect x="${f(lx)}" y="${f(ly)}" width="${f(lw)}" height="${f(lh)}" fill="${C.raised}" stroke="${C.ink}" stroke-width="1"/>`;
+      if (lh > 60 && lw > 90) lbl += `<text x="${w / 2}" y="${f(ly + lh * .2)}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="${f(Math.max(6, lw * .062))}" letter-spacing=".12em" fill="${C.ink2}">BRINEHOUSE · LEIPZIG</text>`;
+      lbl += `<text x="${w / 2}" y="${f(ly + lh * (lh > 60 && lw > 90 ? .56 : .48))}" text-anchor="middle" font-family="Inter, Helvetica Neue, Arial, sans-serif" font-weight="800" letter-spacing="-.03em" font-size="${f(big)}" fill="${C.ink}">No.&#8202;${o.no}</text>`;
+      const ry = ly + lh * (lh > 60 && lw > 90 ? .63 : .57);
+      lbl += `<rect x="${f(w / 2 - lw * .24)}" y="${f(ry)}" width="${f(lw * .48)}" height="2" fill="${C.paprika}"/>`;
+      if (o.name) lbl += `<text x="${w / 2}" y="${f(ry + Math.max(9, lw * .075) + 4)}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="${f(Math.max(5.5, lw * .068))}" letter-spacing=".08em" fill="${C.ink}">${o.name}</text>`;
+      if (o.sub && lh > 60) lbl += `<text x="${w / 2}" y="${f(ry + Math.max(9, lw * .075) * 2 + 6)}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="${f(Math.max(5.5, lw * .058))}" letter-spacing=".06em" fill="${C.ink2}">${o.sub}</text>`;
+      lbl += `</g>`;
+    }
+    const pins = pinsSvg(o.pins, o.dark);
+    const inner = outline(shape, w, h, 6);
+    const open = o.inner ? `<g class="${o.cls || 'jar'}">` : `<svg class="${o.cls || 'jar'}" viewBox="${vb.join(' ')}" role="img" aria-label="${o.aria || `Drawing of jar No. ${o.no}`}" ${o.attrs || ''}>`;
+    return `${open}
+<defs><clipPath id="in-${id}"><path d="${inner}"/></clipPath><clipPath id="pt-${id}"><path class="ragged" data-t="${pTy}" d="${rag}" style="transform:translateY(${pTy}px)"/></clipPath></defs>
+${cons}
+<g class="paint" clip-path="url(#pt-${id})">
+ <path d="${outline(shape, w, h)}" fill="${C.brine}" opacity="${o.dark ? .1 : .5}"/>
+ <g clip-path="url(#in-${id})"><rect class="brine-r" x="-5" y="${yB}" width="${w + 10}" height="${f(h - yB + 5)}" fill="${C.brine}"/><rect class="solid-r" x="-5" y="${yS}" width="${w + 10}" height="${f(h - yS + 5)}" fill="${col}"/>
+ <g stroke="${C.ink}" stroke-opacity=".28" stroke-width=".9" fill="none" stroke-linecap="round">${shreds}</g></g>
+ <g fill="${o.dark ? C.cellarLid : C.sunk}">${L.s.replace(/<line[^>]*>/g, '')}</g>
+</g>
+<g class="line" fill="none" stroke="${line}" stroke-width="1.25" stroke-linejoin="round">
+ <path d="${outline(shape, w, h)}"/><path d="${inner}" stroke-width=".6" stroke-opacity=".55"/>${L.s}
+ <line class="brine-l" x1="6" y1="${yB}" x2="${w - 6}" y2="${yB}" stroke-width=".8" stroke-dasharray="3 3" clip-path="url(#in-${id})"/>
+ <g class="bubs" stroke-width=".8" clip-path="url(#in-${id})">${bubbles}</g>
+</g>
+${lbl}${pins}${o.inner ? '</g>' : '</svg>'}`;
+  }
+
+  /* shop jar: the generic jar from a supermarket shelf (beat 2). Grey, one date. */
+  function shopJar(o = {}) {
+    const w = 120, h = 190, id = 'shop';
+    return `<svg class="${o.cls || 'shopjar'}" viewBox="-60 -14 240 222" role="img" aria-label="Drawing of a supermarket jar whose label only says best before 03.2028">
+<g stroke="${C.cons}" stroke-width=".75"><line x1="-50" y1="${h}" x2="${w + 50}" y2="${h}"/></g>
+<path d="${outline('jar', w, h)}" fill="${C.sunk}" stroke="${C.ink2}" stroke-width="1.1"/>
+<g fill="none" stroke="${C.ink2}" stroke-width="1.1">${lid('jar', w).s}</g>
+<rect x="14" y="88" width="92" height="56" fill="${C.raised}" stroke="${C.ink2}" stroke-width=".9"/>
+<g fill="${C.line || '#D3CFB3'}"><rect x="24" y="98" width="72" height="5" fill="#D3CFB3"/><rect x="24" y="108" width="52" height="5" fill="#D3CFB3"/></g>
+<text x="60" y="128" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="6.6" letter-spacing=".06em" fill="${C.ink2}">BEST BEFORE</text>
+<text x="60" y="138" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="7.6" font-weight="600" letter-spacing=".06em" fill="${C.ink}">03.2028</text>
+</svg>`;
+  }
+
+  /* crate: front elevation of the returnable pine crate holding n jars in one row (2 / 4 / 6).
+     jars: [{kind,no,name}]; o.slots fixes the drawing width (so a 2-jar crate looks small next to a 6-jar one) */
+  function crate(o) {
+    const n = o.n || 4, cw = 92, W = n * cw + 28, H = 210, line = o.dark ? C.field : C.ink, id = o.id || 'cr';
+    const slots = o.slots || n, full = slots * cw + 28, ox = o.center ? (full - W) / 2 : 0;
+    const wood = o.dark ? '#2B1410' : '#EDE3BF', woodD = o.dark ? '#24100D' : '#E2D6AE';
+    let jars = '';
+    (o.jars || []).forEach((j, i) => {
+      const isB = j.kind === 'sauce' || j.kind === 'kvass'; const jw = isB ? 46 : (j.kind === 'miso' ? 84 : 76), jh = isB ? 196 : (j.kind === 'miso' ? 140 : 156);
+      const x = ox + 14 + i * cw + (cw - jw) / 2, y = H - 8 - jh;
+      jars += `<g class="cj" style="--k:${i}" transform="translate(${f(x)} ${f(y)})">` + jar({ id: id + 'j' + i, inner: true, dark: o.dark, kind: j.kind, no: j.no, name: j.name, w: jw, h: jh, level: j.level ?? .68, bubbles: 2, paint: j.paint ?? 1,
+        ly: isB ? .36 : (j.kind === 'miso' ? .3 : .28), lh: isB ? .22 : (j.kind === 'miso' ? .27 : .26) }) + `</g>`;
+    });
+    const grain = (x0, x1, y, k) => { let s = ''; const R = rng(id + k); for (let i = 0; i < 3; i++) { const yy = f(y + 5 + R() * 18), a = f(x0 + 16 + R() * (x1 - x0) * .5); s += `<path d="M${a} ${yy} q ${f((x1 - x0) * .14)} ${f(-1.5 + R() * 3)} ${f((x1 - x0) * .3)} 0"/>`; } return s; };
+    const X0 = ox, X1 = ox + W;
+    const svg = `<svg class="${o.cls || 'crate'}" viewBox="${(o.vb || [-14, -10, full + 28, H + 30]).join(' ')}" role="img" aria-label="${o.aria || `Drawing of a pine crate with ${n} jars`}">
+<line x1="-14" y1="${H}" x2="${full + 14}" y2="${H}" stroke="${o.dark ? '#5F534B' : C.cons}" stroke-width=".75"/>
+<g stroke="${line}" stroke-width="1.25" stroke-linejoin="round" fill="${woodD}">
+ <rect x="${X0 + 4}" y="${H - 104}" width="${W - 8}" height="16"/>
+</g>
+<g class="cjars">${jars}</g>
+<g stroke="${line}" stroke-width="1.25" stroke-linejoin="round" fill="${wood}">
+ <rect x="${X0}" y="${H - 78}" width="${W}" height="34"/><rect x="${X0}" y="${H - 38}" width="${W}" height="38"/>
+ <rect x="${X0 - 4}" y="${H - 112}" width="16" height="112"/><rect x="${X1 - 12}" y="${H - 112}" width="16" height="112"/>
+ <rect x="${f(X0 + W / 2 - 34)}" y="${H - 68}" width="68" height="13" rx="6.5" fill="${o.dark ? '#150706' : C.field}"/>
+ <g fill="none" stroke-width=".6" stroke-opacity=".45">${grain(X0, X1, H - 78, 'a')}${grain(X0, X1, H - 38, 'b')}</g>
+ <g fill="${line}" stroke="none"><circle cx="${X0 + 4}" cy="${H - 70}" r="1.6"/><circle cx="${X1 - 4}" cy="${H - 70}" r="1.6"/><circle cx="${X0 + 4}" cy="${H - 12}" r="1.6"/><circle cx="${X1 - 4}" cy="${H - 12}" r="1.6"/></g>
+</g>
+${pinsSvg(o.pins, o.dark)}
+${o.stamp ? `<text x="${f(X0 + W / 2)}" y="${H - 15}" text-anchor="middle" font-family="JetBrains Mono, Liberation Mono, monospace" font-size="9.5" letter-spacing=".14em" fill="${line}">${o.stamp}</text>` : ''}
+</svg>`;
+    return svg;
+  }
+
+  /* bubble band: halftone dots that thin out upward (CO2 rising through brine) */
+  function bubbles(h = 150, pitch = 12, color = C.paprika) {
+    let defs = '', rects = ''; const rowsN = Math.ceil(h / pitch);
+    for (let i = 0; i <= rowsN; i++) { const y = h - (i + 1) * pitch, r = Math.max(.35, 4.6 * Math.pow(1 - i / rowsN, 1.6)); defs += `<pattern id="bb${i}" x="${i % 2 ? pitch / 2 : 0}" y="${y}" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"><circle cx="${pitch / 2}" cy="${pitch / 2}" r="${f(r)}" fill="${color}"/></pattern>`; rects += `<rect x="0" y="${y}" width="100%" height="${pitch}" fill="url(#bb${i})"/>`; }
+    return `<svg width="100%" height="${h}" aria-hidden="true"><defs>${defs}</defs><g class="drift">${rects}</g></svg>`;
+  }
+
+  function mount(root = document) {
+    root.querySelectorAll('[data-jar]').forEach((el) => { el.innerHTML = jar(JSON.parse(el.dataset.jar)); });
+    root.querySelectorAll('[data-crate]').forEach((el) => { el.innerHTML = crate(JSON.parse(el.dataset.crate)); });
+    root.querySelectorAll('[data-shopjar]').forEach((el) => { el.innerHTML = shopJar(); });
+    root.querySelectorAll('[data-bubbles]').forEach((el) => { el.innerHTML = bubbles(+el.dataset.bubbles || 150); });
+  }
+  return { jar, crate, shopJar, bubbles, mount, C };
+})();
+
+</script>
+<script>
+/* beat 7: tickets from BH_WORLD (one seat count for every screen). Size follows the date: the next workshop is a
+   full ticket, the one after a smaller ticket, later dates are stubs (designer.md: a dated list, not equal cards). */
+(() => {
+  const W = window.BH_WORLD, rail = document.getElementById('rail'); if (!W || !rail) return;
+  rail.innerHTML = W.workshops.map((w, i) => {
+    const left = W.seats - w.taken, sold = left <= 0, size = i === 0 ? 'next' : i === 1 ? 'mid' : 'stub';
+    const seats = Array.from({ length: W.seats }, (_, k) => `<i${k < w.taken ? ' class="t"' : ''}></i>`).join('');
+    return `<article class="ticket ${size}${sold ? ' sold' : ''} rv"><div class="t-top"><div class="t-date"><span>${w.dow} · ${w.time}</span><span>${w.vault}</span></div>${i === 0 ? '<span class="lab t-soon">Next · in 4 days</span>' : ''}<p class="t-day">${w.day}</p><h3 class="t-title">${w.title.replace('&', '&amp;')}</h3></div>
+      <div class="t-body"><p>${w.text}</p><div class="seats" aria-label="${w.taken} of ${W.seats} seats taken">${seats}${sold ? '<span class="mono chip soldout" style="margin-left:10px">Sold out</span>' : `<span class="mono">${left} LEFT</span>`}</div>
+      <div class="t-foot"><span class="price">€${w.price}</span>${sold ? `<a class="btn btn-o btn-s" href="#"><span class="b-l">Waitlist</span><span class="b-d">${w.waitlist} waiting</span></a>` : `<a class="btn btn-s" href="#"><span class="b-l">Book</span><span class="b-d">${left} left</span></a>`}</div></div></article>`;
+  }).join('');
+})();
+</script>
+<script>
+/* Brinehouse shared behaviour: ink-fill statements, day pill (scroll-spy counted in fermentation days),
+   reveal with fallback, mobile menu sheet. Inlined by build.py. */
+(() => {
+  document.documentElement.classList.add('js');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.BH_REDUCE = reduce;
+  if (window.BH) BH.mount();
+
+  // ink-fill: wrap words; words ink in as the statement crosses the viewport; finished at 55 % viewport
+  const fills = [...document.querySelectorAll('.inkfill')];
+  fills.forEach((el) => {
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((t) => { if (!t) return; if (/^\s+$/.test(t)) frag.append(t); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; frag.append(s); } });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && !n.classList.contains('w')) walk(n);
+    });
+    walk(el);
+    if (el.dataset.last) { const ws = el.querySelectorAll('.w'); ws[ws.length - 1].classList.add('last'); }
+  });
+  const inkAll = () => fills.forEach((f) => f.querySelectorAll('.w').forEach((w) => w.classList.add('inked')));
+  if (reduce) inkAll();
+
+  // reveal
+  const rvs = [...document.querySelectorAll('.rv')];
+  if (reduce) rvs.forEach((r) => r.classList.add('in'));
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    rvs.forEach((r) => io.observe(r));
+    // fallback: anything above the viewport is shown, so fast scrolling never leaves blanks
+    addEventListener('scroll', () => rvs.forEach((r) => { if (r.getBoundingClientRect().top < innerHeight) r.classList.add('in'); }), { passive: true });
+  }
+
+  // day pill
+  const pill = document.querySelector('.daypill');
+  const chapters = [...document.querySelectorAll('[data-day]')];
+  if (pill && chapters.length) {
+    const btn = pill.querySelector('button'), list = pill.querySelector('ol'), dayEl = pill.querySelector('.dp-day'), nameEl = pill.querySelector('.dp-name'), ticks = pill.querySelector('.ticks');
+    const max = +(pill.dataset.max || 21);
+    if (ticks) for (let i = 1; i <= 21; i++) { const t = document.createElement('i'); if (i % 7 === 0) t.className = 'wk'; ticks.append(t); }
+    list.innerHTML = chapters.map((c) => `<li><a href="#${c.id}"><span class="mono">${c.dataset.dayLabel || 'DAY ' + c.dataset.day}</span><span>${c.dataset.chapter}</span></a></li>`).join('');
+    btn.addEventListener('click', () => { const o = pill.dataset.open === 'true'; pill.dataset.open = String(!o); btn.setAttribute('aria-expanded', String(!o)); });
+    list.addEventListener('click', () => { pill.dataset.open = 'false'; btn.setAttribute('aria-expanded', 'false'); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && pill.dataset.open === 'true') { pill.dataset.open = 'false'; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+    window.BH_setDay = (d, name) => {
+      dayEl.textContent = typeof d === 'string' && isNaN(+d) ? d : 'DAY ' + String(d).padStart(2, '0');
+      if (name) nameEl.textContent = name;
+      if (ticks) { const n = Math.max(0, Math.min(21, Math.round(+d / max * 21))); [...ticks.children].forEach((t, i) => { t.classList.toggle('on', i < n - 1); t.classList.toggle('cur', i === n - 1); }); }
+    };
+    let cur = null; let override = false; window.BH_dayOverride = (v) => { override = v; };
+    const spy = () => {
+      const y = innerHeight * .45; let act = chapters[0];
+      chapters.forEach((c) => { if (c.getBoundingClientRect().top <= y) act = c; });
+      if (act !== cur) {
+        cur = act;
+        list.querySelectorAll('a').forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + act.id)));
+      }
+      pill.classList.toggle('hide', scrollY < 160);
+      if (!override) BH_setDay(act.dataset.dayLabel || act.dataset.day, act.dataset.chapter);
+    };
+    window.BH_spy = spy; addEventListener('scroll', spy, { passive: true }); spy();
+    // the pill never sits on reading text: while a paragraph, list or table cell is under it, it tucks away
+    // (it stays visible while focused or open, so keyboard users keep it)
+    const READ = 'p, li, td, th, blockquote, figcaption, dd, dt, h1, h2, h3, label, .dataline';
+    let tq = 0;
+    const tuck = () => {
+      tq = 0; if (pill.dataset.open === 'true') { pill.classList.remove('tuck'); return; }
+      const r = pill.getBoundingClientRect(); if (!r.width) return;
+      pill.style.visibility = 'hidden';
+      let hit = false;
+      for (const fx of [.08, .5, .92]) for (const fy of [.2, .8]) {
+        const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+        if (el && !el.closest('.daypill, .mast, .foot .giant') && el.closest(READ)) hit = true;
+      }
+      pill.style.visibility = '';
+      pill.classList.toggle('tuck', hit);
+    };
+    addEventListener('scroll', () => { if (!tq) tq = requestAnimationFrame(tuck); }, { passive: true }); setTimeout(tuck, 60);
+  }
+
+  // ink-fill scroll link
+  if (!reduce && fills.length) {
+    const tick = () => {
+      const vh = innerHeight;
+      fills.forEach((f) => {
+        const r = f.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, (vh * .95 - r.top) / (vh * .4 + r.height * .5)));
+        const ws = f.querySelectorAll('.w');
+        ws.forEach((w, i) => w.classList.toggle('inked', i < Math.round(p * ws.length)));
+      });
+    };
+    addEventListener('scroll', tick, { passive: true }); tick();
+  }
+
+  // mobile menu sheet: opens above the ticker (z-index), Esc closes and returns focus, Tab is kept inside while open
+  const mb = document.querySelector('.menu-btn'), sheet = document.querySelector('.sheet');
+  if (mb && sheet) {
+    const setMenu = (o, back) => { mb.setAttribute('aria-expanded', String(o)); sheet.dataset.open = String(o); document.documentElement.classList.toggle('menu-open', o);
+      if (o) { const f = sheet.querySelector('a'); if (f) f.focus({ preventScroll: true }); } else if (back) mb.focus(); };
+    mb.addEventListener('click', () => setMenu(mb.getAttribute('aria-expanded') !== 'true', false));
+    addEventListener('keydown', (e) => {
+      if (sheet.dataset.open !== 'true') return;
+      if (e.key === 'Escape') { e.preventDefault(); setMenu(false, true); return; }
+      if (e.key === 'Tab') {
+        const items = [mb, ...sheet.querySelectorAll('a')]; const i = items.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); items[items.length - 1].focus(); }
+        else if (!e.shiftKey && (i === items.length - 1 || i === -1)) { e.preventDefault(); items[0].focus(); }
+      }
+    });
+    sheet.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false, false); });
+  }
+})();
+
+</script>
+<script>
+(() => {
+  const reduce = window.BH_REDUCE;
+  const $ = (s, r = document) => r.querySelector(s);
+
+  /* ---------- hero: pins drop on arrival, jar paints in with scroll ---------- */
+  document.querySelectorAll('.drop-wait .stem').forEach((p) => { const m = p.getScreenCTM(); const L = p.getTotalLength() * (m ? m.a : 1) + 2; p.style.strokeDasharray = L; p.style.strokeDashoffset = reduce ? 0 : L; });
+  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.drop-wait').forEach((d) => { d.classList.remove('drop-wait'); d.classList.add('drop'); }), 650));
+  const heroRag = document.querySelector('#herojar .ragged'), heroRagM = document.querySelector('.hero-jar-m .ragged');
+  const heroPaint = () => { const p = Math.min(1, .42 + scrollY / (innerHeight * .55)); [heroRag, heroRagM].forEach((r) => r && (r.style.transform = `translateY(${(1 - p) * 370}px)`)); };
+  if (!reduce) { heroPaint(); addEventListener('scroll', heroPaint, { passive: true }); }
+
+  /* ---------- beat 3: stems from label pins to the fact list ---------- */
+  const stems = $('.facts-stems'), facts = $('#four');
+  const drawStems = () => {
+    if (!stems || getComputedStyle(stems).display === 'none') return;
+    const b = facts.getBoundingClientRect(); let s = '';
+    for (let i = 1; i <= 4; i++) {
+      const a = $(`[data-pin="${i}"]`).getBoundingClientRect(), t = $(`[data-to="${i}"]`).getBoundingClientRect();
+      const x1 = a.right - b.left, y1 = a.top + a.height / 2 - b.top, x2 = t.left - b.left - 2, y2 = t.top + t.height / 2 - b.top, mx = x1 + (x2 - x1) * .45;
+      s += `<path d="M${x1} ${y1} L${mx} ${y1} L${mx + Math.abs(y2 - y1) * .35 + 10} ${y2} L${x2} ${y2}"/>`;
+    }
+    stems.setAttribute('viewBox', `0 0 ${b.width} ${b.height}`); stems.innerHTML = s;
+  };
+  addEventListener('resize', drawStems); setTimeout(drawStems, 50); addEventListener('load', drawStems);
+
+  /* ---------- beat 4: the crock scene ---------- */
+  const LOG = [
+    { d: 0, date: '03.11.26', ph: 6.2, t: 14.0, by: 'MH', x: 'Shredded 62.0 kg white cabbage from Gärtnerei Lindner, Taucha. Salted with 1.24 kg sea salt = 2.0 %.' },
+    { d: 1, date: '04.11.26', ph: 5.9, t: 14.1, by: 'TF', x: 'Brine stands 2 cm above the weight. The cabbage made it itself.' },
+    { d: 3, date: '06.11.26', ph: 4.6, t: 14.2, by: 'MH', x: 'First bubbles at the rim. Smells green and sharp.' },
+    { d: 7, date: '10.11.26', ph: 3.9, t: 13.8, by: 'MH', x: 'Lively. Skimmed once.' },
+    { d: 14, date: '17.11.26', ph: 3.6, t: 13.6, by: 'MH', x: 'Tasted: crisp, mildly sour. Needs another week.' },
+    { d: 21, date: '24.11.26', ph: 3.4, t: 13.5, by: 'MH', x: 'Tasted: ready. Bright, crunchy, clean finish.' },
+    { d: 23, date: '26.11.26', ph: 3.4, t: 13.5, by: 'TF', x: 'Jarred 176 × 500 g. Labels printed: No. 041.' }];
+  const DAYS = ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'];
+  const dateOf = (d) => { const dt = new Date(2026, 10, 3 + d); return `${DAYS[d % 7]} ${String(dt.getDate()).padStart(2, '0')}.${String(dt.getMonth() + 1).padStart(2, '0')}.26`; };
+  const phAt = (d) => { for (let i = 1; i < LOG.length; i++) if (d <= LOG[i].d) { const a = LOG[i - 1], b = LOG[i]; return a.ph + (b.ph - a.ph) * (d - a.d) / (b.d - a.d); } return 3.4; };
+  const crock = $('#crock');
+  // crock geometry
+  const X0 = 40, X1 = 380, TOP = 70, BOT = 440, IX0 = 52, IX1 = 368, IB = 428;
+  let shreds = ''; { let h = 7; const R = () => (h = (h * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 150; i++) { const x = IX0 + 6 + R() * (IX1 - IX0 - 12), y = 150 + R() * 270, l = 8 + R() * 16; shreds += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q${(l / 2).toFixed(1)} ${(-3 - R() * 3).toFixed(1)} ${l.toFixed(1)} ${((R() - .5) * 8).toFixed(1)}"/>`; } }
+  const bubs = []; { let h = 11; const R = () => (h = (h * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 46; i++) bubs.push({ x: IX0 + 10 + R() * (IX1 - IX0 - 20), r: 1.6 + R() * 4.2, ph: R(), sp: .6 + R() * 1.2, k: R() }); }
+  crock.innerHTML = `
+  <defs><clipPath id="crIn"><path d="M${IX0} ${TOP + 26} L${IX1} ${TOP + 26} L${IX1 - 6} ${IB - 10} Q${IX1 - 8} ${IB} ${IX1 - 22} ${IB} L${IX0 + 22} ${IB} Q${IX0 + 8} ${IB} ${IX0 + 6} ${IB - 10} Z"/></clipPath>
+  <clipPath id="crSolid"><rect id="crSolidR" x="0" y="200" width="420" height="300"/></clipPath></defs>
+  <g class="ln" stroke="#B9B396" stroke-width=".75" fill="none">
+    <line x1="210" y1="-30" x2="210" y2="470" stroke-dasharray="6 3 1 3"/><line x1="-50" y1="${BOT}" x2="470" y2="${BOT}"/>
+    ${Array.from({ length: 11 }, (_, i) => { const y = BOT - (BOT - TOP - 30) * i / 10; return `<line x1="${i % 5 ? -14 : -22}" y1="${y}" x2="-4" y2="${y}"/>`; }).join('')}
+  </g>
+  <text x="-26" y="${BOT + 3}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" fill="#8E8770">0</text>
+  <text x="-26" y="${TOP + 33}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" fill="#8E8770">60 L</text>
+  <g clip-path="url(#crIn)">
+    <rect id="crBrine" x="0" y="190" width="420" height="300" fill="#E9E3B8"/>
+    <rect id="crCab" x="0" y="200" width="420" height="300" fill="#DCDDB0"/>
+    <g clip-path="url(#crSolid)" stroke="#1B0C09" stroke-opacity=".3" stroke-width="1" fill="none" stroke-linecap="round">${shreds}</g>
+    <g id="crWeight"><rect x="${IX0 + 40}" y="0" width="${IX1 - IX0 - 80}" height="20" rx="4" fill="#E7E4C6" stroke="#1B0C09" stroke-width="1.1"/><text x="210" y="14" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing=".12em" fill="#5E5646">STONE WEIGHT · 4 KG</text></g>
+    <line id="crBrineL" x1="${IX0}" x2="${IX1}" y1="190" y2="190" stroke="#1B0C09" stroke-width=".9" stroke-dasharray="4 4"/>
+    <g id="crBubs" fill="none" stroke="#1B0C09" stroke-width="1"></g>
+  </g>
+  <g class="ln" fill="none" stroke="#1B0C09" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M${X0} ${TOP + 14} L${X1} ${TOP + 14} L${X1 - 8} ${BOT - 14} Q${X1 - 10} ${BOT} ${X1 - 28} ${BOT} L${X0 + 28} ${BOT} Q${X0 + 10} ${BOT} ${X0 + 8} ${BOT - 14} Z"/>
+    <path d="M${IX0} ${TOP + 26} L${IX1} ${TOP + 26} L${IX1 - 6} ${IB - 10} Q${IX1 - 8} ${IB} ${IX1 - 22} ${IB} L${IX0 + 22} ${IB} Q${IX0 + 8} ${IB} ${IX0 + 6} ${IB - 10} Z" stroke-width=".7" stroke-opacity=".55"/>
+    <rect x="${X0 - 12}" y="${TOP}" width="${X1 - X0 + 24}" height="14" rx="3"/>
+    <path d="M${X0 - 12} ${TOP + 7} L${X0 - 26} ${TOP + 7} M${X1 + 12} ${TOP + 7} L${X1 + 26} ${TOP + 7}"/>
+    <line x1="${X0 + 6}" y1="${TOP + 64}" x2="${X1 - 6}" y2="${TOP + 64}" stroke-width=".6" stroke-opacity=".5"/>
+  </g>
+  <g id="crPins" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing=".08em" fill="#1B0C09">
+    <g class="ln" stroke="#1B0C09" stroke-width="1" fill="none"><path id="pinBrine" d="M${IX1 - 30} 190 L420 150 L436 150"/><path d="M${X1 - 40} ${BOT - 40} L420 ${BOT - 10} L436 ${BOT - 10}"/></g>
+    <circle cx="448" cy="150" r="12" fill="#FAF9EC" stroke="#1B0C09" stroke-width="1.5"/><text x="448" y="154" text-anchor="middle" font-weight="600">pH</text>
+    <text id="pinPhT" x="448" y="178" text-anchor="middle" font-size="12">6.2</text>
+    <circle cx="448" cy="${BOT - 10}" r="12" fill="#FAF9EC" stroke="#1B0C09" stroke-width="1.5"/><text x="448" y="${BOT - 6}" text-anchor="middle" font-weight="600">°C</text>
+    <text id="pinTT" x="448" y="${BOT + 18}" text-anchor="middle" font-size="12">14.0</text>
+    <text x="210" y="${BOT + 26}" text-anchor="middle" font-size="10" fill="#5E5646">CROCK C-3 · STONEWARE · 60 L</text>
+  </g>`;
+  const crBrine = $('#crBrine'), crCab = $('#crCab'), crSolidR = $('#crSolidR'), crW = $('#crWeight'), crBL = $('#crBrineL'), crB = $('#crBubs'), pinBrine = $('#pinBrine');
+  // pH chart
+  const phSvg = $('#phchart'); const px = (d) => d / 23 * 280, py = (p) => (6.4 - p) / 3.2 * 100;
+  phSvg.innerHTML = `<g font-family="JetBrains Mono, monospace" font-size="8" fill="#5E5646" letter-spacing=".06em">
+    <text x="-6" y="${py(6) + 3}" text-anchor="end">6.0</text><text x="-6" y="${py(4.5) + 3}" text-anchor="end">4.5</text><text x="-6" y="${py(3.5) + 3}" text-anchor="end">3.5</text>
+    <text x="0" y="116">DAY 0</text><text x="${px(21)}" y="116" text-anchor="middle">21</text><text x="${px(14)}" y="116" text-anchor="middle">14</text><text x="${px(7)}" y="116" text-anchor="middle">7</text><text x="280" y="-4" text-anchor="end">pH · ACIDITY</text></g>
+    <g stroke="#D3CFB3" stroke-width="1"><line x1="0" x2="280" y1="${py(6)}" y2="${py(6)}"/><line x1="0" x2="280" y1="${py(4.5)}" y2="${py(4.5)}"/></g>
+    <line x1="0" x2="280" y1="${py(3.5)}" y2="${py(3.5)}" stroke="#1B0C09" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="0" x2="280" y1="104" y2="104" stroke="#1B0C09" stroke-width="1"/>
+    <polyline points="${LOG.map((l) => `${px(l.d)},${py(l.ph)}`).join(' ')}" fill="none" stroke="#B9B396" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    <polyline id="phDone" points="" fill="none" stroke="#1B0C09" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    ${[14, 21].map((d) => `<g><line x1="${px(d)}" x2="${px(d)}" y1="${py(phAt(d)) - 18}" y2="${py(phAt(d)) - 4}" stroke="#1B0C09"/><text x="${px(d)}" y="${py(phAt(d)) - 22}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#1B0C09">TASTED</text></g>`).join('')}
+    <circle id="phDot" r="4.5" fill="#E25F05" stroke="#1B0C09" stroke-width="1.2" cx="0" cy="${py(6.2)}"/>`;
+  const phDone = $('#phDone'), phDot = $('#phDot');
+  const prog = $('#sceneProg'); for (let i = 0; i <= 23; i++) { const t = document.createElement('i'); if (i % 7 === 0) t.className = 'wk'; prog.append(t); }
+  const scene = $('#days'), acts = [...scene.querySelectorAll('.acts li')];
+  const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  let lastDay = -1;
+  const setDay = (dd, raw) => {
+    const d = Math.round(dd);
+    // levels: day 0 loose heap -> pressed by day 1; brine rises above
+    const press = Math.min(1, raw / 1.2);
+    const cabTop = 150 + 70 * press, brineTop = 230 - 38 * press;
+    crCab.setAttribute('y', cabTop); crSolidR.setAttribute('y', cabTop);
+    crBrine.setAttribute('y', Math.min(brineTop, cabTop)); crBL.setAttribute('y1', Math.min(brineTop, cabTop)); crBL.setAttribute('y2', Math.min(brineTop, cabTop));
+    crBL.style.opacity = press > .4 ? 1 : 0;
+    crW.setAttribute('transform', `translate(0 ${cabTop - 21})`);
+    crCab.setAttribute('fill', mix('#DCDDB0', '#D9C37A', Math.min(1, raw / 21)));
+    pinBrine.setAttribute('d', `M${IX1 - 30} ${Math.min(brineTop, cabTop)} L420 150 L436 150`);
+    // bubbles: activity rises to day 4, stays, fades after day 14
+    const act = raw < 1 ? 0 : raw < 4 ? (raw - 1) / 3 : raw < 12 ? 1 : Math.max(.15, 1 - (raw - 12) / 10);
+    const n = Math.round(bubs.length * act); const top = Math.min(brineTop, cabTop) + 4;
+    crB.innerHTML = bubs.slice(0, n).map((b) => { const t = (b.ph + raw * b.sp * .35) % 1; const y = 420 - t * (420 - top); return `<circle cx="${b.x.toFixed(1)}" cy="${y.toFixed(1)}" r="${b.r.toFixed(1)}"/>`; }).join('');
+    const ph = phAt(raw);
+    $('#pinPhT').textContent = ph.toFixed(1);
+    // chart
+    const pts = LOG.filter((l) => l.d <= raw).map((l) => `${px(l.d)},${py(l.ph)}`); pts.push(`${px(raw)},${py(ph)}`); phDone.setAttribute('points', pts.join(' '));
+    phDot.setAttribute('cx', px(raw)); phDot.setAttribute('cy', py(ph));
+    if (d !== lastDay) {
+      lastDay = d;
+      $('#dayBig').textContent = String(d).padStart(2, '0'); $('#dayOf').textContent = d > 21 ? 'DAY · JARRING' : 'DAY · OF 21'; $('#dayDate').textContent = dateOf(d);
+      const e = [...LOG].reverse().find((l) => l.d <= d);
+      $('#lcDay').textContent = `Day ${String(e.d).padStart(2, '0')} · ${e.date}`; $('#lcText').textContent = e.x; $('#lcPh').textContent = `pH ${e.ph.toFixed(1)}`; $('#lcT').textContent = `${e.t.toFixed(1)} °C`; $('#lcBy').textContent = e.by === 'MH' ? 'Mira Hölzel' : 'Tobias Fenk';
+      $('#pinTT').textContent = e.t.toFixed(1);
+      const a = d < 1 ? 1 : d < 21 ? 2 : 3; scene.dataset.act = a; acts.forEach((li) => li.classList.toggle('on', +li.dataset.act === a));
+      [...prog.children].forEach((t, i) => { t.classList.toggle('on', i < d); t.classList.toggle('cur', i === d); });
+      if (window.BH_setDay && scene.dataset.inview === '1') BH_setDay(d, a === 1 ? 'Salt' : a === 2 ? 'Wait' : 'Taste, then jar');
+    }
+  };
+  if (reduce) { setDay(23, 23); }
+  else {
+    const onScroll = () => {
+      const r = scene.getBoundingClientRect(); const span = r.height - innerHeight;
+      const p = Math.min(1, Math.max(0, -r.top / span));
+      const inview = r.top <= innerHeight * .45 && r.bottom > innerHeight * .45; scene.dataset.inview = inview ? '1' : '0';
+      if (window.BH_dayOverride) BH_dayOverride(inview);
+      if (!inview && window.BH_spy) BH_spy();
+      setDay(p * 23, p * 23);
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  /* ---------- beat 5: shelf + diary slip ---------- */
+  const B = {
+    '041': { n: 'Sauerkraut', crock: 'C-3', salt: '2.0 %', start: '03.11.26', status: 'Jarred 26.11.26 · 176 × 500 g', log: LOG.map((l) => [l.d, l.date, l.ph, l.t, l.x, l.by]) },
+    '042': { n: 'Napa kimchi', crock: 'C-5', salt: '2.5 %', start: '20.11.26', status: 'Day 18 of 21 · tasting Fri 11.12.26', today: 18, log: [[0, '20.11.26', 6.0, 14.0, 'Salted 38 kg napa cabbage overnight, 2.5 %. Paste: gochugaru, garlic, ginger, nashi pear. Packed into C-5.', 'MH'], [2, '22.11.26', 5.1, 14.1, 'Sharp, fizzy at the top. Pressed down.', 'TF'], [7, '27.11.26', 4.3, 13.9, 'Sour coming in, still very fresh. Pear sweetness gone.', 'MH'], [14, '04.12.26', 4.0, 13.7, 'Tasted: good crunch, wants more depth.', 'MH'], [18, '08.12.26', 3.9, 13.6, 'Today. Bubbling quietly. pH 3.9.', 'TF'], [21, '11.12.26', null, null, 'Planned: tasting.', ''], [23, '13.12.26', null, null, 'Planned: jarring, if ready.', '']] },
+    '039': { n: 'White miso', crock: 'K-2', salt: '5.8 %', start: '10.09.26', status: 'Day 89 of 90 · tasting tomorrow', today: 89, log: [[0, '10.09.26', 6.4, 22.0, 'Mixed 18 kg cooked soybeans with 18 kg rice koji (our own, batch K-26-7) and 2.1 kg salt. Packed into K-2.', 'MH'], [30, '10.10.26', 5.6, 14.0, 'Turned once. Pale, sweet, a little tangy.', 'MH'], [60, '09.11.26', 5.2, 13.8, 'Darker at the edges. Tastes of chestnut.', 'MH'], [89, '08.12.26', 5.0, 13.6, 'Today. Smells like warm bread.', 'TF'], [90, '09.12.26', null, null, 'Planned: tasting.', '']] },
+    '043': { n: 'Hot sauce "Red Thursday"', crock: 'C-8', salt: '3.5 %', start: '10.11.26', status: 'Day 28 of 42 · ready 22.12.26', today: 28, log: [[0, '10.11.26', 5.8, 14.0, 'Mashed 14 kg red jalapeño and 6 kg sweet paprika with 0.7 kg salt = 3.5 %.', 'MH'], [5, '15.11.26', 4.4, 14.1, 'Very active. Burped the crock twice a day.', 'TF'], [14, '24.11.26', 3.8, 13.8, 'Tasted: hot, fruity, still raw.', 'MH'], [28, '08.12.26', 3.6, 13.6, 'Today. Colour deepening.', 'TF'], [42, '22.12.26', null, null, 'Planned: blend, sieve, bottle 150 ml.', '']] },
+    '044': { n: 'Rye kvass', crock: 'C-1', salt: '0.0 %', start: '05.12.26', status: 'Day 3 of 5 · bottling Thu 10.12.26', today: 3, log: [[0, '05.12.26', 5.4, 18.0, 'Toasted 4 kg rye bread from Bäckerei Wendt, steeped in 40 L water, 1.2 kg sugar, kvass starter from 040.', 'TF'], [1, '06.12.26', 4.8, 15.0, 'Foam cap. Moved into vault 2.', 'TF'], [3, '08.12.26', 4.1, 14.0, 'Today. Tastes like dark bread and green apple.', 'MH'], [5, '10.12.26', null, null, 'Planned: strain and bottle 1 L.', '']] },
+  };
+  const slip = $('#slip'), shelfBtns = [...document.querySelectorAll('.jbtn')];
+  const ragOf = (btn) => btn.querySelector('.ragged');
+  const show = (no, focusBtn) => {
+    const b = B[no]; if (!b) return false;
+    shelfBtns.forEach((x) => { const on = x.dataset.b === no; x.setAttribute('aria-pressed', String(on)); const r = ragOf(x); if (r) r.style.transform = `translateY(${on ? 0 : r.dataset.t}px)`; });
+    const rows = b.log.map((l, i) => { const plan = l[2] === null, today = b.today === l[0]; const w = plan ? 0 : Math.max(6, (6.6 - l[2]) / 3.4 * 100);
+      return `<tr class="stream ${plan ? 'plan' : ''} ${today ? 'today' : ''}" style="--i:${i}"><td class="m">${String(l[0]).padStart(2, '0')}</td><td class="m hide-s">${l[1]}</td><td class="m">${plan ? '—' : l[2].toFixed(1)}${plan ? '' : `<span class="ph-bar hide-s"><i style="width:${w}%"></i></span>`}</td><td>${l[4]}</td><td class="m r hide-s">${l[5] || '—'}</td></tr>`; }).join('');
+    slip.innerHTML = `<div class="slip-head"><span class="chip ${b.today ? '' : 'ready'}"><i class="g ${b.today ? 'g-ferm' : 'g-jar'}"></i>No. ${no}</span><h3>${b.n}</h3><span class="lab">${b.log.filter((l) => l[2] !== null).length} entries</span>
+      <span class="facts-mono">No. ${no} · ${b.salt} salt · crock ${b.crock} · started ${b.start} · ${b.status}</span></div>
+      <table class="log"><thead><tr><th>Day</th><th class="hide-s">Date</th><th>pH</th><th>Entry</th><th class="r hide-s">By</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="slip-foot"><span>MH = Mira Hölzel, cellar master · TF = Tobias Fenk</span><a class="tlink" href="#">Download the full log (PDF)</a></div>`;
+    // move the slip under the selected jar (desktop)
+    const sel = shelfBtns.find((x) => x.dataset.b === no), zone = slip.parentElement.getBoundingClientRect(), r = sel.getBoundingClientRect();
+    const cx = r.left + r.width / 2 - zone.left - parseFloat(getComputedStyle(slip.parentElement).paddingLeft);
+    const max = zone.width - slip.offsetWidth - 2 * parseFloat(getComputedStyle(slip.parentElement).paddingLeft);
+    const ml = Math.max(0, Math.min(max, cx - 120)); slip.style.setProperty('--slip-x', ml + 'px'); slip.style.setProperty('--tab-x', Math.max(20, cx - ml - 8) + 'px');
+    $('#lkData').textContent = `${b.log.filter((l) => l[2] !== null).length} entries`;
+    return true;
+  };
+  shelfBtns.forEach((x) => { x.addEventListener('click', () => { $('#lk').value = x.dataset.b; $('#lkInp').classList.remove('err'); $('#lkMsg').className = 'help'; $('#lkMsg').textContent = "This year's numbers run from 001 to 044."; show(x.dataset.b); });
+    x.addEventListener('mouseenter', () => { const r = ragOf(x); if (r) r.style.transform = 'translateY(0px)'; });
+    x.addEventListener('mouseleave', () => { const r = ragOf(x); if (r && x.getAttribute('aria-pressed') !== 'true') r.style.transform = `translateY(${r.dataset.t}px)`; }); });
+  $('#diary').addEventListener('submit', (e) => {
+    e.preventDefault(); const v = $('#lk').value.trim().padStart(3, '0'); const msg = $('#lkMsg'), inp = $('#lkInp');
+    if (!/^\d{3}$/.test(v)) { inp.classList.add('err'); msg.className = 'msg-err'; msg.textContent = 'A batch number has three digits, like 041. Check the lid and try again.'; return; }
+    if (show(v)) { inp.classList.remove('err'); msg.className = 'help'; msg.textContent = "This year's numbers run from 001 to 044."; return; }
+    const n = +v; inp.classList.add('err'); msg.className = 'msg-err';
+    msg.textContent = n > 44 ? `No batch ${v} yet: this year we are at 044. Fix: check the number on the lid.` : `No. ${v} is finished and its jars are gone, so its diary is in the archive. Fix: open brinehouse.de/log/${v}, or try 041.`;
+  });
+  show('041');
+  addEventListener('resize', () => show(shelfBtns.find((x) => x.getAttribute('aria-pressed') === 'true').dataset.b));
+
+  /* ---------- beat 6: crate fills by size ---------- */
+  const JAN = [{ kind: 'kraut', no: '041', name: 'SAUERKRAUT', t: 'Sauerkraut', m: '2.0 % · tasted 24.11.26' }, { kind: 'kimchi', no: '042', name: 'KIMCHI', t: 'Napa kimchi', m: '2.5 % · tasting 11.12.26' },
+    { kind: 'sauce', no: '043', name: 'SAUCE', t: 'Hot sauce "Red Thursday"', m: '3.5 % · ready 22.12.26' }, { kind: 'miso', no: '039', name: 'MISO', t: 'White miso', m: '5.8 % · tasting 09.12.26' },
+    { kind: 'kraut', no: '041', name: 'SAUERKRAUT', t: 'Sauerkraut, a second jar', m: '2.0 % · tasted 24.11.26' }, { kind: 'kvass', no: '045', name: 'KVASS', t: 'Rye kvass, 1 L', m: '0.0 % · starts 30.12.26' }];
+  const crateArt = $('#crateArt'), inside = $('#inside');
+  const fill = (n, p) => {
+    const jars = JAN.slice(0, n).map((j) => ({ ...j }));
+    // back row first in drawing order: crate() puts the first `cols` jars in the back
+    crateArt.innerHTML = BH.crate({ id: 'lc', n, jars, stamp: 'BRINEHOUSE · ' + n + ' JARS · 07.01.27', aria: `Drawing of the January crate with ${n} jars` });
+    inside.innerHTML = JAN.slice(0, n).map((j) => `<li><span class="chip">No. ${j.no}</span><span>${j.t}</span><span class="mono">${j.m}</span></li>`).join('');
+    crateArt.style.setProperty('--n', n);
+    $('#crateCtaD').textContent = `€${p} a month`;
+    if (!reduce) crateArt.querySelectorAll('.cj').forEach((g, i) => g.animate([{ transform: g.getAttribute('transform') + ' translate(0 -40)', opacity: 0 }, { transform: g.getAttribute('transform'), opacity: 1 }], { duration: 320, delay: i * 60, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+  };
+  const sz = [...document.querySelectorAll('.sizes button')];
+  sz.forEach((b) => b.addEventListener('click', () => { sz.forEach((x) => x.setAttribute('aria-checked', String(x === b))); fill(+b.dataset.n, b.dataset.p); }));
+  document.querySelector('.sizes').addEventListener('keydown', (e) => { const i = sz.findIndex((x) => x.getAttribute('aria-checked') === 'true'); if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); sz[(i + 1) % 3].click(); sz[(i + 1) % 3].focus(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); sz[(i + 2) % 3].click(); sz[(i + 2) % 3].focus(); } });
+  fill(4, 42);
+
+  /* ---------- beat 8: the vault, whitewashed brick, 41 steps ---------- */
+  const vs = $('#vaultSvg'); const LC = '#7A6E62', F = '#F3F1DA';
+  let v = `<g stroke="${LC}" stroke-width="1" fill="none"><line x1="0" y1="70" x2="900" y2="70"/></g>
+  <text x="0" y="58" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing=".12em" fill="#A79A8B">COURTYARD · HOF C · GROUND LEVEL</text>`;
+  // stairs: 41 steps from (60,70) down to (300, 470)
+  let st = 'M40 70'; for (let i = 0; i < 41; i++) { const x = 40 + i * 6.4, y = 70 + i * 9.76; st += ` L${x.toFixed(1)} ${(y + 9.76).toFixed(1)} L${(x + 6.4).toFixed(1)} ${(y + 9.76).toFixed(1)}`; }
+  v += `<path d="${st}" fill="none" stroke="${F}" stroke-width="1.2"/>`;
+  // vaults: barrel vault cross-sections in WHITEWASHED brick (lesson L3): light lime-wash fill, ink brick courses in
+  // running bond, ink voussoirs. Drawn content inside a drawing, never a section edge (never-list 6).
+  const INK = '#1B0C09', WASH = '#F3F1DA', MORTAR = 'rgba(27,12,9,.16)';
+  const vault = (x, w, label, sub, id) => { const spring = 300, floor = 470, r = w / 2, ry = r * .62, crown = spring - ry;
+    const shape = `M${x} ${floor} L${x} ${spring} A${r} ${ry} 0 0 1 ${x + w} ${spring} L${x + w} ${floor} Z`;
+    let s = `<g><defs><clipPath id="vc${id}"><path d="${shape}"/></clipPath></defs>`;
+    s += `<path d="${shape}" fill="${WASH}"/>`;
+    s += `<g clip-path="url(#vc${id})" stroke="${MORTAR}" stroke-width="1">`;
+    for (let y = floor - 12, k = 0; y > crown - 12; y -= 12, k++) { s += `<line x1="${x}" x2="${x + w}" y1="${y}" y2="${y}"/>`; for (let bx = x + (k % 2 ? 0 : 13); bx < x + w; bx += 26) s += `<line x1="${bx}" x2="${bx}" y1="${y}" y2="${y + 12}"/>`; }
+    s += `</g>`;
+    for (let i = 0; i <= 24; i++) { const a = Math.PI * i / 24, cx = x + r, ox = cx - Math.cos(a) * r, oy = spring - Math.sin(a) * ry, ix = cx - Math.cos(a) * (r - 16), iy = spring - Math.sin(a) * (r - 16) * .62; s += `<line x1="${ox.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${ix.toFixed(1)}" y2="${iy.toFixed(1)}" stroke="${INK}" stroke-opacity=".55"/>`; }
+    s += `<path d="M${x + 16} ${spring} A${r - 16} ${(r - 16) * .62} 0 0 1 ${x + w - 16} ${spring}" fill="none" stroke="${INK}" stroke-opacity=".55"/>`;
+    s += `<path d="${shape}" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
+    s += `<text x="${x + r}" y="${floor + 30}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing=".12em" fill="${F}">${label}</text><text x="${x + r}" y="${floor + 46}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing=".08em" fill="#A79A8B">${sub}</text></g>`; return s; };
+  v += vault(300, 250, 'VAULT 1', 'SHOP · TABLE FOR 12', 1) + vault(560, 340, 'VAULT 2', '26 CROCKS · 13.6 °C', 2);
+  v += `<line x1="280" y1="470" x2="900" y2="470" stroke="${F}" stroke-width="1.3"/>`;
+  // vault 1: long table with 12 stools (ink on whitewash)
+  v += `<g stroke="${INK}" stroke-width="1.1" fill="none"><line x1="335" y1="430" x2="515" y2="430"/><line x1="345" y1="430" x2="345" y2="470"/><line x1="505" y1="430" x2="505" y2="470"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${342 + i * 29}" y="447" width="12" height="23" fill="#E7E4C6"/>`).join('')}</g>`;
+  v += `<g stroke="${INK}" stroke-width="1" fill="#FAF9EC">${Array.from({ length: 5 }, (_, i) => `<rect x="${350 + i * 32}" y="${410}" width="14" height="20" rx="2"/>`).join('')}</g>`;
+  // vault 2: crocks in a row, C-3 live (paprika fill, ink label)
+  v += Array.from({ length: 7 }, (_, i) => { const x = 588 + i * 42, live = i === 2; return `<g><path d="M${x} 470 L${x + 2} 424 L${x + 30} 424 L${x + 32} 470 Z" fill="${live ? '#E25F05' : '#E7E4C6'}" stroke="${INK}" stroke-width="1.1"/><rect x="${x - 2}" y="418" width="36" height="6" rx="2" fill="#FAF9EC" stroke="${INK}" stroke-width="1"/><text x="${x + 16}" y="412" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="${live ? 700 : 500}" fill="${live ? INK : '#5E5646'}">C-${i + 1}</text></g>`; }).join('');
+  // pins: stems in line-strong so they read on whitewash and on cellar; the anchor dot is ink with a cream ring
+  const pin = (x, y, hx, hy, n, t, anchor = 'start') => `<path d="M${x} ${y} L${hx} ${hy}" stroke="#8E8770" stroke-width="1.2" fill="none"/><circle cx="${x}" cy="${y}" r="3" fill="${INK}" stroke="${F}" stroke-width="1"/><circle cx="${hx}" cy="${hy}" r="12" fill="#24100D" stroke="${F}" stroke-width="1.5"/><text x="${hx}" y="${hy + 3.6}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" fill="${F}">${n}</text><text x="${anchor === 'start' ? hx + 20 : hx - 20}" y="${hy + 4}" text-anchor="${anchor}" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing=".08em" fill="${F}">${t}</text>`;
+  v += pin(150, 240, 120, 180, '41', 'STEPS, NO LIFT', 'end') + pin(424, 300, 470, 150, '12', 'SEATS AT THE TABLE') + pin(674, 446, 740, 170, 'C3', 'NO. 041 WAS HERE');
+  v += `<text x="900" y="58" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing=".12em" fill="#A79A8B">SECTION A–A · BREWERY CELLAR 1924 · WHITEWASHED BRICK</text>`;
+  vs.innerHTML = v;
+})();
+</script>
+</body>
+</html>

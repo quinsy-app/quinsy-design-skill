@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "narratives": [
+    {
+      "id": "NAR-customer",
+      "audience": "shed-organiser",
+      "theme": "Getting the shelf's Sunday evening back from scattered requests.",
+      "goal": {
+        "know": "Every request of the week can sit in one list.",
+        "feel": "The shelf is under control again, without chasing anyone.",
+        "do": "Put the shelf's link into the street chat today.",
+        "moment": "MOM-1"
+      },
+      "ingredients": [
+        {
+          "kind": "fact",
+          "text": "Eleven of fourteen organisers in the forum thread named the chat as the place requests get lost.",
+          "source": {
+            "url": "https://example.org/forum/shelf-organisers",
+            "date": "2026-11-02"
+          }
+        },
+        {
+          "kind": "anecdote",
+          "text": "A neighbour at the door on Saturday asks for the ladder that two others asked for in the chat.",
+          "source": "P1"
+        },
+        {
+          "kind": "feeling",
+          "text": "The fear of losing older members with a tool they cannot use.",
+          "source": {
+            "url": "https://reviews.example/tool-shelf-survey",
+            "date": "2026-09-02"
+          }
+        },
+        {
+          "kind": "aha",
+          "text": "One link on the shelf replaces five channels of requests.",
+          "source": "GAIN-1"
+        }
+      ],
+      "acts": [
+        {
+          "act": 1,
+          "text": "Requests arrive by chat, paper and at the door, and the organiser collects them on Sunday evening."
+        },
+        {
+          "act": 2,
+          "text": "Half of them are lost, the ladder is promised twice, and the Sunday evening belongs to the shelf.",
+          "climax": true
+        },
+        {
+          "act": 3,
+          "text": "Every request lands in one list that the organiser answers in one place, and Sunday is free again."
+        }
+      ],
+      "before": "Requests everywhere, Sunday evenings spent collecting them, promises broken by accident.",
+      "after": "One list of the week, answered in one place, and the evening back.",
+      "key_message": "MSG-1",
+      "close": "Put the shelf's link into your street chat today."
+    }
+  ]
+}

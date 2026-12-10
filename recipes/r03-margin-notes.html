@@ -1,0 +1,29 @@
+<!-- RECIPE
+id: r03
+name: margin notes
+beats: situation, how
+surfaces: persuade, read
+break: the narrative runs in one narrow column; numbered notes hang in a wide side margin at the height of the line they explain
+needs: a short story in the visitor's words (design/story/narratives.json) and 3-5 concrete details that explain it
+slop-twin: a row of icon + heading + text cards listing pain points
+adapt: write the situation as prose a person would say; put the evidence (a number, a name, a time) in the margin,
+  aligned to its line. The margin is wider than usual on purpose. At 390 notes follow their paragraph, indented.
+-->
+<style>
+.r03 { padding: clamp(56px, 10vh, 120px) var(--pad); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr); gap: var(--gap); }
+.r03 h2 { grid-column: 1; font: 400 clamp(28px, 3vw, 44px)/1.05 var(--face-display); margin: 0; }
+.r03 .flow { grid-column: 2; }
+.r03 .flow p { margin: 0 0 1.2em; font-size: clamp(18px, 1.4vw, 21px); }
+.r03 sup { color: var(--accent); font: 700 13px var(--face-mono); }
+.r03 .notes { grid-column: 3; list-style: none; margin: 0; padding: 0 0 0 20px; border-left: 1px solid var(--rule); font: 15px/1.45 var(--face-mono); color: var(--muted); }
+.r03 .notes li { margin-bottom: 3.2em; } .r03 .notes b { color: var(--accent); margin-right: 8px; }
+@media (max-width: 760px) { .r03 { grid-template-columns: 1fr; } .r03 h2, .r03 .flow, .r03 .notes { grid-column: 1; } }
+</style>
+<section class="r03" data-recipe="r03" data-beat="situation">
+  <h2>Monday, after the kiln opens</h2>
+  <div class="flow">
+    <p>Half the shelf is perfect and two pots have crazed. Nobody remembers which cone pack sat where<sup>1</sup>, and the controller only kept the last program<sup>2</sup>.</p>
+    <p>So the next load is a guess again, and a guess costs a whole night of power and a week of work<sup>3</sup>.</p>
+  </div>
+  <ol class="notes"><li><b>1</b>cone packs on 3 of 4 shelves, written on tape</li><li><b>2</b>controllers store one program per slot, overwritten each firing</li><li><b>3</b>a glaze firing here: 11 h, about 38 kWh</li></ol>
+</section>

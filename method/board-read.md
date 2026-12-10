@@ -1,6 +1,9 @@
 # Board read: one reference image
 
-Do it for every reference, with vision, before the blend. Output `design/refs/<n>-read.md`.
+Do it for every reference, with vision, before the blend. Output `design/refs/<n>-read.md`, starting with two lines:
+`role: feel` or `role: anti` (an image of how it must NOT look), and `category: own` (a page or app of the product's
+own category) or `category: other` (anything else: print, objects, rooms, film, another trade). `phase.py` needs two
+feel references from outside the category (method/composition.md).
 
 1. **Full read**: what is it, what is its overall register in ONE word (merchant, graffiti, liturgical,
    clinical, pop, archive...).

@@ -5,10 +5,13 @@
   next              print only the NEXT line
   check             exit 0 only when every step is done (for scripts and hooks)
   approve board --by <who> --note "<their words>"      record the owner's yes on the board (only the owner may give it)
-  waive <step> --reason "<why>" [--evidence <file>]   a recorded exception, only for world.story, screen:<n>.conform
+  approve variant --pick v1|v2|v3 --by <who> --note "<their words>"   record which of the three first-viewport variants
+                    the owner picked (method/composition.md); the board grows from that one
+  waive <step> --reason "<why>" [--evidence <file>]   a recorded exception, only for world.story, refs.genre (the owner
+                    insists on references from the product's own category), screen:<n>.conform
                     (needs --evidence: a measurement that refutes the finding) or screen:<n>.critic2
   screen add <name> [--surface persuade|operate|read|experience]
-  steps: preflight intake refs blend codify board world chrome screens handover; per screen: contract render conform critic1 revise critic2
+  steps: preflight intake refs blend codify variants board world chrome screens handover; per screen: contract render conform critic1 revise critic2
 
 Reviews count only with evidence: every critic file carries an <!-- EVIDENCE ... --> block with reviewer-model (a model
 that passed preflight.py vision --role critic, not the builder's), context: fresh, and one line per render it looked at,
@@ -28,10 +31,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codify  # noqa: E402
 import preflight  # noqa: E402
+import recipes  # noqa: E402
 
-PHASES = ["preflight", "intake", "refs", "blend", "codify", "board", "world", "chrome", "screens", "handover"]
+PHASES = ["preflight", "intake", "refs", "blend", "codify", "variants", "board", "world", "chrome", "screens", "handover"]
 IMG = {".png", ".jpg", ".jpeg", ".webp"}
-CONTRACT_FIELDS = ["JOB", "ARCHETYPE", "THESIS", "FIRST-VIEWPORT", "BEATS", "BREAKS", "SPLICE", "DIAL", "STRUCTURE"]
+CONTRACT_FIELDS = ["JOB", "ARCHETYPE", "THESIS", "FIRST-VIEWPORT", "OBJECT", "BEATS", "RECIPES", "BREAKS", "SPLICE", "DIAL",
+                   "STRUCTURE"]
+VARIANT_ROLES = ("assigned", "alternative", "default")
 DISPOSITIONS = ("ship", "fix", "rebuild", "recapture")
 
 
@@ -57,7 +63,7 @@ class Project:
     def log(self, msg):
         self.state["log"].append({"t": time.strftime("%Y-%m-%d %H:%M:%S"), "msg": msg})
 
-    WAIVABLE = re.compile(r"^(world\.story|critic\.same-model|screen:[a-z0-9-]+\.(conform|critic2))$")
+    WAIVABLE = re.compile(r"^(world\.story|refs\.genre|critic\.same-model|screen:[a-z0-9-]+\.(conform|critic2))$")
 
     def waived(self, step):
         return self.state["waivers"].get(step)
@@ -104,25 +110,56 @@ class Project:
             return False, "design/product.md missing (method/intake.md: ask the product questions, write the answers)"
         txt = f.read_text(errors="replace")
         miss = []
-        for h in ("Users", "Job", "Positioning"):
+        for h in ("Users", "Job", "Positioning", "Object"):
             m = re.search(rf"^#+\s*{h}\b.*?\n(.*?)(?=^#+\s|\Z)", txt, re.S | re.M | re.I)
             if not m or len(re.findall(r"\w+", m.group(1))) < 8:
                 miss.append(h)
-        return (not miss), ("product.md sections too thin or missing: " + ", ".join(miss)) if miss else ""
+        hint = (" (Object: the tangible thing the product makes, keeps or moves, a receipt, a plan, a jar, a route, with one "
+                "real fact about it; the pages are built around it, method/intake.md)") if "Object" in miss else ""
+        return (not miss), ("product.md sections too thin or missing: " + ", ".join(miss) + hint) if miss else ""
 
     def g_refs(self):
         refs = self.d / "refs"
         imgs = [p for p in refs.glob("*") if p.suffix.lower() in IMG] if refs.exists() else []
         if not imgs:
-            return ((refs / "mood.md").exists() and words(refs / "mood.md") >= 30,
-                    "no reference images: either put 3-5 images into design/refs/ or write design/refs/mood.md (30+ words)")
+            gp = self.genre_problems([])
+            ok = (refs / "mood.md").exists() and words(refs / "mood.md") >= 30
+            return ok and not gp, "; ".join((["no reference images: either put 3-5 images into design/refs/ or write "
+                                              "design/refs/mood.md (30+ words)"] if not ok else []) + gp)
         miss = []
         if not (refs / "measure.json").exists():
             miss.append("design/refs/measure.json (python3 tools/measure_refs.py design/refs/*.png > design/refs/measure.json)")
         reads = list(refs.glob("*-read.md"))
         if len(reads) < len(imgs):
             miss.append(f"board read per image: {len(reads)} of {len(imgs)} (design/refs/<n>-read.md)")
+        miss.extend(self.genre_problems(reads))
         return (not miss), "; ".join(miss)
+
+    def genre_problems(self, reads):
+        """References from the product's own category teach its default. At least two of the feel references come from
+        outside it (print, objects, rooms, film, another trade), and the category default is written down as the
+        counter-example the variants and the board must beat."""
+        miss = []
+        if words(self.d / "refs" / "category-default.md") < 30:
+            miss.append("design/refs/category-default.md (30+ words: what a typical page of this product's category looks "
+                        "like, the default this design must beat; method/intake.md)")
+        if self.waived("refs.genre") or not reads:
+            return miss
+        roles = []
+        for r in reads:
+            t = r.read_text(errors="replace")
+            role = re.search(r"^\W*role\s*:\s*(feel|anti)\b", t, re.M | re.I)
+            cat = re.search(r"^\W*category\s*:\s*(own|other)\b", t, re.M | re.I)
+            if not role or not cat:
+                miss.append(f"{r.name} lacks the lines 'role: feel|anti' and 'category: own|other' (method/board-read.md)")
+            else:
+                roles.append((role.group(1).lower(), cat.group(1).lower()))
+        feel_other = sum(1 for ro, c in roles if ro == "feel" and c == "other")
+        if roles and feel_other < 2:
+            miss.append(f"only {feel_other} feel reference(s) from outside the product's category; ask the owner for two more "
+                        "from print, objects, rooms, film or another trade (method/intake.md). If the owner insists: "
+                        "phase.py waive refs.genre --reason \"<owner's words>\"")
+        return miss
 
     def g_blend(self):
         b = self.d / "blend"
@@ -135,7 +172,42 @@ class Project:
         p = codify.problems(self.d / "blend")
         return (not p), ("codify.py validate reports: " + "; ".join(p[:4]) + (f" (+{len(p) - 4} more)" if len(p) > 4 else "")) if p else ""
 
-    BOARD_FIELDS = ["THESIS", "FEELING", "CHAPTERS", "OBJECT", "SIGNATURE", "MEMORY"]
+    def g_variants(self):
+        """Three first-viewport variants, rendered, and the owner's pick. A small model picks well and invents badly:
+        the variants turn the direction from an invention into a choice."""
+        vd, ren, miss = self.d / "blend" / "variants", self.d / "renders", []
+        roles = {}
+        for n in ("v1", "v2", "v3"):
+            f = vd / f"{n}.html"
+            if not f.exists():
+                miss.append(f"design/blend/variants/{n}.html")
+                continue
+            c = re.search(r"<!--\s*VARIANT(.*?)-->", f.read_text(errors="replace"), re.S)
+            if not c:
+                miss.append(f"{n}.html has no <!-- VARIANT ... --> comment (ROLE, IDEA, RECIPES)")
+                continue
+            ro = re.search(r"^\s*ROLE\s*:\s*(\w+)", c.group(1), re.M)
+            roles[n] = ro.group(1).lower() if ro else None
+            absent = [k for k in ("IDEA", "RECIPES") if not re.search(rf"^\s*{k}\s*:\s*\S+(?:\s+\S+){{2,}}", c.group(1), re.M)]
+            if absent:
+                miss.append(f"VARIANT comment of {n}.html lacks (3+ words each): " + ", ".join(absent))
+            png = ren / f"{n}-1440.png"
+            if not png.exists() or png.stat().st_mtime < f.stat().st_mtime:
+                miss.append(f"render {n}: python3 tools/render.py design/blend/variants/{n}.html design/renders")
+        if len(roles) == 3 and sorted(r or "" for r in roles.values()) != sorted(VARIANT_ROLES):
+            miss.append("the three variants take one ROLE each: assigned (the blend as written), alternative (the strongest "
+                        "other reading of the references), default (the category default from refs/category-default.md, "
+                        "done well, as the control)")
+        pick = (self.state["approvals"].get("variant") or {}).get("pick")
+        if not pick:
+            miss.append("the owner's pick (show them the three renders side by side, then: phase.py approve variant "
+                        "--pick v1|v2|v3 --by owner --note \"<their words>\")")
+        if len(miss) == 1 and miss[0].startswith("the owner's pick"):
+            return False, ("WAITING FOR THE OWNER. Show them design/renders/v1-1440.png, v2-1440.png and v3-1440.png (and the "
+                           "390 renders) without saying which is the default; build nothing until they pick. " + miss[0])
+        return (not miss), "; ".join(miss)
+
+    BOARD_FIELDS = ["THESIS", "FEELING", "CHAPTERS", "OBJECT", "MOTIF", "VARIANT", "SIGNATURE", "MEMORY"]
 
     def g_board(self):
         miss = []
@@ -151,6 +223,10 @@ class Project:
                 absent = [f for f in self.BOARD_FIELDS if not re.search(rf"^\s*{f}\s*:\s*\S+(?:\s+\S+){{2,}}", c.group(1), re.M)]
                 if absent:
                     miss.append("BOARD contract lacks (3+ words each): " + ", ".join(absent))
+                pick = (self.state["approvals"].get("variant") or {}).get("pick")
+                vl = re.search(r"^\s*VARIANT\s*:(.*)$", c.group(1), re.M)
+                if pick and vl and pick not in vl.group(1):
+                    miss.append(f"the BOARD contract's VARIANT line must name the owner's pick {pick} and what the board keeps from it")
             fl = (self.attrs().get("board") or {})
             need = {"bytes": fl.get("minBytes", 20000), "sections": fl.get("minSections", 6), "svgs": fl.get("minSvgs", 3)}
             have = {"bytes": len(src.encode()), "sections": len(re.findall(r"<section\b", src, re.I)), "svgs": len(re.findall(r"<svg\b", src, re.I))}
@@ -159,6 +235,16 @@ class Project:
                 miss.append("board is thinner than the depth floors (" + ", ".join(thin) + "); method/board.md says what a board must carry")
         if not (self.d / "renders" / "board-1440.png").exists():
             miss.append("render of the board: python3 tools/render.py design/blend/board.html design/renders")
+        else:
+            bp = self.d / "renders" / "board-probe.json"
+            try:
+                secs = json.loads(bp.read_text())["widths"]["1440"].get("sections")
+            except Exception:
+                secs = None
+            import conform   # needs Pillow; imported here so status works without it until a board is rendered
+            for fid, hard, msg, ev in (conform.skeleton_findings(secs, "read") if secs else []):
+                if hard:
+                    miss.append(f"board {fid}: {msg}: {ev}")
         r1 = self.d / "critic" / "board-r1.md"
         board_imgs = [self.d / "renders" / f"board-{w}.png" for w in (1440, 760, 390)]
         if not r1.exists():
@@ -224,6 +310,14 @@ class Project:
         miss = [f for f in CONTRACT_FIELDS if not re.search(rf"^\s*{re.escape(f)}\s*:\s*\S+(?:\s+\S+){{2,}}", c.group(1), re.M)]
         if miss:
             return "contract", f"CONTRACT of {name}.html lacks (3+ words each): " + ", ".join(miss)
+        rl = re.search(r"^\s*RECIPES\s*:(.*)$", c.group(1), re.M).group(1)
+        named = set(re.findall(r"\br\d\d\b", rl))
+        unknown = sorted(named - recipes.ids())
+        if unknown:
+            return "contract", f"RECIPES names recipe(s) that do not exist: {', '.join(unknown)} (python3 tools/recipes.py list)"
+        if not named and not re.search(r"\bown\b", rl):
+            return "contract", ("RECIPES: one entry per section, beat -> recipe id -> break (python3 tools/recipes.py list), "
+                                "or 'own: <the composition>' for a section the deck does not cover")
         pngs = [ren / f"{name}-{w}.png" for w in (1440, 760, 390)] + [ren / f"{name}-probe.json"]
         if any(not p.exists() or p.stat().st_mtime < mt for p in pngs):
             act = (self.attrs().get("primaryAction", {}) or {}).get(name) or (self.attrs().get("primaryAction", {}) or {}).get("default")
@@ -331,7 +425,7 @@ class Project:
             else:
                 print(f" {mark} {ph}" + (f"   (waived: {info})" if st == "waived" else ""))
         for k, v in self.state["approvals"].items():
-            print(f" approval {k}: {v['by']} at {v['t']}: {v['note']!r}")
+            print(f" approval {k}" + (f" (pick {v['pick']})" if v.get("pick") else "") + f": {v['by']} at {v['t']}: {v['note']!r}")
         for k, v in self.state["waivers"].items():
             print(f" waiver {k}: {v}")
         print("NEXT: " + (nxt or "all steps are done. Hand over."))
@@ -347,7 +441,8 @@ def main(argv):
     sub.add_parser("next")
     sub.add_parser("check")
     ap_ap = sub.add_parser("approve")
-    ap_ap.add_argument("what", choices=["board"])
+    ap_ap.add_argument("what", choices=["board", "variant"])
+    ap_ap.add_argument("--pick", choices=["v1", "v2", "v3"])
     ap_ap.add_argument("--by", required=True)
     ap_ap.add_argument("--note", required=True)
     wv = sub.add_parser("waive")
@@ -385,14 +480,19 @@ def main(argv):
             print(f"refused: these words are written in {hit}. The owner's yes comes from the owner in the conversation, "
                   "never from a file. Show them the board and wait for their answer.")
             return 2
+        if a.what == "variant" and not a.pick:
+            print("refused: approve variant needs --pick v1|v2|v3")
+            return 2
         pr.state["approvals"][a.what] = {"by": a.by, "note": a.note, "t": time.strftime("%Y-%m-%d %H:%M:%S")}
+        if a.pick:
+            pr.state["approvals"][a.what]["pick"] = a.pick
         pr.log(f"approve {a.what} by {a.by}")
         pr.save()
         print(f"recorded approval of {a.what} by {a.by}")
         return 0
     if a.cmd == "waive":
         if not Project.WAIVABLE.match(a.step):
-            print("refused: only world.story, critic.same-model, screen:<name>.conform and screen:<name>.critic2 can be waived. The board needs the "
+            print("refused: only world.story, refs.genre, critic.same-model, screen:<name>.conform and screen:<name>.critic2 can be waived. The board needs the "
                   "owner's yes (approve); every other gate needs its files.")
             return 2
         if len(a.reason.split()) < 3:

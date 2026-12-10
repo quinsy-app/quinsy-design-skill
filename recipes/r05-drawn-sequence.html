@@ -1,0 +1,32 @@
+<!-- RECIPE
+id: r05
+name: drawn sequence
+beats: how
+surfaces: persuade, read
+break: one continuous drawn line crosses the whole section; the steps sit on it at uneven distances, and the object changes state at each stop
+needs: the product's mechanism in at most three steps, each with an object state and a number (time, amount, count)
+slop-twin: three numbered cards side by side ("1 Sign up, 2 Configure, 3 Enjoy")
+adapt: the line is the product's own path (a curve, a route, a fold, a timeline). The object is drawn at each stop in its
+  new state. Distances follow real time. At 390 the line turns vertical and the stops stack.
+-->
+<style>
+.r05 { padding: clamp(56px, 10vh, 120px) var(--pad); }
+.r05 h2 { font: 400 clamp(30px, 3.6vw, 56px)/1 var(--face-display); margin: 0 0 8px; max-width: 18ch; }
+.r05 .path { position: relative; margin-top: 40px; }
+.r05 .path svg { width: 100%; height: auto; display: block; }
+.r05 .stop { position: absolute; width: 24ch; font-size: 16px; }
+.r05 .stop b { display: block; font: 700 13px var(--face-mono); color: var(--accent); letter-spacing: 0.06em; }
+@media (max-width: 760px) { .r05 .path svg { display: none; } .r05 .stop { position: static; width: auto; border-left: 3px solid var(--accent); padding: 0 0 24px 16px; } }
+</style>
+<section class="r05" data-recipe="r05" data-beat="how">
+  <h2>Load, fire, open: the page fills itself</h2>
+  <div class="path">
+    <svg viewBox="0 0 1200 260" aria-hidden="true">
+      <path d="M20 220 C220 220 260 60 420 60 S700 200 860 120 S1100 40 1180 40" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <circle cx="60" cy="219" r="12" fill="var(--accent)"/><circle cx="420" cy="60" r="12" fill="var(--accent)"/><circle cx="1150" cy="42" r="12" fill="var(--accent)"/>
+    </svg>
+    <p class="stop" style="left:2%;top:0%"><b>18:10 · LOAD</b>Tap each pot onto the shelf map. 11 pots, 2 shelves, 4 cone packs.</p>
+    <p class="stop" style="left:28%;top:62%"><b>02:40 · PEAK</b>The curve streams from the controller. 1,238 °C, 15-minute hold.</p>
+    <p class="stop" style="left:70%;top:64%"><b>MON · OPEN</b>Mark each pot: good, crazed, pinholed. The next firing starts from this page.</p>
+  </div>
+</section>

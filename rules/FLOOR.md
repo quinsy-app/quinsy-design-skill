@@ -21,6 +21,10 @@ evidence file). A waiver without a reason or without an evidence file (a measure
   variable used is defined, the main font is the loaded face and not a fallback. Ship fonts beside the page; a render
   without network must look like the real page.
 - C14 advisory a secondary font that did not load.
+- C15 HARD (persuade, read, the board) no repeated section skeleton: two neighbours with the same fingerprint, one
+  fingerprint three times, or one recipe twice. Advisory on app screens.
+- C16 HARD a row of three or more equal boxes as section structure in two or more sections (the card page); one is advisory.
+- C17 advisory a section without `data-beat` or `data-recipe`.
 
 ## Proven (tools/preflight.py + tools/phase.py)
 - P01 HARD the builder and every critic passed the vision check before judging pictures.
@@ -33,7 +37,10 @@ evidence file). A waiver without a reason or without an evidence file (a measure
 - F03 no clipped text, no overlaps, hairlines present, spacing rhythm intact at 390.
 - F04 states designed and visible: hover, focus, disabled, loading, error, empty, selected.
 - F05 controls use the blend's control recipe everywhere, app chrome included.
-- F06 every motif on the page is traceable to a product fact (motif rule, method/blend.md).
+- F06 every motif on the page is traceable to a product fact (motif rule, method/blend.md). The test: strike it out; if
+  no information is lost, it is decoration.
+- F09 the page is built around the product's object (`product.md` Object), shown in parts, states or use; a device
+  frame with a screenshot is not the object.
 - F08 the board makes the owner feel the direction in the first second and tells a chapter arc; a token sheet is not a board.
 - F07 app screens carry at least two signature devices from `designer.md` in chrome and controls (app-graft).
 

@@ -1,0 +1,31 @@
+<!-- RECIPE
+id: r16
+name: plate with callouts
+beats: how
+surfaces: persuade, read
+break: one large drawing of the object fills the section like a reference plate; numbered callout lines run from its parts to a legend set in two narrow columns underneath
+needs: an object with 4-7 named parts, each part doing something for the visitor
+slop-twin: a product screenshot with a bullet list of features beside it
+adapt: draw the object itself, flat and exact, in the blend's line weight. Callout numbers on the drawing match the legend.
+  Each legend line names the part and what it does, in plain words. At 390 the plate stays full width, legend in one column.
+-->
+<style>
+.r16 { padding: clamp(56px, 10vh, 120px) var(--pad); }
+.r16 h2 { font: 400 clamp(28px, 3vw, 44px)/1.05 var(--face-display); margin: 0 0 24px; }
+.r16 svg { width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto; }
+.r16 ol { columns: 2; column-gap: calc(var(--gap) * 2); max-width: 1100px; margin: 24px auto 0; padding-left: 22px; font-size: 16px; }
+.r16 li { break-inside: avoid; margin-bottom: 10px; } .r16 li::marker { font: 700 14px var(--face-mono); color: var(--accent); }
+@media (max-width: 760px) { .r16 ol { columns: 1; } }
+</style>
+<section class="r16" data-recipe="r16" data-beat="how">
+  <h2>Anatomy of a firing page</h2>
+  <svg viewBox="0 0 1100 420" aria-label="a firing page with five numbered parts">
+    <rect x="200" y="20" width="700" height="380" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M230 140 C360 130 420 60 560 50 S800 70 870 110" fill="none" stroke="var(--accent)" stroke-width="4"/>
+    <g fill="none" stroke="var(--ink)" stroke-width="2"><rect x="230" y="190" width="300" height="180"/><circle cx="290" cy="250" r="22"/><circle cx="370" cy="250" r="22"/><circle cx="450" cy="250" r="22"/><circle cx="290" cy="320" r="22"/></g>
+    <g font-family="monospace" font-size="14" fill="var(--ink)"><text x="560" y="220">9 good · 2 crazed</text><text x="560" y="250">next: hold +15</text></g>
+    <g stroke="var(--muted)" stroke-width="1.5"><path d="M560 50 L1000 50"/><path d="M380 210 L100 160"/><path d="M720 216 L1000 230"/><path d="M690 246 L1000 330"/><path d="M220 30 L100 30"/></g>
+    <g font-family="monospace" font-size="18" font-weight="700" fill="var(--accent)"><text x="1010" y="56">1</text><text x="74" y="166">2</text><text x="1010" y="236">3</text><text x="1010" y="336">4</text><text x="74" y="36">5</text></g>
+  </svg>
+  <ol><li>the curve, with the hold drawn as a flat run</li><li>the shelf map: tap a pot for its history</li><li>the opening tally, one mark per pot</li><li>the change for next time</li><li>firing number and date, the page's name</li></ol>
+</section>

@@ -1,0 +1,30 @@
+<!-- RECIPE
+id: r19
+name: document workspace
+beats: app-work
+surfaces: operate
+break: the work pane is the product's own document (a page, a sheet, a map) at reading size, not a grid of cards; a narrow inspector at the side shows the selected part of it
+needs: the product's central object as a document and what can be selected inside it
+slop-twin: a dashboard of equal cards, each with an icon, a number and a sparkline
+adapt: the user works ON the object: selection highlights a part of the document and fills the inspector. Toolbar and
+  status line carry the blend's signature devices (app-graft). At 390 the inspector becomes a bottom sheet.
+-->
+<style>
+.r19 { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 380px; border-top: 2px solid var(--rule); }
+.r19 .doc { padding: 28px var(--pad); }
+.r19 .doc h2 { font: 400 28px/1.1 var(--face-display); margin: 0 0 4px; }
+.r19 .doc .meta { font: 13px var(--face-mono); color: var(--muted); margin: 0 0 20px; }
+.r19 .shelf { display: flex; gap: 14px; flex-wrap: wrap; padding: 18px; border: 2px solid var(--ink); max-width: 560px; }
+.r19 .pot { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--ink); display: grid; place-items: center; font: 13px var(--face-mono); background: var(--paper); cursor: pointer; }
+.r19 .pot.sel { outline: 3px solid var(--accent); outline-offset: 3px; }
+.r19 .pot.bad { background: var(--paper-2); }
+.r19 aside { border-left: 2px solid var(--rule); padding: 28px 20px; font-size: 15px; background: var(--paper-2); }
+.r19 aside h3 { font: 700 13px var(--face-mono); letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 12px; }
+.r19 aside dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; } .r19 dt { color: var(--muted); }
+@media (max-width: 760px) { .r19 { grid-template-columns: 1fr; } .r19 aside { border-left: 0; border-top: 2px solid var(--rule); } }
+</style>
+<section class="r19" data-recipe="r19" data-beat="app-work">
+  <div class="doc"><h2>Firing 412</h2><p class="meta">14 Mar · glaze · kiln 1 · shelf B</p>
+    <div class="shelf" role="listbox" aria-label="shelf B"><span class="pot" role="option">7</span><span class="pot" role="option">8</span><span class="pot sel bad" role="option" aria-selected="true">9</span><span class="pot" role="option">10</span><span class="pot" role="option">11</span></div></div>
+  <aside><h3>pot 9</h3><dl><dt>glaze</dt><dd>celadon, 2 coats</dd><dt>clay</dt><dd>B-mix stoneware</dd><dt>result</dt><dd>crazed</dd><dt>element</dt><dd>4 cm</dd><dt>last 3</dt><dd>good, good, crazed</dd></dl></aside>
+</section>

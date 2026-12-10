@@ -4,10 +4,12 @@ Screens built through the full loop pass; screens produced in batch, or generate
 Gold quality cannot be batched: one screen at a time.
 
 ## Contract fields (machine-checked by `tools/phase.py`)
-The contract is a comment `<!-- CONTRACT ... -->` at the top of the file with these nine lines, each `KEY: three or more words`:
+The contract is a comment `<!-- CONTRACT ... -->` at the top of the file with these eleven lines, each `KEY: three or more words`:
 `JOB` (what the visitor does here), `ARCHETYPE` (and its full inventory), `THESIS` (the one idea this screen owns and the
 category default it refuses), `FIRST-VIEWPORT` (exact composition, scale, where the primary action sits; the memory test:
-after one viewport, what would they describe an hour later? a mood is not an answer), `BEATS` (5-8 story beats),
+after one viewport, what would they describe an hour later? a mood is not an answer), `OBJECT` (the product object this screen shows, and the fact it carries), `BEATS` (5-8 story beats),
+`RECIPES` (one entry per section, `beat -> recipe -> break`, ids from `python3 tools/recipes.py list` or `own: <composition>`;
+each `<section>` carries `data-beat` and `data-recipe`; method/composition.md),
 `BREAKS` (3 or more deliberate grid breaks), `SPLICE` (splice-plan entries landing here), `DIAL` (extremity 0-100 and
 why), `STRUCTURE` (family and why the persona picks it). A contract that reads like a mood is not decided.
 

@@ -8,15 +8,17 @@ drawn objects: that is the density the owner compares against.
 ## What the board tells
 Tell the future page as a chapter arc, not a list of parts: the problem the visitor knows, the turn (what this product does
 differently), the mechanism shown rather than described, the entry (what they do next), what they keep. Each chapter gets its own
-composition idea (overlap, scale jump, a drawn sequence, an asymmetric split, one light band after dark ones). Two chapters in a
-row with the same skeleton, or a stack of equal cards, is a fail even when every token is present.
+composition idea; take them from `recipes/` (method/composition.md) and adapt them. Two chapters in a row with the same
+skeleton, or two stacks of equal cards, is a fail even when every token is present: `phase.py` reads the board's render
+and refuses it (C15, C16).
 Palette, type specimen and controls come LAST, as one materials chapter, and show the blend's numbers (shares, scale, recipe).
 
 ## The board contract (checked by `tools/phase.py`)
 `board.html` starts with `<!-- BOARD ... -->` holding these lines, each `KEY: three or more words`:
 `THESIS` (the one idea this direction owns and the category default it refuses), `FEELING` (what the owner should feel in the first
 second, in plain words), `CHAPTERS` (five or more, in order), `OBJECT` (the drawn or built product object that carries the
-page, and which product fact it shows), `SIGNATURE` (three or more devices that recur in every chapter: a mark, a divider, an
+page, and which product fact it shows), `MOTIF` (the main motif and the information it carries: strike it out, and what is lost?),
+`VARIANT` (the owner's pick from the three variants, e.g. `v2`, and what the board keeps from it), `SIGNATURE` (three or more devices that recur in every chapter: a mark, a divider, an
 annotation style, a motion), `MEMORY` (what the owner would describe an hour later).
 
 ## Depth floors (measured, `attributes.board`, defaults)

@@ -1,0 +1,12 @@
+/* Defaults so a recipe renders on its own (tools/recipes.py). In a real screen every one of these comes from
+   design/tokens.css: map them, never ship these values. */
+:root {
+  --paper: #f1ede4; --paper-2: #e6e0d2; --ink: #1d1a16; --muted: #5d574c; --accent: #a63a0c; --rule: #1d1a16;
+  --face-display: Georgia, "Times New Roman", serif; --face-text: Georgia, "Times New Roman", serif;
+  --face-mono: ui-monospace, Menlo, Consolas, monospace;
+  --pad: clamp(20px, 5vw, 72px); --gap: clamp(16px, 2.4vw, 32px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--face-text); }
+section { position: relative; }
+.recipe-label { font: 13px/1.3 var(--face-mono); color: var(--muted); padding: 28px var(--pad) 6px; border-top: 1px dashed var(--muted); margin: 0; }

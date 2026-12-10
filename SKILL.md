@@ -4,7 +4,7 @@ description: "Turns a user's reference images into a new design blend and builds
 license: MIT. LICENSE.txt has the terms
 metadata:
   author: Quinsy
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # quinsy-design (standalone)
@@ -28,6 +28,8 @@ That is the point: the result belongs to the user's product and looks like nothi
 | `method/persona.md` | the eight persona axes and what each one does to a screen | step 3 |
 | `method/craft-loop.md` | the loop per screen, render step, distinctness, structure families, 390 checklist | steps 5-6 |
 | `method/imagery.md` | how a page gets images when the user has none | step 4 |
+| `method/composition.md` | the object first, the category default as counter-example, three variants to pick from, a recipe per section, the motif test | steps 1-6 |
+| `recipes/`, `tools/recipes.py` | twenty starting compositions, each with the slop layout it replaces; `list`, `show`, `sheet` | steps 3-6 |
 | `method/storytelling.md` | the narrative (skills/storytelling) told as a page: beats, explain by showing | steps 4-6 |
 | `method/models.md` | which model builds and which one judges, per tool (Claude Code, Cursor, VS Code, Antigravity, Codex, Gemini CLI, Hermes) | before step 1 and at step 7 |
 | `method/learning.md` | every user correction becomes a rule in design/blend/lessons.md, checked by the critic | always |
@@ -38,7 +40,7 @@ That is the point: the result belongs to the user's product and looks like nothi
 | `tools/preflight.py` | proves the run can see and render: environment check, then every agent that judges pictures reads a code from a test image with its vision | step 0 |
 | `tools/phase.py` | the process on disk: `status` prints every step and one `NEXT:` line; gates read the project's files | always |
 | `tools/codify.py` | writes and validates `design/blend/target-vector.json` and `attributes.json` from the measured references | step 3 |
-| `tools/conform.py` | checks a rendered screen against those two files (ids C01-C14, `rules/FLOOR.md`); hard findings block; C13 render integrity (a file, variable or font that did not load) is never waivable | step 6 |
+| `tools/conform.py` | checks a rendered screen against those two files (ids C01-C17, C15-C17 the section skeletons, `rules/FLOOR.md`); hard findings block; C13 render integrity (a file, variable or font that did not load) is never waivable | step 6 |
 | `tools/steer.py` | owner verbs (`bolder`, `quieter`, `distill`, `polish`, `harden`) as numeric moves on the dials | after step 6 |
 | `method/board.md` | what the board must be: chapter arc, BOARD contract, depth floors, pre-owner review | step 3 |
 | `method/steer.md` | what each verb changes and how rebuilds are marked | after step 6 |
@@ -65,9 +67,10 @@ both are listed in every `status`. The owner's yes comes from the owner in the c
 project file are refused. `approve` still cannot prove the owner is human, so the owner reads `status` and the log.
 
 1. **Product, then references** (`method/intake.md`). First at most three product questions (who uses it, the job,
-   what a neighbouring product could not truthfully claim, what real evidence exists) into `design/product.md`;
-   never ask about looks in this step. Then ask for 3 to 5 images of how the product should FEEL and 1 or 2 it must
-   NOT look like, plus brand assets (locked, they win over everything). No references: `method/blend.md` has a path.
+   what a neighbouring product could not truthfully claim, what real evidence exists) into `design/product.md`,
+   including the **Object** the pages are built around; never ask about looks in this step. Then ask for 3 to 5 images of how the product should FEEL and 1 or 2 it must
+   NOT look like, plus brand assets (locked, they win over everything). Two of the feel images come from outside the
+   product's category; `design/refs/category-default.md` describes the category's typical page as the counter-example. No references: `method/blend.md` has a path.
 2. **Read and measure every reference.** Videos first become stills: `python3 tools/video_frames.py design/refs/frames <videos...>`.
    Tall screenshots and zoom passes: `python3 tools/crop_tall.py design/refs/crops <refs...> --quadrants`.
    Then `python3 tools/measure_refs.py <ref files and frames...> > design/refs/measure.json` and a board read per
@@ -75,7 +78,9 @@ project file are refused. `approve` still cannot prove the owner is human, so th
 3. **Build and codify the blend** (`method/blend.md`): `card.md`, `definition.md`, `designer.md`, `splice-plan.md`,
    then `python3 tools/codify.py init --measure design/refs/measure.json --skeleton N --intruder M`, fill what it lists as null (persona axes,
    palette roles, accent ceiling and rule, void floors, faces, states), `codify.py motion`, `codify.py validate`.
-   The numbers come from the references; every number keeps its source. Build `design/blend/board.html` as `method/board.md` says (chapter arc, BOARD contract, depth floors), render it, have a
+   The numbers come from the references; every number keeps its source.
+   **Three variants** (`method/composition.md`): first viewports `design/blend/variants/v1-v3.html` (assigned,
+   alternative, category default), rendered; the owner picks one. Then build `design/blend/board.html` as `method/board.md` says (chapter arc, BOARD contract, depth floors), render it, have a
    fresh agent with vision review it (`design/critic/board-r1.md`), then
    **show it to the owner and wait for the yes or a correction before any screen.** Corrections go into
    `design/blend/lessons.md` with a check type (`method/learning.md`).
@@ -83,7 +88,8 @@ project file are refused. `approve` still cannot prove the owner is human, so th
    `design/story/narratives.json` (`skills/storytelling`), imagery plan (`method/imagery.md`).
 5. **Shared chrome first** in the blend's control language.
 6. **One screen at a time**: `phase.py screen add <name> --surface persuade|operate|read|experience`, then the craft
-   loop (`method/craft-loop.md`): CONTRACT comment with all nine fields, draft, `tools/render.py` and LOOK at every
+   loop (`method/craft-loop.md`): CONTRACT comment with all eleven fields (RECIPES: one recipe per section, planned
+   before building; `python3 tools/recipes.py list`), draft, `tools/render.py` and LOOK at every
    PNG, `tools/conform.py` (hard findings are fixed or waived with a reason), self-critique a-g, `slop_scan.py`.
 7. **Independent critic, two rounds, bounded.** A FRESH agent on the critic model of `method/models.md` reviews with
    `skills/design-critic` and writes `design/critic/<screen>-r1.md` whose first line is `disposition: ship|fix|rebuild|recapture`,

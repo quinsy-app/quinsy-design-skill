@@ -1,0 +1,31 @@
+<!-- RECIPE
+id: r14
+name: plan as layout
+beats: situation, how
+surfaces: persuade, read, operate
+break: the product's own plan (floor plan, route, calendar strip, shelf map, seating chart) is the section's grid; text blocks are placed ON the plan where they happen
+needs: a spatial or temporal structure the product works on, drawable in lines
+slop-twin: alternating image-left / text-right rows (the zig-zag feature list)
+adapt: draw the plan large and light (rules, not boxes); put 3-4 short texts at their real places on it. The plan is
+  information, so every line on it means something. At 390 the plan scrolls sideways inside its own frame or turns
+  into an ordered list in plan order.
+-->
+<style>
+.r14 { padding: clamp(56px, 10vh, 120px) var(--pad); }
+.r14 h2 { font: 400 clamp(28px, 3vw, 44px)/1.05 var(--face-display); margin: 0 0 24px; max-width: 20ch; }
+.r14 .plan { position: relative; aspect-ratio: 16 / 7; border: 2px solid var(--rule); background:
+  repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--paper-2) calc(25% - 1px) 25%); }
+.r14 .spot { position: absolute; max-width: 24ch; background: var(--paper); border: 1px solid var(--ink); padding: 10px 12px; font-size: 15px; }
+.r14 .spot b { display: block; font: 700 12px var(--face-mono); color: var(--accent); letter-spacing: 0.08em; }
+.r14 .lane { position: absolute; left: 0; font: 12px var(--face-mono); color: var(--muted); padding: 6px; }
+@media (max-width: 760px) { .r14 .plan { aspect-ratio: auto; background: none; border: 0; } .r14 .spot { position: static; max-width: none; margin-bottom: 10px; } .r14 .lane { display: none; } }
+</style>
+<section class="r14" data-recipe="r14" data-beat="situation">
+  <h2>A studio week, on one strip</h2>
+  <div class="plan">
+    <div class="spot" style="left:2%;top:14%"><b>MON 09:00</b>open kiln 1, mark 11 pots</div>
+    <div class="spot" style="left:27%;top:52%"><b>TUE 18:00</b>members book shelf space</div>
+    <div class="spot" style="left:52%;top:20%"><b>THU 17:30</b>load glaze firing 413</div>
+    <div class="spot" style="left:77%;top:60%"><b>FRI 02:40</b>peak, hold 15 min</div>
+  </div>
+</section>

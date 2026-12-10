@@ -1,0 +1,30 @@
+<!-- RECIPE
+id: r08
+name: offset stack
+beats: turn, how
+surfaces: persuade, experience
+break: three layers of the same object (versions, states, days) overlap with offsets and slight rotation; the top one is readable, the ones below show only their edges
+needs: an object that exists in versions or states over time (drafts, firings, weeks, revisions)
+slop-twin: tabs or a carousel switching between three screenshots
+adapt: the stack says "this keeps history" without words. Label each layer on its visible edge with a real date. The
+  section text stands opposite, short. At 390 the offsets shrink, the stack stays.
+-->
+<style>
+.r08 { padding: clamp(56px, 10vh, 120px) var(--pad); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: calc(var(--gap) * 2); align-items: center; }
+.r08 h2 { font: 400 clamp(30px, 3.6vw, 56px)/1 var(--face-display); margin: 0 0 16px; }
+.r08 .stack { position: relative; height: clamp(300px, 40vw, 460px); }
+.r08 .sheet { position: absolute; inset: 0 12% 12% 0; background: var(--paper); border: 2px solid var(--ink); padding: 20px; font: 14px/1.5 var(--face-mono); }
+.r08 .sheet:nth-child(1) { transform: translate(14%, 14%) rotate(3deg); background: var(--paper-2); }
+.r08 .sheet:nth-child(2) { transform: translate(7%, 7%) rotate(1.5deg); }
+.r08 .sheet .edge { position: absolute; right: 12px; bottom: 8px; color: var(--muted); }
+.r08 .sheet b { color: var(--accent); }
+@media (max-width: 760px) { .r08 { grid-template-columns: 1fr; } }
+</style>
+<section class="r08" data-recipe="r08" data-beat="turn">
+  <div><h2>Each firing builds on the last</h2><p>Open last week's page next to tonight's. The change you made and what it did sit side by side.</p></div>
+  <div class="stack" aria-label="three firing pages stacked">
+    <div class="sheet"><span class="edge">410 · 28 Feb</span></div>
+    <div class="sheet"><span class="edge">411 · 7 Mar</span></div>
+    <div class="sheet">Firing 412 · 14 Mar<br>changed: hold <b>+15 min</b><br>result: 9 of 11 good (was 6 of 11)<br><span class="edge">412 · 14 Mar</span></div>
+  </div>
+</section>

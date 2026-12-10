@@ -1,0 +1,26 @@
+<!-- RECIPE
+id: r02
+name: type as material
+beats: hook, keep
+surfaces: persuade, experience
+break: one word set so large it becomes the surface; the object or a number sits inside or across the letters
+needs: one word or number that IS the product's promise (a date, a count, a verb), and a small object drawing
+slop-twin: centred hero headline with a soft gradient blob behind it
+adapt: choose the one word a visitor should remember; set it edge to edge; let the object overlap it. The sentence that
+  explains it is small and sits where the eye lands after the big word. Never more than one giant word per page.
+-->
+<style>
+.r02 { padding: clamp(48px, 10vh, 120px) var(--pad) clamp(40px, 8vh, 96px); overflow: hidden; }
+.r02 .giant { font: 700 clamp(96px, 24vw, 360px)/0.8 var(--face-display); letter-spacing: -0.05em; margin: 0; color: var(--ink); white-space: nowrap; }
+.r02 .over { position: absolute; right: 12vw; top: clamp(40px, 9vh, 110px); width: clamp(120px, 22vw, 320px); }
+.r02 .over svg { width: 100%; height: auto; }
+.r02 .says { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--gap); margin-top: 24px; border-top: 2px solid var(--rule); padding-top: 16px; }
+.r02 .says p { margin: 0; max-width: 46ch; }
+.r02 .says .k { font: 14px/1.4 var(--face-mono); color: var(--muted); }
+@media (max-width: 760px) { .r02 .over { position: static; width: 46%; margin: -8vw 0 0 auto; } .r02 .says { grid-template-columns: 1fr; } }
+</style>
+<section class="r02" data-recipe="r02" data-beat="hook">
+  <p class="giant" aria-label="412 firings">412</p>
+  <div class="over"><svg viewBox="0 0 200 240" aria-hidden="true"><path d="M40 230 q-30-120 60-210 q90 90 60 210 z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="3"/><path d="M60 150 h80" stroke="var(--accent)" stroke-width="6"/></svg></div>
+  <div class="says"><p class="k">since March 2019, one studio</p><p>Four hundred and twelve firings, each with its curve, its shelf map and what came out. That is the studio's real recipe book.</p></div>
+</section>

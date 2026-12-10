@@ -16,6 +16,11 @@ Every finding has an id. HARD ones block the screen, ADVISORY ones go to the cri
   C13 render integrity: a file that did not load, a CSS variable never defined, the main font not loaded.
       NEVER waivable: the page is not the page the spec describes.
   C14 a secondary font that did not load (advisory)
+  C15 repeated skeleton: two sections in a row with the same grid fingerprint, one fingerprint three times, or one
+      recipe used twice on the page (persuade and read surfaces; advisory on operate and experience)
+  C16 card stack: a row of three or more equal boxes (the icon-heading-text card page) in two or more sections
+      (one such section is advisory)
+  C17 a section without data-beat (which story beat it is) or data-recipe (which composition it uses) (advisory)
 
 A waiver needs evidence: {"rule": "C11", "reason": "...", "evidence": "design/conform/evidence/<file>"} where the file is a
 measurement that refutes the finding (a pixel sample, a crop, numbers). "The tool is wrong" is a bug report, not a waiver:
@@ -89,6 +94,42 @@ def waiver_ok(wv, page):
     return True, ""
 
 
+MIN_SECTION_PX = 160
+
+
+def skeleton_findings(sections, surface="persuade"):
+    """C15-C17 from the probe's section fingerprints. Returns (id, hard, message, evidence) tuples.
+    Also used by phase.py on the board's own render."""
+    res = []
+    strict = surface in ("persuade", "read")
+    secs = [s for s in sections or [] if s.get("height", 0) >= MIN_SECTION_PX]
+    seen, adj = {}, []
+    for a, b in zip(secs, secs[1:]):
+        if a["fingerprint"] == b["fingerprint"]:
+            adj.append(f"sections {a['index']} and {b['index']} ({a['fingerprint']})")
+    for s in secs:
+        seen.setdefault(s["fingerprint"], []).append(s["index"])
+    triple = [f"{fp} in sections {ix}" for fp, ix in seen.items() if len(ix) >= 3]
+    rec = {}
+    for s in secs:
+        if s.get("recipe"):
+            rec.setdefault(s["recipe"], []).append(s["index"])
+    twice = [f"recipe {r} in sections {ix}" for r, ix in rec.items() if len(ix) >= 2]
+    if adj or triple or twice:
+        res.append(("C15", strict, "the page repeats a section skeleton: give each beat its own composition "
+                    "(method/composition.md, recipes/)", (adj + triple + twice)[:6]))
+    cards = [s["index"] for s in secs if s.get("eqRow", 0) >= 3]
+    if cards:
+        res.append(("C16", strict and len(cards) >= 2, f"{len(cards)} section(s) are rows of three or more equal boxes "
+                    "(R01, the card page); show the object instead (recipes/)", cards[:6]))
+    if surface == "persuade":
+        bare = [s["index"] for s in secs if not s.get("beat") or not s.get("recipe")]
+        if bare:
+            res.append(("C17", False, f"{len(bare)} section(s) without data-beat or data-recipe: every section names its "
+                        "story beat and its composition", bare[:6]))
+    return res
+
+
 def run(page, blend, renders, surface, out):
     page = Path(page)
     at = json.loads((Path(blend) / "attributes.json").read_text())
@@ -156,6 +197,9 @@ def run(page, blend, renders, surface, out):
     if p390["smallTargets"]["count"]:
         add("C10", False, f"{p390['smallTargets']['count']} tap targets under {at.get('touch', {}).get('minPx', 44)}px at 390px",
             p390["smallTargets"]["samples"][:3])
+
+    for fid, hard, msg, ev in skeleton_findings(p1440.get("sections"), surface):
+        add(fid, hard, msg, ev)
 
     css = style_text(page.read_text(errors="replace"))
     allowed = {norm(v) for v in at.get("palette", {}).values()} | {norm(v) for v in at.get("derivedColors", [])}

@@ -1,0 +1,34 @@
+<!-- RECIPE
+id: r06
+name: specimen record
+beats: proof
+surfaces: persuade, read
+break: a real record (log, receipt, schedule, statement) shown at full width and readable, with two hand-set annotations breaking out of its frame
+needs: one real record from design/world.md with at least six rows of true data and one row worth pointing at
+slop-twin: a stats band ("10k+ users, 99.9% uptime, 4.9 stars")
+adapt: the record is the proof; make it legible, not decorative. Highlight the one row that matters and say why in a
+  note that crosses the record's border. At 390 the record scrolls inside its own box, notes move under it.
+-->
+<style>
+.r06 { padding: clamp(56px, 10vh, 120px) var(--pad); display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--gap); }
+.r06 h2 { font: 400 clamp(28px, 3vw, 44px)/1.05 var(--face-display); margin: 0; }
+.r06 .rec { position: relative; border: 2px solid var(--ink); background: var(--paper); overflow-x: auto; }
+.r06 table { width: 100%; border-collapse: collapse; font: 15px/1.4 var(--face-mono); }
+.r06 th, .r06 td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--paper-2); white-space: nowrap; }
+.r06 th { font-weight: 400; color: var(--muted); }
+.r06 tr.hit td { background: var(--paper-2); } .r06 tr.hit td:last-child { color: var(--accent); font-weight: 700; }
+.r06 .note { position: absolute; right: -2vw; top: 58%; background: var(--ink); color: var(--paper); font: 14px/1.4 var(--face-mono); padding: 10px 14px; max-width: 26ch; transform: rotate(1.5deg); }
+@media (max-width: 760px) { .r06 { grid-template-columns: 1fr; } .r06 .note { position: static; transform: none; max-width: none; } }
+</style>
+<section class="r06" data-recipe="r06" data-beat="proof">
+  <h2>Firing 412, as it was logged</h2>
+  <div class="rec"><table>
+    <tr><th>time</th><th>°C</th><th>rate</th><th>event</th></tr>
+    <tr><td>18:10</td><td>21</td><td>—</td><td>load closed, 11 pots</td></tr>
+    <tr><td>21:30</td><td>600</td><td>180/h</td><td>quartz passed</td></tr>
+    <tr><td>00:50</td><td>1,100</td><td>150/h</td><td>slow to cone</td></tr>
+    <tr class="hit"><td>02:40</td><td>1,238</td><td>hold</td><td>cone 6 down, shelf B late</td></tr>
+    <tr><td>02:55</td><td>1,238</td><td>off</td><td>natural cool</td></tr>
+    <tr><td>Mon 09:00</td><td>34</td><td>—</td><td>opened: 9 good, 2 crazed</td></tr>
+  </table><p class="note">Shelf B lagged 9 minutes. Firing 413 moves pot 9 inward and holds 15.</p></div>
+</section>

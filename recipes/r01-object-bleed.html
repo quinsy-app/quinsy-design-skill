@@ -1,0 +1,48 @@
+<!-- RECIPE
+id: r01
+name: object bleed
+beats: hook, turn
+surfaces: persuade
+break: the product object is larger than its column, runs off the right edge and sits under the headline's last line
+needs: one drawable product object (design/world.md) and three facts about it, each pinned to a part of the drawing
+slop-twin: headline left, a product screenshot in a rounded frame right, two buttons under the headline
+adapt: draw YOUR object (a receipt, a plan, a jar, a route), not a device frame. Pins carry real numbers. The headline
+  states the tension in under nine words. Keep one action. At 390 the object goes first, cropped, pins become a list.
+-->
+<style>
+.r01 { min-height: 88vh; padding: clamp(40px, 8vh, 96px) 0 0 var(--pad); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); overflow: hidden; }
+.r01 h1 { font: 400 clamp(44px, 7.2vw, 112px)/0.95 var(--face-display); letter-spacing: -0.02em; margin: 0 0 28px; position: relative; z-index: 2; max-width: 9ch; }
+.r01 .lede { max-width: 34ch; color: var(--muted); margin: 0 0 32px; }
+.r01 .act { display: inline-block; padding: 14px 22px; background: var(--ink); color: var(--paper); text-decoration: none; }
+.r01 .obj { position: relative; margin: 6vh -12vw 0 -6vw; align-self: end; }
+.r01 .obj svg { width: 100%; height: auto; display: block; }
+.r01 .pin { position: absolute; font: 14px/1.3 var(--face-mono); background: var(--paper); padding: 6px 10px; border-left: 3px solid var(--accent); max-width: 22ch; }
+@media (max-width: 760px) {
+  .r01 { grid-template-columns: 1fr; padding-right: var(--pad); min-height: 0; }
+  .r01 .obj { order: -1; margin: 0 calc(-1 * var(--pad)) 24px; }
+  .r01 .pin { position: static; display: block; margin: 8px var(--pad) 0; }
+}
+</style>
+<section class="r01" data-recipe="r01" data-beat="hook">
+  <div>
+    <h1>Every firing, written down.</h1>
+    <p class="lede">Kilnbook keeps the curve, the shelf map and the result of each firing on one page, so the next load starts from what worked.</p>
+    <a class="act" href="#start">Log tonight's firing</a>
+  </div>
+  <div class="obj">
+    <svg viewBox="0 0 900 620" role="img" aria-label="Kiln shelf with eleven pots and a temperature curve">
+      <rect x="40" y="380" width="820" height="18" fill="var(--ink)"/>
+      <rect x="40" y="560" width="820" height="18" fill="var(--ink)"/>
+      <g fill="none" stroke="var(--ink)" stroke-width="3">
+        <path d="M90 380 q10-120 60-130 q50 10 60 130"/><path d="M250 380 v-150 h90 v150"/><path d="M390 380 q-20-90 40-170 q60 80 40 170"/>
+        <path d="M520 380 q0-60 70-80 q70 20 70 80"/><path d="M700 380 v-200 q40-30 80 0 v200"/>
+        <path d="M110 560 q20-80 70-90 q50 10 70 90"/><path d="M300 560 v-110 h140 v110"/><path d="M500 560 q30-140 90-140 q60 0 90 140"/>
+      </g>
+      <path d="M40 300 C200 280 300 120 460 80 S760 60 860 150" fill="none" stroke="var(--accent)" stroke-width="5"/>
+      <circle cx="460" cy="80" r="9" fill="var(--accent)"/>
+    </svg>
+    <span class="pin" style="left:44%;top:4%">peak 1,238 °C at 02:40</span>
+    <span class="pin" style="left:6%;top:52%">shelf A: 5 pots, celadon</span>
+    <span class="pin" style="left:52%;top:74%">pot 9 crazed: too close to element</span>
+  </div>
+</section>

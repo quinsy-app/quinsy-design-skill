@@ -1,0 +1,28 @@
+<!-- RECIPE
+id: r15
+name: paid-off numbers
+beats: proof
+surfaces: persuade, read
+break: a tall narrow column of three numbers, each introduced, explained and paid off in a sentence beside it; the column sits off-centre with a large empty field on one side
+needs: three true numbers about the product's effect, each with its source and its "so what"
+slop-twin: the hero-metric band: big number, small label, four across
+adapt: a number never stands alone: the sentence says what it measures, against what, and what it means for the visitor.
+  Source in the small face. Three numbers at most. At 390 the column takes the full width.
+-->
+<style>
+.r15 { padding: clamp(56px, 10vh, 120px) var(--pad); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr); gap: var(--gap); }
+.r15 h2 { font: 400 clamp(28px, 3vw, 44px)/1.05 var(--face-display); margin: 0; }
+.r15 dl { margin: 0; }
+.r15 .row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--gap); padding: 20px 0; border-top: 2px solid var(--rule); }
+.r15 dt { font: 700 clamp(40px, 4.6vw, 72px)/0.95 var(--face-display); }
+.r15 dd { margin: 0; } .r15 dd small { display: block; margin-top: 8px; font: 13px var(--face-mono); color: var(--muted); }
+@media (max-width: 760px) { .r15 { grid-template-columns: 1fr; } .r15 .row { grid-template-columns: 1fr; gap: 6px; } }
+</style>
+<section class="r15" data-recipe="r15" data-beat="proof">
+  <h2>What the log changed in a year</h2>
+  <dl>
+    <div class="row"><dt>6 → 1</dt><dd>lost pots per month at Ashgrove, once shelf positions were logged.<small>studio records, 2024 vs 2025</small></dd></div>
+    <div class="row"><dt>38 kWh</dt><dd>per glaze firing. Knowing it made two half-empty firings a month into one full one.<small>controller export, 60 firings</small></dd></div>
+    <div class="row"><dt>412</dt><dd>firings on file. A new member reads the last ten before loading their first shelf.<small>Kilnbook, March 2026</small></dd></div>
+  </dl>
+</section>

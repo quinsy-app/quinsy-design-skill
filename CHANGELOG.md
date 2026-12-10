@@ -1,5 +1,24 @@
 # Changelog (quinsy-design)
 
+## 0.3.0 (2026-12-10)
+
+Composition depth. Gates stopped regressions, but a page could pass all of them and still be flat. Small models judge
+well and invent layouts badly, so composition becomes a choice that is measured (method/composition.md).
+
+- `recipes/` + `tools/recipes.py`: twenty freshly written starting compositions (object bleed, seam split, drawn
+  sequence, specimen record, loupe, tag offer, now sentence, document workspace, ...). Each names its beats, its grid break, what it
+  needs from the world and the slop layout it replaces. `sheet` renders the deck to look at.
+- `product.md` names the **Object** the pages are built around; `design/refs/category-default.md` describes the
+  category's typical page as the counter-example; two feel references must come from outside the category (read lines
+  `role:` and `category:`; `waive refs.genre` when the owner insists).
+- New step **variants**: three rendered first viewports (assigned, alternative, category default); the owner picks
+  (`phase.py approve variant --pick`), and the board's `VARIANT:` line names the pick. The board contract also gains `MOTIF:` (the motif test).
+- Screen contract: `OBJECT` and `RECIPES` (one recipe per section, planned before building; unknown ids refused);
+  sections carry `data-beat` and `data-recipe`.
+- Section fingerprint in the probe (rows, column proportions, inner structure, heading position, equal-card rows,
+  media) and conform C15 repeated skeleton, C16 card stack, C17 section without beat or recipe; `phase.py` applies
+  C15/C16 to the board's render too.
+
 ## 0.2.0 (2026-12-10)
 
 The process and the checks now live on disk and in scripts, not in the model's memory, so smaller models can follow

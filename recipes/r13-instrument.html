@@ -1,0 +1,30 @@
+<!-- RECIPE
+id: r13
+name: instrument
+beats: how
+surfaces: persuade, experience
+break: a small working control (slider, toggle, stepper) changes the drawn object live; the section is built around the instrument, not around text
+needs: one product variable the visitor can understand by moving it (a time, an amount, a setting) and what it does to the object
+slop-twin: a video placeholder with a play button, or a "watch the demo" link
+adapt: keep it honest: the instrument shows the real relation (more hold time, less crazing), with the product's real
+  numbers. One control only. Works with keyboard; the reading of the value is text, not only a picture. With reduced
+  motion the change is instant.
+-->
+<style>
+.r13 { padding: clamp(56px, 10vh, 120px) var(--pad); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: calc(var(--gap) * 2); align-items: center; }
+.r13 h2 { font: 400 clamp(28px, 3vw, 44px)/1.05 var(--face-display); margin: 0 0 16px; }
+.r13 label { display: block; font: 14px var(--face-mono); margin: 24px 0 8px; }
+.r13 input[type=range] { width: 100%; accent-color: var(--accent); min-height: 44px; }
+.r13 output { font: 700 clamp(28px, 3vw, 40px) var(--face-mono); color: var(--accent); }
+.r13 svg { width: 100%; height: auto; border: 2px solid var(--ink); background: var(--paper); }
+@media (max-width: 760px) { .r13 { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .r13 * { transition: none !important; } }
+</style>
+<section class="r13" data-recipe="r13" data-beat="how">
+  <div><h2>Try a longer hold</h2><p>In this studio's last 60 glaze firings, every 5 minutes of hold at peak cut crazing by about a third.</p>
+    <label for="r13-hold">hold at peak, minutes</label>
+    <input id="r13-hold" type="range" min="0" max="20" step="5" value="0" oninput="r13set(this.value)">
+    <p>crazed pots per load: <output id="r13-out">3.1</output></p></div>
+  <svg viewBox="0 0 600 260" aria-label="crazed pots per load by hold time"><path id="r13-curve" d="M20 230 L160 230 L200 40 L580 40" fill="none" stroke="var(--ink)" stroke-width="4" style="transition: d .4s"/><text x="24" y="28" font-family="monospace" font-size="15" fill="var(--muted)">temperature</text></svg>
+  <script>function r13set(v){var m={0:"3.1",5:"2.0",10:"1.4",15:"0.9",20:"0.8"};document.getElementById("r13-out").textContent=m[v];var x=200+v*14;document.getElementById("r13-curve").setAttribute("d","M20 230 L160 230 L200 40 L"+x+" 40 L580 40");}</script>
+</section>

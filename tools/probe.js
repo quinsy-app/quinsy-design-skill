@@ -150,6 +150,74 @@ const PROBE = (opts) => {
                     missingFonts, dominantFont: dominant ? dominant[0] : null,
                     dominantFontMissing: !!(dominant && missingFonts.includes(dominant[0])) };
 
+  // section skeletons: one grid fingerprint per top-level section. Two sections with the same skeleton in a row, or a
+  // stack of equal cards, is the generic page even when every colour and face is right (conform C15/C16).
+  const blockKids = (el) => el instanceof SVGElement ? [] : [...el.children].filter(c => !['SCRIPT', 'STYLE', 'TEMPLATE', 'LINK'].includes(c.tagName)
+    && visible(c) && c.getBoundingClientRect().height >= 8);
+  const rowsOf = (els) => {
+    const rs = [];
+    for (const e of [...els].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)) {
+      const r = e.getBoundingClientRect(), last = rs[rs.length - 1];
+      if (last && r.top < last.bottom - 4) { last.items.push(e); last.bottom = Math.max(last.bottom, r.bottom); }
+      else rs.push({ items: [e], bottom: r.bottom });
+    }
+    return rs.map(x => x.items);
+  };
+  const tops = [...document.querySelectorAll('section, [data-recipe]')].filter(s => visible(s)
+    && !(s.parentElement && s.parentElement.closest('section, [data-recipe]')));
+  out.sections = tops.map((s, i) => {
+    const sr = s.getBoundingClientRect();
+    let box = s, ch = blockKids(s), guard = 0;
+    while (ch.length === 1 && guard++ < 6) { box = ch[0]; ch = blockKids(box); }
+    const rows = rowsOf(ch);
+    const shape = rows.map(r => r.length).slice(0, 6).join('-') || '0';
+    // the column proportions of the first row with two or more blocks, in twelfths of the section width
+    const multi = rows.find(r => r.length >= 2);
+    const cols = multi ? multi.slice().sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)
+      .map(e => Math.max(1, Math.round(e.getBoundingClientRect().width / sr.width * 12))).join(':') : '12';
+    const tall = ch.slice().sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];
+    const inner = tall ? (rowsOf(blockKids(tall)).map(r => r.length).slice(0, 4).join('-') || '0') : '0';
+    let eq = 0;
+    const card = (e) => { const r = e.getBoundingClientRect(); return r.width >= 120 && r.height >= 80 && (e.innerText || '').trim().length >= 20; };
+    const walk = (el, depth) => {
+      const k = blockKids(el);
+      if (k.length >= 3) for (const row of rowsOf(k)) {
+        const cs = row.filter(card).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+        if (cs.length < 3) continue;
+        const rs = cs.map(e => e.getBoundingClientRect());
+        const apart = rs.every((r, j) => j === 0 || (r.left >= rs[j - 1].right - 2 && Math.abs(r.top - rs[0].top) < 12));   // side by side, tops aligned
+        const wmax = Math.max(...rs.map(r => r.width)), hmax = Math.max(...rs.map(r => r.height));
+        if (apart && rs.every(r => r.width >= wmax * 0.96 && r.height >= hmax * 0.85)) eq = Math.max(eq, cs.length);
+      }
+      if (depth < 4) for (const c of k) walk(c, depth + 1);
+    };
+    walk(s, 0);
+    const h = s.querySelector('h1, h2, h3');
+    let align = '-';
+    if (h && visible(h)) {
+      const rg = document.createRange(); rg.selectNodeContents(h);
+      const hr = rg.getBoundingClientRect(), mid = hr.left + hr.width / 2 - sr.left;   // the text, not the block
+      const ta = getComputedStyle(h).textAlign;
+      align = ta === 'center' || Math.abs(mid - sr.width / 2) < sr.width * 0.05 ? 'c' : (mid > sr.width * 0.6 ? 'r' : 'l');
+    }
+    let media = 0;
+    for (const m of s.querySelectorAll('svg, img, canvas, video, picture')) {
+      if (m.parentElement && m.parentElement.closest('svg')) continue;
+      const r = m.getBoundingClientRect();
+      media += Math.max(0, r.width) * Math.max(0, r.height);
+    }
+    const mediaShare = media / Math.max(1, sr.width * sr.height);
+    let breaks = 0;
+    for (const c of s.querySelectorAll('*')) {
+      if (c.closest('svg') && c.tagName.toLowerCase() !== 'svg') continue;
+      const r = c.getBoundingClientRect();
+      if (r.width > 4 && visible(c) && (r.left < sr.left - 2 || r.right > sr.right + 2 || r.top < sr.top - 2 || r.bottom > sr.bottom + 2)) breaks++;
+    }
+    return { index: i, tag: label(s), recipe: s.getAttribute('data-recipe'), beat: s.getAttribute('data-beat'),
+             height: Math.round(sr.height), shape, eqRow: eq, headAlign: align, mediaShare: Math.round(mediaShare * 100) / 100,
+             breaks, cols, fingerprint: `rows:${shape}|cols:${cols}|inner:${inner}|head:${align}|eq:${eq >= 3 ? eq : 0}|media:${mediaShare >= 0.2 ? 1 : 0}` };
+  });
+
   if (opts.action) {
     const el = document.querySelector(opts.action);
     if (!el) out.action = { found: false };

@@ -1,0 +1,21 @@
+<!-- RECIPE
+id: r12
+name: inverted band
+beats: invitation
+surfaces: persuade
+break: the page inverts once: a full-bleed band in the opposite value (light after dark sections, dark after light ones) carries one sentence and one action; nothing else
+needs: the one verb the visitor should do next and what happens right after they do it
+slop-twin: a gradient call-to-action banner with a headline, a subline and two buttons
+adapt: use the inversion once per page. The sentence names the action and its first result ("Your first page is ready
+  after tonight's firing"). One action, as a verb. The band may carry the blend's signature device at large scale.
+-->
+<style>
+.r12 { background: var(--ink); color: var(--paper); padding: clamp(72px, 14vh, 160px) var(--pad); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: var(--gap); align-items: end; }
+.r12 p { margin: 0; font: 400 clamp(32px, 4.2vw, 64px)/1.04 var(--face-display); max-width: 18ch; }
+.r12 a { justify-self: start; display: inline-block; padding: 16px 24px; background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 700; }
+@media (max-width: 760px) { .r12 { grid-template-columns: 1fr; } }
+</style>
+<section class="r12" data-recipe="r12" data-beat="invitation">
+  <p>Log tonight's firing. Monday's opening will already have a page.</p>
+  <a href="#start">Start the first log</a>
+</section>

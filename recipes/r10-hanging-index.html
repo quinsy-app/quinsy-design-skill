@@ -1,0 +1,33 @@
+<!-- RECIPE
+id: r10
+name: hanging index
+beats: how, offer
+surfaces: persuade, read
+break: an editorial index: numbers hang outside the text column in the margin, rows are ruled, one row is open and shows its detail
+needs: 4-8 things the product does or includes, each with one concrete line (not a benefit adjective)
+slop-twin: a 3x2 grid of icon tiles with feature names
+adapt: the list reads like a contents page. Numbers sit in the margin, larger than the text. One row is opened by
+  default to show depth; the others open on click or hover. At 390 numbers stay left of each row, smaller.
+-->
+<style>
+.r10 { padding: clamp(56px, 10vh, 120px) var(--pad) clamp(56px, 10vh, 120px) calc(var(--pad) + clamp(40px, 7vw, 110px)); }
+.r10 h2 { font: 400 clamp(28px, 3vw, 44px)/1.05 var(--face-display); margin: 0 0 24px; }
+.r10 ol { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--rule); counter-reset: i; }
+.r10 li { counter-increment: i; position: relative; border-bottom: 1px solid var(--rule); padding: 18px 0; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: var(--gap); }
+.r10 li::before { content: counter(i, decimal-leading-zero); position: absolute; left: calc(-1 * clamp(40px, 7vw, 110px)); top: 12px; font: 700 clamp(22px, 2.4vw, 34px)/1 var(--face-mono); color: var(--muted); }
+.r10 li.open::before { color: var(--accent); }
+.r10 li b { font: 400 clamp(20px, 1.8vw, 26px)/1.2 var(--face-display); }
+.r10 li span { color: var(--muted); }
+.r10 li.open { padding-bottom: 32px; }
+@media (max-width: 760px) { .r10 { padding-left: calc(var(--pad) + 36px); } .r10 li { grid-template-columns: 1fr; gap: 4px; } .r10 li::before { left: -40px; font-size: 18px; } }
+</style>
+<section class="r10" data-recipe="r10" data-beat="offer">
+  <h2>What one firing page holds</h2>
+  <ol>
+    <li><b>The curve</b><span>streamed from the controller, every 30 s</span></li>
+    <li class="open"><b>The shelf map</b><span>every pot's position, glaze and clay body; tap a pot to see its last three firings, and the distance to the nearest element.</span></li>
+    <li><b>Cone packs</b><span>where they stood and how far they bent</span></li>
+    <li><b>The opening</b><span>a mark per pot: good, crazed, pinholed, shivered</span></li>
+    <li><b>The next change</b><span>one line, carried into the next firing</span></li>
+  </ol>
+</section>

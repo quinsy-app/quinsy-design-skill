@@ -1,0 +1,31 @@
+<!-- RECIPE
+id: r17
+name: dated timeline
+beats: situation, proof, keep
+surfaces: persuade, read
+break: dated entries on a vertical line whose gaps are proportional to real time: crowded days crowd, quiet months leave real space
+needs: 4-8 dated events from the product's world (a history, a project, a season), each with one concrete line
+slop-twin: a roadmap of equal cards in a row ("Q1, Q2, Q3, Q4")
+adapt: real dates only. Use the empty stretches: they say something. One entry is the turning point and gets the accent.
+  At 390 gaps shrink by half but stay unequal.
+-->
+<style>
+.r17 { padding: clamp(56px, 10vh, 120px) var(--pad); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap); }
+.r17 h2 { font: 400 clamp(28px, 3vw, 44px)/1.05 var(--face-display); margin: 0; position: sticky; top: 24px; align-self: start; }
+.r17 ol { list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 2px solid var(--rule); }
+.r17 li { position: relative; max-width: 46ch; }
+.r17 li::before { content: ""; position: absolute; left: -36px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+.r17 li.turn::before { background: var(--accent); border-color: var(--accent); }
+.r17 time { display: block; font: 700 13px var(--face-mono); color: var(--muted); }
+@media (max-width: 760px) { .r17 { grid-template-columns: 1fr; } .r17 h2 { position: static; } .r17 li { margin-top: calc(var(--m) * 0.5) !important; } }
+</style>
+<section class="r17" data-recipe="r17" data-beat="keep">
+  <h2>Ashgrove's kiln, 2023 to now</h2>
+  <ol>
+    <li style="--m:0px;margin-top:0"><time>Mar 2023</time>New kiln. First firing log on paper.</li>
+    <li style="--m:28px;margin-top:28px"><time>Apr 2023</time>Three shelves lost in five weeks.</li>
+    <li class="turn" style="--m:150px;margin-top:150px"><time>Jan 2024</time>Shelf positions logged per pot. Losses traced to one corner.</li>
+    <li style="--m:40px;margin-top:40px"><time>Feb 2024</time>Corner position retired. Losses fall to one a month.</li>
+    <li style="--m:220px;margin-top:220px"><time>Mar 2026</time>Firing 412. Members read the log before loading.</li>
+  </ol>
+</section>

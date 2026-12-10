@@ -1,0 +1,30 @@
+<!-- RECIPE
+id: r04
+name: seam split
+beats: turn
+surfaces: persuade
+break: an unequal split (5:7) with a visible seam; the left half is the old way drawn honestly, the right half the same thing done with the product
+needs: one task the visitor does today and the same task with the product, both as concrete objects (not adjectives)
+slop-twin: two equal cards titled "Problem" and "Solution", or a comparison table of ticks and crosses
+adapt: the old way is shown, not mocked: real clutter, real steps. The product side has fewer, larger things. The seam is a
+  drawn line or a torn edge from the blend's vocabulary. At 390 old above new, seam horizontal.
+-->
+<style>
+.r04 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 70vh; }
+.r04 > div { padding: clamp(48px, 8vh, 96px) var(--pad); }
+.r04 .old { background: var(--paper-2); color: var(--muted); border-right: 3px solid var(--rule); }
+.r04 .old ul { font: 15px/1.6 var(--face-mono); padding-left: 18px; }
+.r04 .old .scrap { transform: rotate(-2deg); background: var(--paper); padding: 12px; margin: 16px 0; box-shadow: 0 1px 0 var(--muted); max-width: 30ch; }
+.r04 h2 { font: 400 clamp(30px, 3.6vw, 56px)/1 var(--face-display); margin: 0 0 20px; color: var(--ink); }
+.r04 .new .page { border: 2px solid var(--ink); padding: 20px; max-width: 520px; font: 15px/1.5 var(--face-mono); }
+.r04 .new .page b { color: var(--accent); }
+.r04 .tag { font: 13px var(--face-mono); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 12px; }
+@media (max-width: 760px) { .r04 { grid-template-columns: 1fr; } .r04 .old { border-right: 0; border-bottom: 3px solid var(--rule); } }
+</style>
+<section class="r04" data-recipe="r04" data-beat="turn">
+  <div class="old"><p class="tag">today</p><h2>Tape, memory, a photo</h2>
+    <div class="scrap">"shelf 2 — cone 6 bent ~ 4 o'clock?"</div>
+    <ul><li>program in the controller, overwritten</li><li>shelf map in someone's phone</li><li>result: "some crazing"</li></ul></div>
+  <div class="new"><p class="tag">with Kilnbook</p><h2>One page per firing</h2>
+    <div class="page">Firing 412 · 14 Mar · glaze · <b>1,238 °C</b><br>Shelf B, pos 3: pot 9, crazed, 4 cm from element<br>Next: move pos 3 inward, hold 15 min</div></div>
+</section>

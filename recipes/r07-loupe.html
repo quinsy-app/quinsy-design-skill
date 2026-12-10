@@ -1,0 +1,26 @@
+<!-- RECIPE
+id: r07
+name: loupe
+beats: how, proof
+surfaces: persuade, read
+break: a scale jump: the whole object small on one side, one detail of it enlarged several times in a circle or frame that overlaps the section edge
+needs: an object whose detail carries the product's point (a line on a bill, a cell in a plan, a stitch, a setting)
+slop-twin: a grid of six features with icons
+adapt: pick the ONE detail that proves the product thinks differently and magnify it; connect small and large with a drawn
+  leader line. Text explains the detail in two sentences. At 390 the enlarged detail goes first, the whole below it.
+-->
+<style>
+.r07 { padding: clamp(56px, 10vh, 120px) var(--pad); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: var(--gap); align-items: center; overflow: hidden; }
+.r07 .whole svg, .r07 .lens svg { width: 100%; height: auto; display: block; }
+.r07 .cap { text-align: center; font: 14px var(--face-mono); color: var(--ink); margin-top: 12px; }
+.r07 .lens { border-radius: 50%; border: 3px solid var(--ink); overflow: hidden; background: var(--paper-2); aspect-ratio: 1; max-width: 420px; margin: 0 auto; width: 100%; }
+.r07 h2 { font: 400 clamp(26px, 2.6vw, 40px)/1.05 var(--face-display); margin: 0 0 12px; }
+.r07 p { margin: 0; color: var(--muted); }
+@media (max-width: 760px) { .r07 { grid-template-columns: 1fr; } .r07 .zoom { order: -1; } .r07 .lens { width: 80%; } }
+</style>
+<section class="r07" data-recipe="r07" data-beat="how">
+  <div class="whole"><svg viewBox="0 0 300 220" aria-label="shelf map, eleven positions"><rect x="10" y="10" width="280" height="200" fill="none" stroke="var(--ink)" stroke-width="2"/><g fill="none" stroke="var(--ink)"><circle cx="60" cy="60" r="22"/><circle cx="130" cy="60" r="22"/><circle cx="200" cy="60" r="22"/><circle cx="60" cy="150" r="22"/><circle cx="130" cy="150" r="22"/></g><circle cx="250" cy="150" r="22" fill="var(--accent)"/><path d="M272 150 H300" stroke="var(--accent)" stroke-width="2"/></svg></div>
+  <div class="zoom"><div class="lens"><svg viewBox="0 0 200 200" aria-label="position 9 enlarged"><circle cx="100" cy="100" r="62" fill="var(--paper)" stroke="var(--accent)" stroke-width="5"/><path d="M60 92 l30 8 l22 -14 l28 18" stroke="var(--ink)" stroke-width="2" fill="none"/></svg></div>
+  <p class="cap">pos 9 · 4 cm to the element</p></div>
+  <div><h2>Position matters more than the program</h2><p>Kilnbook keeps every pot's place, so a craze points at a spot on the shelf, not at the glaze.</p></div>
+</section>

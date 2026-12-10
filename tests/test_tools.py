@@ -16,6 +16,7 @@ import conform  # noqa: E402
 import hashlib  # noqa: E402
 import phase  # noqa: E402
 import preflight  # noqa: E402
+import recipes  # noqa: E402
 from PIL import Image  # noqa: E402
 
 PY = sys.executable
@@ -56,6 +57,8 @@ THESIS: one jar one number nothing else
 FEELING: calm certainty like reading a lab notebook
 CHAPTERS: problem turn mechanism entry keep
 OBJECT: the jar drawing with pinned batch facts
+MOTIF: the jar curve carries the batch dates
+VARIANT: from v2 the cropped jar and pins
 SIGNATURE: pin mark, dry caption, tonal step
 MEMORY: the jar with the pins
 -->"""
@@ -232,7 +235,7 @@ class PhaseTests(unittest.TestCase):
 
     def test_integrity_fault_blocks_even_with_a_waiver(self):
         run(ROOT / "tools/phase.py", "--root", self.t, "screen", "add", "landing")
-        fields = "\n".join(f"{k}: word word word word" for k in phase.CONTRACT_FIELDS)
+        fields = "\n".join(f"{k}: " + ("hook r01 then own ledger" if k == "RECIPES" else "word word word word") for k in phase.CONTRACT_FIELDS)
         self.write("screens/landing.html", f"<!-- CONTRACT\n{fields}\n-->\n<html></html>")
         time.sleep(0.05)
         for w in (1440, 760, 390):
@@ -246,13 +249,80 @@ class PhaseTests(unittest.TestCase):
         self.assertEqual(step, "revise")
         self.assertIn("Never waivable", msg)
 
+    def make_variants(self, roles=("assigned", "alternative", "default")):
+        for n, ro in zip(("v1", "v2", "v3"), roles):
+            self.write(f"blend/variants/{n}.html", f"<!-- VARIANT\nROLE: {ro}\nIDEA: a different first viewport idea\n"
+                       f"RECIPES: hook r01 then r04\n-->\n<html></html>")
+        time.sleep(0.05)
+        for n in ("v1", "v2", "v3"):
+            self.write(f"renders/{n}-1440.png", "x")
+
+    def test_object_section_is_required(self):
+        body = "word " * 12
+        self.write("product.md", f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n")
+        self.assertIn("tangible thing", self.nxt())
+
+    def test_reference_genre_gate(self):
+        body = "word " * 12
+        self.write("product.md", f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n# Object\n{body}\n")
+        for i in range(3):
+            self.write(f"refs/{i}.png", "x")
+        self.write("refs/measure.json", "[]")
+        for i in range(3):
+            self.write(f"refs/{i}-read.md", "a read without the lines")
+        nxt = self.nxt()
+        self.assertIn("category-default.md", nxt)
+        self.assertIn("role: feel|anti", nxt)
+        self.write("refs/category-default.md", "dark page, glowing gradient, three feature cards " * 5)
+        for i, (ro, cat) in enumerate((("feel", "own"), ("feel", "other"), ("anti", "other"))):
+            self.write(f"refs/{i}-read.md", f"- role: {ro}\n- category: {cat}\n")
+        self.assertIn("only 1 feel reference", self.nxt())         # run E: a set of AI-tool pages teaches the AI-tool page
+        self.write("refs/0-read.md", "role: feel\ncategory: other\n")
+        self.assertIn("blend", self.nxt())
+        self.write("refs/0-read.md", "role: feel\ncategory: own\n")
+        run(ROOT / "tools/phase.py", "--root", self.t, "waive", "refs.genre", "--reason", "owner: these are the products we compete with")
+        self.assertIn("blend", self.nxt())
+
+    def test_variants_need_three_roles_renders_and_the_owners_pick(self):
+        g = lambda: phase.Project(self.t).g_variants()[1]
+        self.assertIn("variants/v1.html", g())
+        self.make_variants(roles=("assigned", "assigned", "default"))
+        self.assertIn("one ROLE each", g())
+        self.make_variants()
+        self.assertIn("WAITING FOR THE OWNER", g())
+        rc, out = run(ROOT / "tools/phase.py", "--root", self.t, "approve", "variant", "--by", "owner", "--note", "the second one please")
+        self.assertEqual(rc, 2)
+        run(ROOT / "tools/phase.py", "--root", self.t, "approve", "variant", "--pick", "v3", "--by", "owner", "--note", "the third one please")
+        ok, _ = phase.Project(self.t).g_variants()
+        self.assertTrue(ok)
+        self.write("blend/board.html", good_board())                 # the board names v2, the owner picked v3
+        self.assertIn("must name the owner's pick v3", self.board())
+        self.assertIn("(pick v3)", run(ROOT / "tools/phase.py", "--root", self.t, "status")[1])
+
+    def test_contract_recipes_must_exist(self):
+        run(ROOT / "tools/phase.py", "--root", self.t, "screen", "add", "landing")
+        base = {k: "word word word word" for k in phase.CONTRACT_FIELDS}
+        for rl, expect in (("hook r99 then r01", "do not exist: r99"), ("hook big then small", "one entry per section")):
+            base["RECIPES"] = rl
+            self.write("screens/landing.html", "<!-- CONTRACT\n" + "\n".join(f"{k}: {v}" for k, v in base.items()) + "\n-->")
+            self.assertIn(expect, phase.Project(self.t).screen_status("landing")[1])
+
+    def test_board_with_repeated_chapter_skeletons_is_refused(self):
+        self.write("blend/board.html", good_board())
+        self.write("renders/board-1440.png", "x")
+        secs = [{"index": i, "height": 500, "fingerprint": "rows:1-1-3|cols:12|inner:3|head:l|eq:3|media:0", "eqRow": 3,
+                 "recipe": None, "beat": None} for i in range(4)]
+        self.write("renders/board-probe.json", json.dumps({"widths": {"1440": {"sections": secs}}}))
+        out = self.board()
+        self.assertIn("board C15", out)
+        self.assertIn("board C16", out)
+
     def test_thin_product_md_is_refused_then_accepted(self):
         self.write("product.md", "# Users\nfew\n# Job\nx\n# Positioning\ny\n")
         self.assertIn("too thin", self.nxt())
         body = "word " * 12
-        self.write("product.md", f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n")
-        self.assertNotIn("intake", self.nxt())
-        self.assertIn("refs", self.nxt())
+        self.write("product.md", f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n# Object\n{body}\n")
+        self.assertTrue(self.nxt().startswith("NEXT: refs"))
 
     def test_the_board_cannot_be_waived_only_approved(self):
         rc, out = run(ROOT / "tools/phase.py", "--root", self.t, "waive", "board", "--reason", "owner is in a hurry")
@@ -270,7 +340,7 @@ class PhaseTests(unittest.TestCase):
         run(ROOT / "tools/codify.py", "motion", "--dir", self.d / "blend")
         self.write("blend/board.html", good_board())
         body = "word " * 12
-        self.write("product.md", f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n")
+        self.write("product.md", f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n# Object\n{body}\n")
         self.write("refs/mood.md", "calm " * 40)
         self.assertIn("render of the board: python3 tools/render.py design/blend/board.html design/renders", self.board())
         png = self.write("renders/board-1440.png", "x")
@@ -315,14 +385,18 @@ class PhaseTests(unittest.TestCase):
     def test_full_screen_walkthrough_with_freshness_and_disposition(self):
         # build everything up to the screens phase using the real gates
         body = "word " * 12
-        self.write("product.md", f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n")
+        self.write("product.md", f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n# Object\n{body}\n")
         self.write("refs/mood.md", "calm " * 40)
+        self.write("refs/category-default.md", "dark page, glowing gradient, three feature cards " * 5)
         for n in ("card.md", "definition.md", "designer.md", "splice-plan.md"):
             self.write(f"blend/{n}", ("never use gradients. " if n == "card.md" else "") + "word " * 40)
         (self.t / "m.json").write_text(json.dumps(MEASURE))
         run(ROOT / "tools/codify.py", "init", "--measure", self.t / "m.json", "--out", self.d / "blend")
         fill_blend(self.d / "blend")
         run(ROOT / "tools/codify.py", "motion", "--dir", self.d / "blend")
+        self.assertIn("variants", self.nxt())
+        self.make_variants()
+        run(ROOT / "tools/phase.py", "--root", self.t, "approve", "variant", "--pick", "v2", "--by", "owner", "--note", "the second one, the cropped jar")
         self.write("blend/board.html", good_board())
         png = self.write("renders/board-1440.png", "x")
         time.sleep(0.05)
@@ -337,7 +411,8 @@ class PhaseTests(unittest.TestCase):
         self.assertIn("step contract", self.nxt())
         # contract with a missing field is refused by name
         fields = {"JOB": "visitor decides to order", "ARCHETYPE": "landing page full inventory", "THESIS": "one jar one number",
-                  "FIRST-VIEWPORT": "jar drawing with batch pins", "BEATS": "hook turn proof offer invite", "BREAKS": "scale overlap rhythm shift",
+                  "FIRST-VIEWPORT": "jar drawing with batch pins", "OBJECT": "jar 041 with batch date",
+                  "BEATS": "hook turn proof offer invite", "RECIPES": "hook r01, turn r04, proof r06, invitation r12", "BREAKS": "scale overlap rhythm shift",
                   "SPLICE": "torn type band", "DIAL": "80 signature intensity"}
         html = self.d / "screens/landing.html"
         self.write("screens/landing.html", "<!-- CONTRACT\n" + "\n".join(f"{k}: {v}" for k, v in fields.items()) + "\n-->\n<html></html>")
@@ -430,6 +505,31 @@ class ConformTests(unittest.TestCase):
 
     def ids(self, r, sev="hard"):
         return sorted(f["id"] for f in r["findings"] if f["severity"] == sev)
+
+    def sec(self, i, fp, eq=0, recipe=None, beat="hook", h=500):
+        return {"index": i, "height": h, "fingerprint": fp, "eqRow": eq, "recipe": recipe, "beat": beat}
+
+    def test_repeated_skeletons_and_card_stacks(self):
+        a, b, c = "rows:2|cols:5:7|inner:0|head:l|eq:0|media:0", "rows:1-1|cols:12|inner:3|head:c|eq:3|media:0", "rows:3|cols:4:4:4|inner:0|head:l|eq:0|media:1"
+        res = {f[0]: f[1] for f in conform.skeleton_findings([self.sec(0, a, recipe="r01"), self.sec(1, a, recipe="r04")])}
+        self.assertTrue(res["C15"])                                   # two in a row
+        res = {f[0]: f[1] for f in conform.skeleton_findings([self.sec(0, a, recipe="r01"), self.sec(1, c, recipe="r01")])}
+        self.assertTrue(res["C15"])                                   # one recipe twice
+        res = {f[0]: f[1] for f in conform.skeleton_findings([self.sec(0, b, 3, "r01"), self.sec(1, a, 0, "r04"), self.sec(2, b, 3, "r06")])}
+        self.assertTrue(res["C16"])
+        self.assertNotIn("C15", res)
+        res = {f[0]: f[1] for f in conform.skeleton_findings([self.sec(0, b, 3, "r01"), self.sec(1, a, 0, "r04")])}
+        self.assertFalse(res["C16"])                                  # one card row is advisory
+        res = {f[0]: f[1] for f in conform.skeleton_findings([self.sec(0, a), self.sec(1, a)], "operate")}
+        self.assertFalse(res["C15"])                                  # app screens: advisory
+        res = {f[0]: f[1] for f in conform.skeleton_findings([self.sec(0, a, recipe=None, beat=None), self.sec(1, c, recipe="r02")])}
+        self.assertFalse(res["C17"])
+        self.assertEqual(conform.skeleton_findings([self.sec(0, a, h=40), self.sec(1, a, h=40)]), [])   # strips are not sections
+
+    def test_section_findings_reach_the_report(self):
+        a = "rows:2|cols:5:7|inner:0|head:l|eq:0|media:0"
+        self.probe(sections=[self.sec(0, a, recipe="r01"), self.sec(1, a, recipe="r04")])
+        self.assertIn("C15", self.ids(self.go()))
 
     def test_catches_drift_floor_scroll_and_font(self):
         self.probe(scrollWidth=1500, smallText={"count": 4, "samples": []}, fonts={"Inter": 500})
@@ -537,6 +637,32 @@ a.cta{display:inline-block;padding:12px 20px;background:#111;color:#fff}.far{mar
         clean = json.loads((self.t / "out/page-probe.json").read_text())["widths"]["1440"]["integrity"]
         self.assertFalse(clean["failedRequests"] or clean["unresolvedCount"], clean)   # Georgia may or may not be installed here
 
+    def test_card_page_is_caught_and_the_recipe_deck_is_not(self):
+        card = '<div style="padding:16px;border:1px solid #111"><h3>Fast setup</h3><p>Get going in minutes with our tools.</p></div>'
+        sec = ('<section style="padding:60px 40px"><h2 style="text-align:center">Why teams love it</h2><p>Everything you need.</p>'
+               '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">' + card * 3 + '</div></section>')
+        (self.t / "slop.html").write_text("<!doctype html><html><body style='margin:0;font:16px Georgia'>" + sec * 3 + "</body></html>")
+        rc, out = run(ROOT / "tools/render.py", self.t / "slop.html", self.t / "out", cwd=ROOT)
+        self.assertEqual(rc, 0, out)
+        secs = json.loads((self.t / "out/slop-probe.json").read_text())["widths"]["1440"]["sections"]
+        self.assertEqual(len(secs), 3)
+        self.assertTrue(all(s["eqRow"] == 3 for s in secs))
+        found = {f[0]: f[1] for f in conform.skeleton_findings(secs)}
+        self.assertTrue(found["C15"] and found["C16"])
+        rc, out = run(ROOT / "tools/recipes.py", "sheet", "--out", self.t / "deck.html")
+        self.assertEqual(rc, 0, out)
+        rc, out = run(ROOT / "tools/render.py", self.t / "deck.html", self.t / "out", cwd=ROOT)
+        self.assertEqual(rc, 0, out)
+        p = json.loads((self.t / "out/deck-probe.json").read_text())["widths"]["1440"]
+        self.assertEqual(len(p["sections"]), len(recipes.deck()))
+        hard = [f for f in conform.skeleton_findings(p["sections"]) if f[1]]
+        self.assertEqual(hard, [], hard)                              # twenty recipes, twenty skeletons
+        self.assertEqual(p["integrity"]["unresolvedCount"], 0)
+        for w in ("1440", "760", "390"):
+            pw = json.loads((self.t / "out/deck-probe.json").read_text())["widths"][w]
+            self.assertLessEqual(pw["scrollWidth"], pw["innerWidth"], w)
+            self.assertEqual(pw["lowContrast"]["count"], 0, (w, pw["lowContrast"]["samples"][:3]))
+
     def test_action_below_the_fold_is_reported(self):
         self.assertFalse(self.probe("a.deep")["1440"]["action"]["inFirstViewport"])
 
@@ -548,6 +674,27 @@ a.cta{display:inline-block;padding:12px 20px;background:#111;color:#fff}.far{mar
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RecipeDeckTests(unittest.TestCase):
+    def test_deck_is_complete_and_every_recipe_names_its_slop_twin(self):
+        self.assertEqual(recipes.problems(), [])
+        d = recipes.deck()
+        self.assertGreaterEqual(len(d), 20)
+        self.assertEqual(len({r["slop-twin"] for r in d}), len(d))
+        beats = {b for r in d for b in r["beats"]}
+        for b in ("hook", "situation", "turn", "how", "proof", "offer", "invitation", "app-now", "app-work"):
+            self.assertIn(b, beats)
+
+    def test_list_filters_and_unknown_ids_are_refused(self):
+        rc, out = run(ROOT / "tools/recipes.py", "list", "--beat", "offer")
+        self.assertEqual(rc, 0)
+        self.assertIn("r11", out)
+        self.assertNotIn("r01", out)
+        t = Path(tempfile.mkdtemp())
+        rc, out = run(ROOT / "tools/recipes.py", "sheet", "--out", t / "s.html", "--ids", "r01,r77")
+        self.assertEqual(rc, 2)
+        shutil.rmtree(t)
 
 
 class PreflightTests(unittest.TestCase):

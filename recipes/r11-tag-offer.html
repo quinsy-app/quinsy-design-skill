@@ -1,0 +1,33 @@
+<!-- RECIPE
+id: r11
+name: tag offer
+beats: offer
+surfaces: persuade
+break: the plans are drawn as physical objects of the product's world (tag, ticket, label, card stock) at different sizes; the recommended one is larger and turned, not just highlighted
+needs: real plans and prices (or "price on request" written as an open question in world.md), what each includes in concrete terms
+slop-twin: three equal pricing columns with the middle one raised and a "Most popular" pill
+adapt: the object comes from the product's world (a kiln tag, a bus ticket, a seed packet). Sizes differ by importance.
+  Each plan says who it is for in one line. Comparison detail goes in a plain table below, not in the tags. At 390 the
+  tags stack, the recommended one first.
+-->
+<style>
+.r11 { padding: clamp(56px, 10vh, 120px) var(--pad); }
+.r11 h2 { font: 400 clamp(30px, 3.6vw, 56px)/1 var(--face-display); margin: 0 0 40px; }
+.r11 .tags { display: flex; gap: var(--gap); align-items: flex-end; flex-wrap: wrap; }
+.r11 .tag { position: relative; background: var(--paper); border: 2px solid var(--ink); padding: 34px 24px 24px; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%, 0 14%); }
+.r11 .tag::before { content: ""; position: absolute; left: 18px; top: 14px; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; }
+.r11 .tag.small { width: 230px; } .r11 .tag.big { width: 340px; transform: rotate(-2deg); background: var(--ink); color: var(--paper); }
+.r11 .tag.big::before { border-color: var(--paper); }
+.r11 .price { font: 700 clamp(34px, 3.4vw, 52px)/1 var(--face-display); margin: 8px 0; }
+.r11 .for { font: 14px/1.4 var(--face-mono); opacity: 0.8; margin: 0 0 16px; }
+.r11 a { color: inherit; font-weight: 700; }
+@media (max-width: 760px) { .r11 .tags { flex-direction: column; align-items: stretch; } .r11 .tag.small, .r11 .tag.big { width: auto; } .r11 .tag.big { order: -1; transform: none; } }
+</style>
+<section class="r11" data-recipe="r11" data-beat="offer">
+  <h2>One kiln or a whole studio</h2>
+  <div class="tags">
+    <div class="tag small"><p class="for">one kiln, one potter</p><p class="price">€0</p><p>last 20 firings</p><a href="#free">Start logging</a></div>
+    <div class="tag big"><p class="for">a studio with members</p><p class="price">€9 / month</p><p>every firing, every kiln, shared shelf maps</p><a href="#studio">Try the studio plan</a></div>
+    <div class="tag small"><p class="for">schools and co-ops</p><p class="price">€29 / month</p><p>up to 12 kilns, class roster</p><a href="#school">Ask for a school plan</a></div>
+  </div>
+</section>

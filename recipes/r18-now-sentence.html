@@ -1,0 +1,31 @@
+<!-- RECIPE
+id: r18
+name: now sentence
+beats: app-now
+surfaces: operate
+break: the top of an app screen is one written sentence about what is happening now and what needs the user, with live values set inline; the work list follows directly, no tile row in between
+needs: the product's live state (what is running, what waits for the user, what comes next), from design/world.md
+slop-twin: a row of four KPI tiles above a chart and a table
+adapt: write it like a colleague's note: "Kiln 1 is cooling, 214 °C. Two pots from firing 412 wait for your mark."
+  Values in the mono face, linked to their object. The one thing needing the user is the only accent. Below it, the
+  list in the product's own grammar. At 390 the sentence stays first; the list becomes rows.
+-->
+<style>
+.r18 { padding: 32px var(--pad); }
+.r18 .now { font: 400 clamp(24px, 2.4vw, 36px)/1.3 var(--face-display); max-width: 40ch; margin: 0 0 28px; }
+.r18 .now span { font-family: var(--face-mono); font-size: 0.8em; border-bottom: 2px solid var(--ink); }
+.r18 .now a { color: var(--accent); font-family: var(--face-mono); font-size: 0.8em; }
+.r18 table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.r18 th { text-align: left; font: 400 12px var(--face-mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px; border-bottom: 2px solid var(--rule); }
+.r18 td { padding: 12px 8px; border-bottom: 1px solid var(--paper-2); }
+.r18 tr.wait td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.r18 button { font: inherit; padding: 10px 14px; min-height: 44px; background: var(--ink); color: var(--paper); border: 0; }
+@media (max-width: 760px) { .r18 th:nth-child(3), .r18 td:nth-child(3) { display: none; } }
+</style>
+<section class="r18" data-recipe="r18" data-beat="app-now">
+  <p class="now">Kiln 1 is cooling, <span>214 °C</span>, opens Monday. <a href="#mark">2 pots from firing 412</a> wait for your mark.</p>
+  <table><tr><th>firing</th><th>status</th><th>kiln</th><th></th></tr>
+    <tr class="wait"><td>412 · glaze</td><td>2 of 11 unmarked</td><td>kiln 1</td><td><button>Mark pots</button></td></tr>
+    <tr><td>413 · glaze</td><td>loading Thu 17:30</td><td>kiln 1</td><td></td></tr>
+    <tr><td>88 · bisque</td><td>done, 14 of 14 good</td><td>kiln 2</td><td></td></tr></table>
+</section>

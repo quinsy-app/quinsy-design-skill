@@ -1,0 +1,21 @@
+<!-- RECIPE
+id: r09
+name: one voice
+beats: proof
+surfaces: persuade, read
+break: a single quote set very large across most of the width, with wide empty space around it; the checkable detail sits small and far from it
+needs: ONE real statement from a real user with a name and a checkable detail (date, place, number). Never invented: no quote, no recipe
+slop-twin: a carousel of three testimonial cards with avatars and stars
+adapt: if the project has no real quote, do not use this recipe (write the gap into world.md as an open question).
+  Set the quote in the display face; the person's name and detail in the mono or small face, aligned to the right edge.
+-->
+<style>
+.r09 { padding: clamp(80px, 16vh, 200px) var(--pad); }
+.r09 blockquote { margin: 0; font: 400 clamp(32px, 4.4vw, 68px)/1.08 var(--face-display); max-width: 22ch; letter-spacing: -0.01em; }
+.r09 blockquote::before { content: "\201C"; color: var(--accent); }
+.r09 .who { margin: 48px 0 0 auto; width: max-content; max-width: 100%; text-align: right; font: 14px/1.5 var(--face-mono); color: var(--muted); border-top: 2px solid var(--rule); padding-top: 10px; }
+</style>
+<section class="r09" data-recipe="r09" data-beat="proof">
+  <blockquote>We stopped losing a shelf a month. The log told us it was the corner, not the glaze.</blockquote>
+  <p class="who">Mira Holt, Ashgrove Pottery<br>firings 301 to 412, 2023-2025</p>
+</section>

@@ -6,8 +6,11 @@ evidence file). A waiver without a reason or without an evidence file (a measure
 "the tool is wrong" or "no network" is a bug report, not a waiver. Unrecorded exceptions are findings.
 
 ## Measured (tools/render.py + tools/conform.py; HARD blocks the screen)
-- C01 HARD no horizontal scroll at 1440, 760 and 390.
-- C02 HARD no text under `attributes.type.minPx` (default 11 px).
+- C01 HARD no horizontal scroll at 1440, 760 and 390, and no element running past the viewport. `overflow-x: hidden` on
+  html or body hides the scroll bar, not the cut-off element: the probe measures every element, so it is a finding, not a fix.
+  An element clipped by its own container (a bleed inside a section with `overflow: hidden`) is fine.
+- C02 HARD no text under `attributes.type.minPx` (default 11 px), and no label inside a drawing under `type.minSvgPx`
+  (default 9 px) at any width: SVG text scales with its drawing.
 - C03 HARD motion needs a `prefers-reduced-motion` rule.
 - C04 HARD the primary action sits inside the first viewport at 1440 and at 390 (`attributes.primaryAction`).
 - C05 HARD CSS colours come from the palette (tolerance `driftTolerance`, default 3); new colours are added as `derivedColors` with a reason.
@@ -42,6 +45,7 @@ evidence file). A waiver without a reason or without an evidence file (a measure
 - F09 the page is built around the product's object (`product.md` Object), shown in parts, states or use; a device
   frame with a screenshot is not the object.
 - F08 the board makes the owner feel the direction in the first second and tells a chapter arc; a token sheet is not a board.
+- F10 words inside drawings (tags, stamps, labels) follow the page's language and the world's facts; trade terms are right.
 - F07 app screens carry at least two signature devices from `designer.md` in chrome and controls (app-graft).
 
 ## Refuse (category defaults; unchosen, rewrite the element; catalog: rules/01-slop-tell-catalog.md)

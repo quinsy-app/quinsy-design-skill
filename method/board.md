@@ -23,11 +23,20 @@ annotation style, a motion), `MEMORY` (what the owner would describe an hour lat
 
 ## Depth floors (measured, `attributes.board`, defaults)
 At least 20 KB of source, six `<section>` chapters, three inline `<svg>` drawn objects. They do not make a board good; they refuse a
-board that has not tried. Raise them for richer worlds; lowering them needs the owner's reason in `waivers`.
+board that has not tried. They are a minimum, not studio density: the two sample boards carry 14 and 29 drawn objects, and each
+object is finished (every part the designer.md promises, real labels, no lines hanging free). A board that just clears the floors
+is thin. Raise them for richer worlds; lowering them needs the owner's reason in `waivers`.
+
+## Drawn objects are finished
+The main object is drawn so a person from the trade would recognise it and find nothing wrong: a bike stand holds a bike, a
+chainring has teeth, a part that is replaced is not called adjusted. Every badge or number on a drawing has a leader line to the part it
+names. Labels inside a drawing stay at 9 px or more at 390 (conform C02 measures them).
 
 ## Real content
 The product's own name, numbers, dates and objects from `design/world.md` and `design/product.md` appear on the board. A sample
 that says "Feature one" or "Lorem" fails the floor in `rules/FLOOR.md` (R08).
+Words inside drawings (tags, stamps, labels) are copy too: they use the page's language and the world's facts. A "PREISE" tag on
+an English page, or "from EUR 18" where the world says fixed prices, is a finding (F10).
 
 ## Before the owner sees it
 1. Render at three widths and LOOK at each PNG. Check that every font and weight loaded (`document.fonts.check`): a missing weight looks

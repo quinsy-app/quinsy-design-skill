@@ -97,6 +97,35 @@ const PROBE = (opts) => {
       if (cr < (large ? 3 : 4.5)) low.push({ el: label(n), ratio: Math.round(cr * 100) / 100, px: Math.round(fs), text: own.slice(0, 30) });
     }
   }
+  // text inside drawings: the user unit is scaled with the drawing, so a 14-unit label in a wide viewBox can be 5 px at 390
+  const svgSmall = [];
+  for (const t of document.querySelectorAll('svg text')) {
+    if (!visible(t) || !(t.textContent || '').trim()) continue;
+    let k = 1;
+    try { const m = t.getScreenCTM(); k = Math.sqrt(m.a * m.a + m.b * m.b); } catch (e) { /* not rendered */ }
+    const px = parseFloat(getComputedStyle(t).fontSize) * k;
+    if (px < opts.minSvgPx) svgSmall.push({ el: 'svg text', px: Math.round(px * 10) / 10, text: t.textContent.trim().slice(0, 30) });
+  }
+  out.svgSmallText = { count: svgSmall.length, samples: svgSmall.slice(0, 8) };
+
+  // overflow that the page hides: html/body overflow-x:hidden makes scrollWidth look clean while an element still runs
+  // past the viewport and is cut off. An element counts unless an ancestor below body clips it inside the viewport.
+  const rootHidden = ['hidden', 'clip'].includes(getComputedStyle(document.documentElement).overflowX)
+    || ['hidden', 'clip'].includes(getComputedStyle(document.body).overflowX);
+  const over = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || (r.right <= innerWidth + 1 && r.left >= -1)) continue;
+    if (!visible(el)) continue;
+    let clipped = false;
+    for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+      const ox = getComputedStyle(a).overflowX;
+      if (ox !== 'visible') { const ar = a.getBoundingClientRect(); if (ar.right <= innerWidth + 1 && ar.left >= -1) { clipped = true; break; } }
+    }
+    if (!clipped) over.push({ el: label(el), left: Math.round(r.left), right: Math.round(r.right) });
+  }
+  out.overflow = { rootHidden, count: over.length, samples: over.slice(0, 6) };
   out.textElements = texts.length;
   out.smallText = { count: small.length, samples: small.slice(0, 8) };
   out.lowContrast = { count: low.length, samples: low.slice(0, 8) };
@@ -231,7 +260,7 @@ const PROBE = (opts) => {
 
 (async () => {
   const [page_, outdir, optsJson] = process.argv.slice(2);
-  const opts = Object.assign({ minPx: 11, action: null, motion: false }, JSON.parse(optsJson || '{}'));
+  const opts = Object.assign({ minPx: 11, minSvgPx: 9, action: null, motion: false }, JSON.parse(optsJson || '{}'));
   fs.mkdirSync(outdir, { recursive: true });
   const exe = findChrome();
   const browser = await chromium.launch(exe ? { executablePath: exe } : {});
@@ -250,6 +279,7 @@ const PROBE = (opts) => {
     report.widths[w] = await p.evaluate(PROBE, opts);
     report.widths[w].integrity.failedRequests = failed.slice(0, 12);
     await p.screenshot({ path: path.join(outdir, `${name}-${w}.png`), fullPage: true });
+    report.widths[w].screenshotWidth = await p.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth));
     await ctx.close();
   }
   fs.writeFileSync(path.join(outdir, `${name}-probe.json`), JSON.stringify(report, null, 1));

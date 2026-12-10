@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render a page at 1440, 760 and 390 px and probe the live DOM (replaces the render-only v0.1 script).
 
-Usage: python3 render.py <page.html> <outdir> [--action "<css selector>"] [--min-px 11] [--motion]
+Usage: python3 render.py <page.html> <outdir> [--action "<css selector>"] [--min-px 11] [--min-svg-px 9] [--motion]
 
 Writes <outdir>/<name>-<width>.png (full page) and <outdir>/<name>-probe.json (horizontal scroll, text under the
 floor, contrast, tap targets, reduced-motion rule, first-viewport action, render integrity: files that did not load,
@@ -21,11 +21,11 @@ def main(argv):
     if len(args) < 2:
         print(__doc__)
         return 2
-    opts = {"minPx": 11, "action": None, "motion": False}
+    opts = {"minPx": 11, "minSvgPx": 9, "action": None, "motion": False}
     if "--motion" in args:
         args.remove("--motion")
         opts["motion"] = True
-    for flag, key, cast in (("--action", "action", str), ("--min-px", "minPx", float)):
+    for flag, key, cast in (("--action", "action", str), ("--min-px", "minPx", float), ("--min-svg-px", "minSvgPx", float)):
         if flag in args:
             i = args.index(flag)
             opts[key] = cast(args[i + 1])
@@ -43,6 +43,11 @@ def main(argv):
         flags = []
         if p["scrollWidth"] > p["innerWidth"]:
             flags.append(f"HORIZONTAL SCROLL ({p['scrollWidth']}px)")
+        ov = p.get("overflow") or {}
+        if ov.get("count"):
+            flags.append(f"{ov['count']} element(s) run past the viewport" + (" (hidden by overflow-x on html/body)" if ov.get("rootHidden") else ""))
+        if (p.get("svgSmallText") or {}).get("count"):
+            flags.append(f"{p['svgSmallText']['count']} drawing labels under {opts.get('minSvgPx', 9)}px")
         if p["smallText"]["count"]:
             flags.append(f"{p['smallText']['count']} text elements under {opts['minPx']}px")
         if p["lowContrast"]["count"]:

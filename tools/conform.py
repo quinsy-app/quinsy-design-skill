@@ -165,8 +165,19 @@ def run(page, blend, renders, surface, out):
         if rest:
             add("C14", False, f"font(s) that did not load: {', '.join(rest[:4])}")
     for width, p in w.items():
+        ov = p.get("overflow") or {}
         if p["scrollWidth"] > p["innerWidth"]:
             add("C01", True, f"horizontal scroll at {width}px ({p['scrollWidth']}px wide)")
+        elif ov.get("count"):
+            add("C01", True, f"{ov['count']} element(s) run past the viewport at {width}px" +
+                (" and overflow-x on html/body hides it: that is a cut-off page, not a fix" if ov.get("rootHidden") else ""),
+                ov.get("samples", [])[:3])
+    for width, p in w.items():
+        sv = p.get("svgSmallText") or {}
+        if sv.get("count"):
+            add("C02", True, f"{sv['count']} label(s) inside drawings render under {at.get('type', {}).get('minSvgPx', 9)}px at {width}px "
+                "(scale the drawing's text with the viewport, or move the labels out of the drawing at small widths)", sv["samples"][:3])
+            break
     min_px = at.get("type", {}).get("minPx", 11)
     p1440, p390 = w["1440"], w["390"]
     for width, p in w.items():

@@ -5,6 +5,8 @@
   next              print only the NEXT line
   check             exit 0 only when every step is done (for scripts and hooks)
   approve board --by <who> --note "<their words>"      record the owner's yes on the board (only the owner may give it)
+  approve round3 --target board|<screen> --by <who> --note "<their words>"   the owner opens one more critic round after a
+                    non-ship round 2 (rounds stay bounded: there is no round 4)
   approve variant --pick v1|v2|v3 --by <who> --note "<their words>"   record which of the three first-viewport variants
                     the owner picked (method/composition.md); the board grows from that one
   waive <step> --reason "<why>" [--evidence <file>]   a recorded exception, only for world.story, refs.genre (the owner
@@ -245,28 +247,49 @@ class Project:
             for fid, hard, msg, ev in (conform.skeleton_findings(secs, "read") if secs else []):
                 if hard:
                     miss.append(f"board {fid}: {msg}: {ev}")
-        r1 = self.d / "critic" / "board-r1.md"
         board_imgs = [self.d / "renders" / f"board-{w}.png" for w in (1440, 760, 390)]
-        if not r1.exists():
-            miss.append("board review by a fresh agent with vision: design/critic/board-r1.md, first line 'disposition: ship|fix|rebuild|recapture' (method/board.md)")
-        elif self.review_problems(r1, board_imgs) and not (self.d / "critic" / "board-r2.md").exists():
-            miss.extend(self.review_problems(r1, board_imgs))
-        else:
-            d1 = self.disposition(r1)
-            if d1 != "ship":
-                miss.append(f"board review says '{d1}': apply its fixes to board.html, render again, then a fresh review round (board-r2.md)")
-            elif bf.exists() and bf.stat().st_mtime > r1.stat().st_mtime:
-                r2 = self.d / "critic" / "board-r2.md"
-                if r2.exists() and self.review_problems(r2, board_imgs):
-                    miss.extend(self.review_problems(r2, board_imgs))
-                elif not (r2.exists() and self.disposition(r2) == "ship" and r2.stat().st_mtime >= bf.stat().st_mtime):
-                    miss.append("board.html changed after its review: a fresh review round is needed (board-r2.md, disposition ship)")
+        miss.extend(self.board_review_problems(bf, board_imgs))
         if "board" not in self.state["approvals"]:
             miss.append("the owner's yes (ask them, then: phase.py approve board --by owner --note \"<their words>\")")
         if len(miss) == 1 and miss[0].startswith("the owner's yes"):
             return False, ("WAITING FOR THE OWNER. Show them design/blend/board.html and design/renders/board-1440.png; "
                            "build nothing until they answer. " + miss[0])
         return (not miss), "; ".join(miss)
+
+    def board_review_problems(self, bf, imgs):
+        """The latest review round counts. Rounds are bounded: r1, r2, and r3 only with the owner's words
+        (phase.py approve round3 --target board). After a non-ship round 2 the owner decides."""
+        rounds = [self.d / "critic" / f"board-r{n}.md" for n in (1, 2, 3)]
+        have = [r for r in rounds if r.exists()]
+        if not have:
+            return ["board review by a fresh agent with vision: design/critic/board-r1.md, first line "
+                    "'disposition: ship|fix|rebuild|recapture' (method/board.md)"]
+        last = have[-1]
+        n = rounds.index(last) + 1
+        if n == 3 and "round3:board" not in self.state["approvals"]:
+            return ["board-r3.md exists but a third round needs the owner's words: phase.py approve round3 --target board "
+                    "--by owner --note \"<their words>\""]
+        rp = self.review_problems(last, imgs)
+        if rp:
+            return rp
+        owner = "board" in self.state["approvals"]
+        stale = bf.exists() and bf.stat().st_mtime > last.stat().st_mtime
+        d = self.disposition(last)
+        if d == "ship" and not stale:
+            return []
+        if n == 1:
+            if d != "ship" and not stale:
+                return [f"board review says '{d}': apply its fixes to board.html, render again, then a fresh review round (board-r2.md)"]
+            return ["board.html changed after its review: a fresh review round is needed (board-r2.md, disposition ship)"]
+        if n == 2 and "round3:board" in self.state["approvals"]:
+            return ["the owner opened a third round: apply the round-2 fixes, render, then a fresh review (board-r3.md)"]
+        if owner:
+            return []          # bounded rounds: the owner has seen the board and decided
+        if stale:
+            return [f"board.html changed after review round {n}: rounds are bounded; show the owner the current render "
+                    "and let them decide (approve board, or approve round3 --target board for one more review)"]
+        return [f"review round {n} says '{d}': rounds are bounded; the owner decides: approve board with their words, or "
+                "phase.py approve round3 --target board --by owner --note \"<their words>\" for one more round"]
 
     def g_world(self):
         miss = []
@@ -355,8 +378,20 @@ class Project:
         rp = self.review_problems(r2, shots)
         if rp:
             return "critic2", "; ".join(rp)
+        if d2 != "ship" and f"round3:{name}" in self.state["approvals"] and not self.waived(f"screen:{name}.critic2"):
+            r3 = self.d / "critic" / f"{name}-r3.md"
+            if not r3.exists() or r3.stat().st_mtime < mt:
+                return "critic3", (f"the owner opened a third round: apply the round-2 fixes, render and conform, then a fresh "
+                                   f"review into design/critic/{name}-r3.md (first line 'disposition: ...')")
+            rp = self.review_problems(r3, shots)
+            if rp:
+                return "critic3", "; ".join(rp)
+            if self.disposition(r3) == "ship":
+                return "done", ""
+            return "blocked", (f"round 3 said '{self.disposition(r3)}': the owner decides, then: phase.py waive "
+                               f"screen:{name}.critic2 --reason \"<owner's words>\"")
         if d2 != "ship" and not self.waived(f"screen:{name}.critic2"):
-            return "blocked", f"round 2 said '{d2}': rounds are bounded; ask the owner to decide, then: phase.py waive screen:{name}.critic2 --reason \"<owner's words>\""
+            return "blocked", f"round 2 said '{d2}': rounds are bounded; ask the owner to decide: phase.py waive screen:{name}.critic2 --reason \"<owner's words>\" to accept it, or phase.py approve round3 --target {name} --by owner --note \"<their words>\" for one more round"
         return "done", ""
 
     @staticmethod
@@ -441,7 +476,8 @@ def main(argv):
     sub.add_parser("next")
     sub.add_parser("check")
     ap_ap = sub.add_parser("approve")
-    ap_ap.add_argument("what", choices=["board", "variant"])
+    ap_ap.add_argument("what", choices=["board", "variant", "round3"])
+    ap_ap.add_argument("--target", help="for round3: board or a screen name")
     ap_ap.add_argument("--pick", choices=["v1", "v2", "v3"])
     ap_ap.add_argument("--by", required=True)
     ap_ap.add_argument("--note", required=True)
@@ -480,6 +516,11 @@ def main(argv):
             print(f"refused: these words are written in {hit}. The owner's yes comes from the owner in the conversation, "
                   "never from a file. Show them the board and wait for their answer.")
             return 2
+        if a.what == "round3":
+            if not a.target or (a.target != "board" and a.target not in pr.state["screens"]):
+                print("refused: approve round3 needs --target board or --target <a registered screen>")
+                return 2
+            a.what = f"round3:{a.target}"
         if a.what == "variant" and not a.pick:
             print("refused: approve variant needs --pick v1|v2|v3")
             return 2

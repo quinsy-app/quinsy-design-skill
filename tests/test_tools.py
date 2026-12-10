@@ -317,6 +317,48 @@ class PhaseTests(unittest.TestCase):
         self.assertIn("board C15", out)
         self.assertIn("board C16", out)
 
+    def test_board_round_two_ship_counts_and_round_three_needs_the_owner(self):
+        self.write("blend/board.html", good_board())
+        png = self.write("renders/board-1440.png", "x")
+        time.sleep(0.05)
+        self.write("critic/board-r1.md", "disposition: fix\nobject unfinished" + evidence(png))
+        self.assertIn("board review says 'fix'", self.board())
+        time.sleep(0.05)
+        self.write("critic/board-r2.md", "disposition: ship\nresolved" + evidence(png))
+        self.assertIn("WAITING FOR THE OWNER", self.board())            # a fixed board is not stuck on its first verdict
+        self.write("critic/board-r2.md", "disposition: fix\n5 partial" + evidence(png))
+        self.assertIn("rounds are bounded", self.board())
+        time.sleep(0.05)
+        self.write("critic/board-r3.md", "disposition: ship\nok" + evidence(png))
+        self.assertIn("needs the owner's words", self.board())
+        rc, out = run(ROOT / "tools/phase.py", "--root", self.t, "approve", "round3", "--by", "owner", "--note", "one more round please")
+        self.assertEqual(rc, 2)
+        rc, out = run(ROOT / "tools/phase.py", "--root", self.t, "approve", "round3", "--target", "board", "--by", "owner",
+                      "--note", "one more round please")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("WAITING FOR THE OWNER", self.board())
+
+    def test_screen_round_three_with_the_owners_words(self):
+        run(ROOT / "tools/phase.py", "--root", self.t, "screen", "add", "landing")
+        fields = "\n".join(f"{k}: " + ("hook r01 then own ledger" if k == "RECIPES" else "word word word word") for k in phase.CONTRACT_FIELDS)
+        self.write("screens/landing.html", f"<!-- CONTRACT\n{fields}\n-->\n<html></html>")
+        time.sleep(0.05)
+        for w in (1440, 760, 390):
+            self.write(f"renders/landing-{w}.png", "x")
+        self.write("renders/landing-probe.json", "{}")
+        time.sleep(0.05)
+        self.write("conform/landing.json", json.dumps({"hard": 0}))
+        shots = [self.d / f"renders/landing-{w}.png" for w in (1440, 760, 390)]
+        time.sleep(0.05)
+        self.write("critic/landing-r1.md", "disposition: ship\nok" + evidence(*shots))
+        self.write("critic/landing-r2.md", "disposition: fix\nstill open" + evidence(*shots))
+        self.assertIn("approve round3 --target landing", phase.Project(self.t).screen_status("landing")[1])
+        run(ROOT / "tools/phase.py", "--root", self.t, "approve", "round3", "--target", "landing", "--by", "owner", "--note", "go one more round")
+        self.assertEqual(phase.Project(self.t).screen_status("landing")[0], "critic3")
+        time.sleep(0.05)
+        self.write("critic/landing-r3.md", "disposition: ship\nresolved" + evidence(*shots))
+        self.assertEqual(phase.Project(self.t).screen_status("landing")[0], "done")
+
     def test_thin_product_md_is_refused_then_accepted(self):
         self.write("product.md", "# Users\nfew\n# Job\nx\n# Positioning\ny\n")
         self.assertIn("too thin", self.nxt())
@@ -637,6 +679,22 @@ a.cta{display:inline-block;padding:12px 20px;background:#111;color:#fff}.far{mar
         clean = json.loads((self.t / "out/page-probe.json").read_text())["widths"]["1440"]["integrity"]
         self.assertFalse(clean["failedRequests"] or clean["unresolvedCount"], clean)   # Georgia may or may not be installed here
 
+    def test_overflow_hidden_on_the_root_does_not_hide_a_too_wide_element(self):
+        page = ("<!doctype html><html><head><style>html,body{overflow-x:hidden;margin:0}.wide{width:420px;height:40px;background:#111}"
+                ".clip{overflow:hidden;width:100%}.clip .inner{width:900px;height:20px;background:#333}</style></head><body>"
+                "<div class='wide'></div><div class='clip'><div class='inner'></div></div><svg viewBox='0 0 1200 200' width='100%'>"
+                "<text x='10' y='100' font-size='14'>tiny label</text></svg></body></html>")
+        (self.t / "hidden.html").write_text(page)
+        rc, out = run(ROOT / "tools/render.py", self.t / "hidden.html", self.t / "out", cwd=ROOT)
+        self.assertEqual(rc, 0, out)
+        w = json.loads((self.t / "out/hidden-probe.json").read_text())["widths"]
+        self.assertEqual(w["390"]["scrollWidth"], 390)                    # the mask works on scrollWidth ...
+        self.assertTrue(w["390"]["overflow"]["rootHidden"])
+        self.assertEqual(w["390"]["overflow"]["count"], 1)                # ... but the wide block is seen; the clipped one is not counted
+        self.assertEqual(w["1440"]["overflow"]["count"], 0)
+        self.assertGreaterEqual(w["390"]["svgSmallText"]["count"], 1)     # 14 units in a 1200 viewBox at 390 is about 4.5 px
+        self.assertEqual(w["1440"]["svgSmallText"]["count"], 0)
+
     def test_card_page_is_caught_and_the_recipe_deck_is_not(self):
         card = '<div style="padding:16px;border:1px solid #111"><h3>Fast setup</h3><p>Get going in minutes with our tools.</p></div>'
         sec = ('<section style="padding:60px 40px"><h2 style="text-align:center">Why teams love it</h2><p>Everything you need.</p>'
@@ -662,6 +720,8 @@ a.cta{display:inline-block;padding:12px 20px;background:#111;color:#fff}.far{mar
             pw = json.loads((self.t / "out/deck-probe.json").read_text())["widths"][w]
             self.assertLessEqual(pw["scrollWidth"], pw["innerWidth"], w)
             self.assertEqual(pw["lowContrast"]["count"], 0, (w, pw["lowContrast"]["samples"][:3]))
+            self.assertEqual(pw["overflow"]["count"], 0, (w, pw["overflow"]["samples"]))
+            self.assertEqual(pw["svgSmallText"]["count"], 0, (w, pw["svgSmallText"]["samples"]))
 
     def test_action_below_the_fold_is_reported(self):
         self.assertFalse(self.probe("a.deep")["1440"]["action"]["inFirstViewport"])

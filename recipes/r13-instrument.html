@@ -16,6 +16,7 @@ adapt: keep it honest: the instrument shows the real relation (more hold time, l
 .r13 label { display: block; font: 14px var(--face-mono); margin: 24px 0 8px; }
 .r13 input[type=range] { width: 100%; accent-color: var(--accent); min-height: 44px; }
 .r13 output { font: 700 clamp(28px, 3vw, 40px) var(--face-mono); color: var(--accent); }
+.r13 .fig { margin: 0; } .r13 figcaption { font: 14px var(--face-mono); color: var(--muted); margin-bottom: 8px; }
 .r13 svg { width: 100%; height: auto; border: 2px solid var(--ink); background: var(--paper); }
 @media (max-width: 760px) { .r13 { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .r13 * { transition: none !important; } }
@@ -25,6 +26,6 @@ adapt: keep it honest: the instrument shows the real relation (more hold time, l
     <label for="r13-hold">hold at peak, minutes</label>
     <input id="r13-hold" type="range" min="0" max="20" step="5" value="0" oninput="r13set(this.value)">
     <p>crazed pots per load: <output id="r13-out">3.1</output></p></div>
-  <svg viewBox="0 0 600 260" aria-label="crazed pots per load by hold time"><path id="r13-curve" d="M20 230 L160 230 L200 40 L580 40" fill="none" stroke="var(--ink)" stroke-width="4" style="transition: d .4s"/><text x="24" y="28" font-family="monospace" font-size="15" fill="var(--muted)">temperature</text></svg>
+  <figure class="fig"><figcaption>firing curve, hold at peak</figcaption><svg viewBox="0 0 600 260" aria-label="firing curve with the hold at peak"><path id="r13-curve" d="M20 230 L160 230 L200 40 L580 40" fill="none" stroke="var(--ink)" stroke-width="4" style="transition: d .4s"/></svg></figure>
   <script>function r13set(v){var m={0:"3.1",5:"2.0",10:"1.4",15:"0.9",20:"0.8"};document.getElementById("r13-out").textContent=m[v];var x=200+v*14;document.getElementById("r13-curve").setAttribute("d","M20 230 L160 230 L200 40 L"+x+" 40 L580 40");}</script>
 </section>

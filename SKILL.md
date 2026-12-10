@@ -4,7 +4,7 @@ description: "Turns a user's reference images into a new design blend and builds
 license: MIT. LICENSE.txt has the terms
 metadata:
   author: Quinsy
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # quinsy-design (standalone)
@@ -94,7 +94,8 @@ project file are refused. `approve` still cannot prove the owner is human, so th
 7. **Independent critic, two rounds, bounded.** A FRESH agent on the critic model of `method/models.md` reviews with
    `skills/design-critic` and writes `design/critic/<screen>-r1.md` whose first line is `disposition: ship|fix|rebuild|recapture`,
    followed by the EVIDENCE block (`skills/design-critic`): reviewer model, `context: fresh`, the sha256 of every render it saw.
-   Round 2 is a verdict pass on the recaptures. After round 2 the owner decides; there is no round 3.
+   Round 2 is a verdict pass on the recaptures. After round 2 the owner decides: accept it, or open ONE more round with
+   their words (`phase.py approve round3 --target <screen|board>`). There is no round 4.
 8. **Steer and hand over.** The owner steers with verbs (`method/steer.md`); `handover.md` lists screens, tokens, world,
    the blend, the reads, the lessons and the critic reports.
 

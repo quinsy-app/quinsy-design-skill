@@ -1,5 +1,20 @@
 # Changelog (quinsy-design)
 
+## 0.3.1 (2026-12-10)
+
+Fixes from the first full run with vision (glm-5 builder, a fresh Sonnet critic, board in two rounds).
+
+- C01 no longer goes blind under `overflow-x: hidden` on html/body: the probe measures every element against the
+  viewport (an element clipped by its own container is fine) and reports the root mask.
+- C02 measures labels inside drawings (`svg text` at its rendered size, floor `type.minSvgPx`, default 9 px). Recipes
+  r13 and r16 now keep their labels readable at 390.
+- Board reviews: the latest round counts (a board fixed after a `fix` in round 1 and passed in round 2 was stuck on
+  round 1). After a non-ship round 2 the owner decides, and may open one more round with their words:
+  `phase.py approve round3 --target board|<screen>`. There is no round 4.
+- `method/board.md`: the depth floors are a minimum, not studio density; drawn objects are finished and right for the
+  trade; words inside drawings follow the page's language and the world's facts (FLOOR F10).
+- `method/models.md`: the Hermes fix for `auxiliary.vision.provider: auto`.
+
 ## 0.3.0 (2026-12-10)
 
 Composition depth. Gates stopped regressions, but a page could pass all of them and still be flat. Small models judge

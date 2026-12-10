@@ -23,7 +23,7 @@ Run the gate on the built markup before the verdict:
 BAR-AXIS-TRUNCATION, LINE-ZOOM-UNDECLARED, DUAL-AXIS-UNJUSTIFIED,
 TICK-SPACING-UNEVEN, PALETTE-OFF-TOKEN. Its calibrated fixture pair
 (poisoned FAIL with all named findings, clean PASS) is the calibration
-proof, render_slop_check standard.
+proof, the render check of `tools/render.py`.
 
 ## Scale integrity extras (not linted — walked)
 

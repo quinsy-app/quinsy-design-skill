@@ -42,7 +42,7 @@ def accent_candidates(im: Image.Image, limit: int = 3) -> list:
     counts = {}
     for r, g, b in _px(small):
         h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-        if s < 0.45 or l < 0.12 or l > 0.92:
+        if s < 0.45 or l < 0.15 or l > 0.85:      # near-white creams read as saturated in HLS; they are the field, not an accent
             continue
         key = (round(h * 24) % 24, round(l * 4))
         entry = counts.setdefault(key, [0, 0, 0, 0])

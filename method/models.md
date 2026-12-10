@@ -10,6 +10,12 @@ references and its own renders.
   from another provider where the tool offers one. A producer never scores its own work; a second family
   catches what the first one is blind to.
 
+## Criteria first, names second
+The criteria hold when names rot: the builder is the strongest vision model of the provider in use and never a fast or
+small variant; the critic is a fresh context on a different model, from another provider where there is one; the tool gets
+`tools/phase.py` and the files, not trust. The table below is an example that was checked on one day; replace a named model
+the day it is gone, and say which one you took.
+
 ## Defaults per tool (checked 2026-12-09)
 
 Model lists change every few weeks. When a named model is gone, take the newest top model of the same
@@ -23,7 +29,7 @@ provider, and tell the user which one you used.
 | Antigravity (app and `agy` CLI) | Gemini 4 Neon (the default) | another model from the picker; if only Gemini models are offered, a new conversation on another Gemini 4 model | model picker; a new conversation for the critic |
 | Codex CLI | gpt-6.2-astra | gpt-6.2-sol in a new session | `codex -m <model>` or `/model` |
 | Gemini CLI | Auto (Gemini 3) or the newest Gemini Pro | a new session on another model | `/model`; since June 2026 only with Code Assist Standard or Enterprise or an API key, otherwise use Antigravity CLI |
-| Hermes Agent | the strongest vision model of your provider (for example Claude Opus 5.5) | the `review` slot on another provider (for example Gemini 4 Neon) | `hermes model`, or `~/.hermes/config.yaml`: `model.default`; `auxiliary.review` and `auxiliary.vision` (a vision model) |
+| Hermes Agent | the strongest vision model of your provider (for example Claude Opus 5.5) | the `review` slot on another provider (for example Gemini 4 Neon) | `hermes model`, or `~/.hermes/config.yaml`: `model.default`; `auxiliary.review` and `auxiliary.vision` (a vision model). Without `auxiliary.vision`, subagents answer "No LLM provider configured for task=vision" and work blind: `tools/preflight.py` stops the run there |
 
 Not confirmed when this was checked: whether gpt-6.2-astra and gpt-6.2-sol read images in Codex (attach a
 reference with `-i` and ask for a description first); which Gemini model Gemini CLI's Auto picks today.
@@ -31,5 +37,11 @@ reference with `-i` and ask for a description first); which Gemini model Gemini 
 ## What the user sees
 
 Say once, at the start, which model builds and which one will judge, in one line. If the tool cannot reach a
-second model, say so and run the critic in a fresh session on the same model: a fresh context is the part
-that must not be skipped.
+second model, say so: `phase.py` does not accept a review written by the builder's model. The owner decides whether
+a fresh session on the same model may judge (`phase.py waive critic.same-model --reason "<owner's words>"`); a fresh
+context is the part that is never skipped.
+
+## Vision is a precondition, not a preference
+Every agent that judges pictures (the builder reading references and renders, every critic) passes
+`tools/preflight.py vision` once: it reads a five-character code from `design/preflight/vision-check.png`. A wrong code
+means the agent cannot see; stop and give it a vision model. Reviews are accepted only from a model that passed.

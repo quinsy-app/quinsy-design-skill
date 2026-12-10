@@ -119,7 +119,7 @@ in section treatments (wayfinding, material moments) - never in control anatomy.
 No new axes, no new gates. Four refinements:
 1. FULL-PAGE CAPTURE: the measurement harness and all critics capture the ENTIRE page
    (full-page screenshot), not the viewport - the visual check must see the whole flow.
-2. VOID RHYTHM: board_extract.py additionally measures void PER SECTION (mean + std-dev
+2. VOID RHYTHM: tools/conform.py (C08, C09) measures void; per-section void is read from the sliced renders (mean + std-dev
    of section whitespace) - lightness is uneven whitespace, not a high global void.
 3. SECTION SCALE RHYTHM (L0): section paddings scale as a function of the direction's
    existing axes - high EXPRESSION/high TEMPO widen the spacing alternation. A formula

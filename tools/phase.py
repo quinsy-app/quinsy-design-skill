@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""phase.py: the process lives on disk, not in the model's memory. Gates read the project's own files.
+
+  status            print every step with its state and ONE line: NEXT: <what to do now, with the exact command>
+  next              print only the NEXT line
+  check             exit 0 only when every step is done (for scripts and hooks)
+  approve board --by <who> --note "<their words>"      record the owner's yes on the board (only the owner may give it)
+  waive <step> --reason "<why>" [--evidence <file>]   a recorded exception, only for world.story, screen:<n>.conform
+                    (needs --evidence: a measurement that refutes the finding) or screen:<n>.critic2
+  screen add <name> [--surface persuade|operate|read|experience]
+  steps: preflight intake refs blend codify board world chrome screens handover; per screen: contract render conform critic1 revise critic2
+
+Reviews count only with evidence: every critic file carries an <!-- EVIDENCE ... --> block with reviewer-model (a model
+that passed preflight.py vision --role critic, not the builder's), context: fresh, and one line per render it looked at,
+`saw: <png> sha256:<first 12+ hex>`, matching the current files. Without it the disposition is not accepted.
+
+Run from the project root (the folder that holds design/). Status is computed from the files, so it cannot drift from reality.
+state.json only keeps what files cannot say: approvals, waivers, the screen list, steer marks and a log.
+"""
+import argparse
+import hashlib
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import codify  # noqa: E402
+import preflight  # noqa: E402
+
+PHASES = ["preflight", "intake", "refs", "blend", "codify", "board", "world", "chrome", "screens", "handover"]
+IMG = {".png", ".jpg", ".jpeg", ".webp"}
+CONTRACT_FIELDS = ["JOB", "ARCHETYPE", "THESIS", "FIRST-VIEWPORT", "BEATS", "BREAKS", "SPLICE", "DIAL", "STRUCTURE"]
+DISPOSITIONS = ("ship", "fix", "rebuild", "recapture")
+
+
+def words(p):
+    try:
+        return len(re.findall(r"\w+", Path(p).read_text(errors="replace")))
+    except OSError:
+        return 0
+
+
+class Project:
+    def __init__(self, root="."):
+        self.root = Path(root).resolve()
+        self.d = self.root / "design"
+        self.sp = self.d / "state.json"
+        self.state = json.loads(self.sp.read_text()) if self.sp.exists() else {
+            "version": 1, "project": self.root.name, "approvals": {}, "waivers": {}, "screens": {}, "stale": {}, "log": []}
+
+    def save(self):
+        self.d.mkdir(parents=True, exist_ok=True)
+        self.sp.write_text(json.dumps(self.state, indent=2, ensure_ascii=False) + "\n")
+
+    def log(self, msg):
+        self.state["log"].append({"t": time.strftime("%Y-%m-%d %H:%M:%S"), "msg": msg})
+
+    WAIVABLE = re.compile(r"^(world\.story|critic\.same-model|screen:[a-z0-9-]+\.(conform|critic2))$")
+
+    def waived(self, step):
+        return self.state["waivers"].get(step)
+
+    # ---- gates: each returns (ok, what is missing) ----
+    def g_preflight(self):
+        p = preflight.problems(self.root)
+        return (not p), "; ".join(p)
+
+    def review_problems(self, review, images):
+        """A review counts only when it proves who looked at what: fresh context, a vision-checked reviewer that is
+        not the builder, and the sha256 of every render it saw, matching the current files."""
+        txt = review.read_text(errors="replace")
+        b = re.search(r"<!--\s*EVIDENCE(.*?)-->", txt, re.S)
+        name = review.name
+        if not b:
+            return [f"{name} has no <!-- EVIDENCE ... --> block (reviewer-model, context: fresh, saw: <png> sha256:<hash>)"]
+        ev, miss = b.group(1), []
+        m = re.search(r"^\s*reviewer-model\s*:\s*(.+?)\s*$", ev, re.M)
+        model = m.group(1).strip().lower() if m else ""
+        if not model:
+            miss.append(f"{name}: EVIDENCE lacks reviewer-model")
+        elif model not in preflight.models(self.root, "critic"):
+            miss.append(f"{name}: reviewer '{model}' has not passed the vision check (python3 tools/preflight.py vision <code> --role critic --model \"{model}\")")
+        elif model in preflight.models(self.root, "builder") and not self.waived("critic.same-model"):
+            miss.append(f"{name}: the reviewer is the builder's model; a producer never grades its own work (use the critic model of method/models.md; "
+                        "if the tool truly offers one model only, the owner decides: phase.py waive critic.same-model --reason \"<owner's words>\")")
+        if not re.search(r"^\s*context\s*:\s*fresh\s*$", ev, re.M | re.I):
+            miss.append(f"{name}: EVIDENCE must say 'context: fresh' (a new agent or session without the builder's conversation)")
+        saw = {Path(p).name: h.lower() for p, h in re.findall(r"^\s*saw\s*:\s*(\S+)\s+sha256:([0-9a-fA-F]{12,64})", ev, re.M)}
+        for img in images:
+            if not img.exists():
+                continue
+            h = saw.get(img.name)
+            if not h:
+                miss.append(f"{name}: no 'saw: {img.name} sha256:...' line (look at every render)")
+            elif not hashlib.sha256(img.read_bytes()).hexdigest().startswith(h):
+                miss.append(f"{name}: the {img.name} it saw is not the current render (hash differs): review again")
+        return miss
+
+    def g_intake(self):
+        f = self.d / "product.md"
+        if not f.exists():
+            return False, "design/product.md missing (method/intake.md: ask the product questions, write the answers)"
+        txt = f.read_text(errors="replace")
+        miss = []
+        for h in ("Users", "Job", "Positioning"):
+            m = re.search(rf"^#+\s*{h}\b.*?\n(.*?)(?=^#+\s|\Z)", txt, re.S | re.M | re.I)
+            if not m or len(re.findall(r"\w+", m.group(1))) < 8:
+                miss.append(h)
+        return (not miss), ("product.md sections too thin or missing: " + ", ".join(miss)) if miss else ""
+
+    def g_refs(self):
+        refs = self.d / "refs"
+        imgs = [p for p in refs.glob("*") if p.suffix.lower() in IMG] if refs.exists() else []
+        if not imgs:
+            return ((refs / "mood.md").exists() and words(refs / "mood.md") >= 30,
+                    "no reference images: either put 3-5 images into design/refs/ or write design/refs/mood.md (30+ words)")
+        miss = []
+        if not (refs / "measure.json").exists():
+            miss.append("design/refs/measure.json (python3 tools/measure_refs.py design/refs/*.png > design/refs/measure.json)")
+        reads = list(refs.glob("*-read.md"))
+        if len(reads) < len(imgs):
+            miss.append(f"board read per image: {len(reads)} of {len(imgs)} (design/refs/<n>-read.md)")
+        return (not miss), "; ".join(miss)
+
+    def g_blend(self):
+        b = self.d / "blend"
+        miss = [n for n in ("card.md", "definition.md", "designer.md", "splice-plan.md") if words(b / n) < 30]
+        if (b / "card.md").exists() and "never" not in (b / "card.md").read_text(errors="replace").lower():
+            miss.append("card.md has no never-list")
+        return (not miss), "blend files missing or under 30 words: " + ", ".join(miss) if miss else ""
+
+    def g_codify(self):
+        p = codify.problems(self.d / "blend")
+        return (not p), ("codify.py validate reports: " + "; ".join(p[:4]) + (f" (+{len(p) - 4} more)" if len(p) > 4 else "")) if p else ""
+
+    BOARD_FIELDS = ["THESIS", "FEELING", "CHAPTERS", "OBJECT", "SIGNATURE", "MEMORY"]
+
+    def g_board(self):
+        miss = []
+        bf = self.d / "blend" / "board.html"
+        if not bf.exists():
+            miss.append("design/blend/board.html (method/board.md)")
+        else:
+            src = bf.read_text(errors="replace")
+            c = re.search(r"<!--\s*BOARD(.*?)-->", src, re.S)
+            if not c:
+                miss.append("board.html has no <!-- BOARD ... --> contract comment (method/board.md)")
+            else:
+                absent = [f for f in self.BOARD_FIELDS if not re.search(rf"^\s*{f}\s*:\s*\S+(?:\s+\S+){{2,}}", c.group(1), re.M)]
+                if absent:
+                    miss.append("BOARD contract lacks (3+ words each): " + ", ".join(absent))
+            fl = (self.attrs().get("board") or {})
+            need = {"bytes": fl.get("minBytes", 20000), "sections": fl.get("minSections", 6), "svgs": fl.get("minSvgs", 3)}
+            have = {"bytes": len(src.encode()), "sections": len(re.findall(r"<section\b", src, re.I)), "svgs": len(re.findall(r"<svg\b", src, re.I))}
+            thin = [f"{k} {have[k]} of {need[k]}" for k in need if have[k] < need[k]]
+            if thin:
+                miss.append("board is thinner than the depth floors (" + ", ".join(thin) + "); method/board.md says what a board must carry")
+        if not (self.d / "renders" / "board-1440.png").exists():
+            miss.append("render of the board: python3 tools/render.py design/blend/board.html design/renders")
+        r1 = self.d / "critic" / "board-r1.md"
+        board_imgs = [self.d / "renders" / f"board-{w}.png" for w in (1440, 760, 390)]
+        if not r1.exists():
+            miss.append("board review by a fresh agent with vision: design/critic/board-r1.md, first line 'disposition: ship|fix|rebuild|recapture' (method/board.md)")
+        elif self.review_problems(r1, board_imgs) and not (self.d / "critic" / "board-r2.md").exists():
+            miss.extend(self.review_problems(r1, board_imgs))
+        else:
+            d1 = self.disposition(r1)
+            if d1 != "ship":
+                miss.append(f"board review says '{d1}': apply its fixes to board.html, render again, then a fresh review round (board-r2.md)")
+            elif bf.exists() and bf.stat().st_mtime > r1.stat().st_mtime:
+                r2 = self.d / "critic" / "board-r2.md"
+                if r2.exists() and self.review_problems(r2, board_imgs):
+                    miss.extend(self.review_problems(r2, board_imgs))
+                elif not (r2.exists() and self.disposition(r2) == "ship" and r2.stat().st_mtime >= bf.stat().st_mtime):
+                    miss.append("board.html changed after its review: a fresh review round is needed (board-r2.md, disposition ship)")
+        if "board" not in self.state["approvals"]:
+            miss.append("the owner's yes (ask them, then: phase.py approve board --by owner --note \"<their words>\")")
+        if len(miss) == 1 and miss[0].startswith("the owner's yes"):
+            return False, ("WAITING FOR THE OWNER. Show them design/blend/board.html and design/renders/board-1440.png; "
+                           "build nothing until they answer. " + miss[0])
+        return (not miss), "; ".join(miss)
+
+    def g_world(self):
+        miss = []
+        if words(self.d / "world.md") < 80:
+            miss.append("design/world.md (80+ words: real names, numbers, dates)")
+        t = self.d / "tokens.css"
+        if not t.exists() or ":root" not in t.read_text(errors="replace"):
+            miss.append("design/tokens.css with a :root block")
+        n = self.d / "story" / "narratives.json"
+        if not self.waived("world.story"):
+            try:
+                ok = bool(json.loads(n.read_text()).get("narratives"))
+            except Exception:
+                ok = False
+            if not ok:
+                miss.append("design/story/narratives.json (skills/storytelling) or: phase.py waive world.story --reason ...")
+        return (not miss), "; ".join(miss)
+
+    def g_chrome(self):
+        src = self.d / "screens" / "_src"
+        ok = (src.exists() and any(src.iterdir())) or any(self.d.glob("chrome.*"))
+        return ok, "shared chrome (design/screens/_src/ or design/chrome.html): masthead, nav, footer or app shell"
+
+    def g_handover(self):
+        return words(self.d / "handover.md") >= 40, "design/handover.md (screens, tokens, world, lessons, critic reports)"
+
+    # ---- per screen ----
+    def screen_status(self, name):
+        s = self.state["screens"][name]
+        html = self.d / "screens" / f"{name}.html"
+        ren = self.d / "renders"
+        if not html.exists():
+            return "contract", f"write design/screens/{name}.html starting with the CONTRACT comment (method/craft-loop.md)"
+        mt = html.stat().st_mtime
+        if name in self.state["stale"] and mt <= self.state["stale"][name]["t"]:
+            return "revise", f"steer '{self.state['stale'][name]['verb']}' changed the dials: rebuild {name}.html against the new attributes.json"
+        head = html.read_text(errors="replace")
+        c = re.search(r"<!--\s*CONTRACT(.*?)-->", head, re.S)
+        if not c:
+            return "contract", f"{name}.html has no <!-- CONTRACT ... --> comment"
+        miss = [f for f in CONTRACT_FIELDS if not re.search(rf"^\s*{re.escape(f)}\s*:\s*\S+(?:\s+\S+){{2,}}", c.group(1), re.M)]
+        if miss:
+            return "contract", f"CONTRACT of {name}.html lacks (3+ words each): " + ", ".join(miss)
+        pngs = [ren / f"{name}-{w}.png" for w in (1440, 760, 390)] + [ren / f"{name}-probe.json"]
+        if any(not p.exists() or p.stat().st_mtime < mt for p in pngs):
+            act = (self.attrs().get("primaryAction", {}) or {}).get(name) or (self.attrs().get("primaryAction", {}) or {}).get("default")
+            a = f' --action "{act}"' if act else ""
+            return "render", f"python3 tools/render.py design/screens/{name}.html design/renders{a}   (then LOOK at every PNG)"
+        cf = self.d / "conform" / f"{name}.json"
+        if not cf.exists() or cf.stat().st_mtime < (ren / f"{name}-probe.json").stat().st_mtime:
+            return "conform", f"python3 tools/conform.py design/screens/{name}.html --surface {s['surface']}"
+        rep = json.loads(cf.read_text())
+        hard = rep["hard"]
+        if rep.get("integrity", 0):
+            return "revise", (f"conform found {rep['integrity']} render-integrity fault(s) (C13: a file, variable or font did not "
+                              f"load). The render is not the page: fix {name}.html, render again. Never waivable.")
+        if hard and not self.waived(f"screen:{name}.conform"):
+            return "revise", f"conform has {hard} hard finding(s): fix them in {name}.html (read design/conform/{name}.json), then render again"
+        r1 = self.d / "critic" / f"{name}-r1.md"
+        r2 = self.d / "critic" / f"{name}-r2.md"
+        if not r1.exists():
+            return "critic1", f"fresh agent, other model: review {name} with skills/design-critic; first line of design/critic/{name}-r1.md is 'disposition: ship|fix|rebuild|recapture'"
+        d1 = self.disposition(r1)
+        if d1 is None:
+            return "critic1", f"first line of {r1.name} must be 'disposition: ship|fix|rebuild|recapture'"
+        shots = [ren / f"{name}-{w}.png" for w in (1440, 760, 390)]
+        if mt <= r1.stat().st_mtime:
+            rp = self.review_problems(r1, shots)
+            if rp:
+                return "critic1", "; ".join(rp)
+        if d1 != "ship" and mt <= r1.stat().st_mtime:
+            return "revise", f"critic round 1 said '{d1}': apply its material fixes (max 8) to {name}.html, then render and conform again"
+        if not r2.exists() or r2.stat().st_mtime < mt:
+            return "critic2", f"verdict pass: review the recaptures against the round-1 findings; write design/critic/{name}-r2.md (first line 'disposition: ...')"
+        d2 = self.disposition(r2)
+        if d2 not in DISPOSITIONS:
+            return "critic2", f"first line of {r2.name} must be 'disposition: ship|fix|rebuild|recapture'"
+        rp = self.review_problems(r2, shots)
+        if rp:
+            return "critic2", "; ".join(rp)
+        if d2 != "ship" and not self.waived(f"screen:{name}.critic2"):
+            return "blocked", f"round 2 said '{d2}': rounds are bounded; ask the owner to decide, then: phase.py waive screen:{name}.critic2 --reason \"<owner's words>\""
+        return "done", ""
+
+    @staticmethod
+    def disposition(p):
+        first = p.read_text(errors="replace").strip().splitlines()[0:1]
+        m = re.match(r"disposition:\s*(\w+)", first[0].strip(), re.I) if first else None
+        return m.group(1).lower() if m and m.group(1).lower() in DISPOSITIONS else None
+
+    def note_in_files(self, note):
+        """The owner's words must not be copied from a project file (a brief or answer file is not a yes)."""
+        key = re.sub(r"\s+", " ", note.strip().lower())
+        if len(key) < 8:
+            return None
+        for f in self.root.rglob("*"):
+            if f.is_file() and f.suffix.lower() in (".md", ".txt", ".json", ".html", ".yaml", ".yml") \
+                    and "node_modules" not in f.parts and f != self.sp and f.stat().st_size < 2_000_000:
+                if key in re.sub(r"\s+", " ", f.read_text(errors="replace").lower()):
+                    return str(f.relative_to(self.root))
+        return None
+
+    def attrs(self):
+        try:
+            return json.loads((self.d / "blend" / "attributes.json").read_text())
+        except Exception:
+            return {}
+
+    # ---- status ----
+    def evaluate(self):
+        rows, nxt = [], None
+        for ph in PHASES:
+            if ph == "screens":
+                if not self.state["screens"]:
+                    ok, msg = False, "register the first screen: python3 tools/phase.py screen add <name> --surface persuade"
+                    rows.append((ph, "open", msg))
+                    nxt = nxt or msg
+                    continue
+                sub, all_done = [], True
+                for n in self.state["screens"]:
+                    step, msg = self.screen_status(n)
+                    sub.append((n, step, msg))
+                    if step != "done":
+                        all_done = False
+                        nxt = nxt or f"screen {n}, step {step}: {msg}"
+                rows.append((ph, "done" if all_done else "open", sub))
+                continue
+            w = self.waived(ph) if self.WAIVABLE.match(ph) else None   # a phase itself is never waived, only named sub-steps
+            ok, msg = getattr(self, "g_" + ph)()
+            if w:
+                rows.append((ph, "waived", w))
+            elif ok:
+                rows.append((ph, "done", ""))
+            else:
+                rows.append((ph, "open", msg))
+                nxt = nxt or f"{ph}: {msg}"
+        return rows, nxt
+
+    def render_status(self):
+        rows, nxt = self.evaluate()
+        print(f"quinsy-design status, project {self.state['project']}")
+        for ph, st, info in rows:
+            mark = {"done": "[x]", "open": "[ ]", "waived": "[~]"}[st]
+            if ph == "screens" and isinstance(info, list):
+                print(f" {mark} screens")
+                for n, step, msg in info:
+                    print(f"       {'[x]' if step == 'done' else '[ ]'} {n} ({self.state['screens'][n]['surface']}): {step}")
+            else:
+                print(f" {mark} {ph}" + (f"   (waived: {info})" if st == "waived" else ""))
+        for k, v in self.state["approvals"].items():
+            print(f" approval {k}: {v['by']} at {v['t']}: {v['note']!r}")
+        for k, v in self.state["waivers"].items():
+            print(f" waiver {k}: {v}")
+        print("NEXT: " + (nxt or "all steps are done. Hand over."))
+        return rows, nxt
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--root", default=".")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("init").add_argument("--project")
+    sub.add_parser("status")
+    sub.add_parser("next")
+    sub.add_parser("check")
+    ap_ap = sub.add_parser("approve")
+    ap_ap.add_argument("what", choices=["board"])
+    ap_ap.add_argument("--by", required=True)
+    ap_ap.add_argument("--note", required=True)
+    wv = sub.add_parser("waive")
+    wv.add_argument("step")
+    wv.add_argument("--reason", required=True)
+    wv.add_argument("--evidence")
+    sc = sub.add_parser("screen")
+    sc.add_argument("action", choices=["add"])
+    sc.add_argument("name")
+    sc.add_argument("--surface", default="persuade", choices=["persuade", "operate", "read", "experience"])
+    a = ap.parse_args(argv)
+    pr = Project(a.root)
+    if a.cmd == "init":
+        if a.project:
+            pr.state["project"] = a.project
+        pr.log("init")
+        pr.save()
+        pr.render_status()
+        return 0
+    if a.cmd == "status":
+        pr.render_status()
+        return 0
+    rows, nxt = pr.evaluate()
+    if a.cmd == "next":
+        print("NEXT: " + (nxt or "all steps are done. Hand over."))
+        return 0
+    if a.cmd == "check":
+        return 0 if nxt is None else 1
+    if a.cmd == "approve":
+        if len(a.note.split()) < 2:
+            print("refused: --note must carry the owner's actual words")
+            return 2
+        hit = pr.note_in_files(a.note)
+        if hit:
+            print(f"refused: these words are written in {hit}. The owner's yes comes from the owner in the conversation, "
+                  "never from a file. Show them the board and wait for their answer.")
+            return 2
+        pr.state["approvals"][a.what] = {"by": a.by, "note": a.note, "t": time.strftime("%Y-%m-%d %H:%M:%S")}
+        pr.log(f"approve {a.what} by {a.by}")
+        pr.save()
+        print(f"recorded approval of {a.what} by {a.by}")
+        return 0
+    if a.cmd == "waive":
+        if not Project.WAIVABLE.match(a.step):
+            print("refused: only world.story, critic.same-model, screen:<name>.conform and screen:<name>.critic2 can be waived. The board needs the "
+                  "owner's yes (approve); every other gate needs its files.")
+            return 2
+        if len(a.reason.split()) < 3:
+            print("refused: a waiver needs a real reason (3+ words)")
+            return 2
+        if a.step.endswith(".conform"):
+            import conform
+            ok, why = conform.waiver_ok({"rule": "phase", "reason": a.reason, "evidence": a.evidence}, pr.root / "x")
+            if not ok:
+                print(f"refused: {why}")
+                return 2
+        pr.state["waivers"][a.step] = a.reason
+        pr.log(f"waive {a.step}: {a.reason}")
+        pr.save()
+        print(f"recorded waiver {a.step}")
+        return 0
+    if a.cmd == "screen":
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", a.name):
+            print("refused: screen names are lowercase letters, digits and dashes")
+            return 2
+        pr.state["screens"][a.name] = {"surface": a.surface}
+        pr.log(f"screen add {a.name} ({a.surface})")
+        pr.save()
+        print(f"screen {a.name} registered ({a.surface})")
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

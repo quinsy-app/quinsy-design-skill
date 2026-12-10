@@ -1,4 +1,21 @@
-# Reference intake
+# Intake
+
+## 1. Product questions (before any picture)
+
+Write the answers into `design/product.md` with the headings `Users`, `Job`, `Positioning`, and optionally `Evidence`,
+`Constraints`, `Brand commitments`. Ask at most three questions in one message, assert what the brief already says and
+invite correction instead of dumping a questionnaire:
+
+1. Who uses this, in what situation, and what job are they trying to get done on this surface?
+2. What does the product make possible that a neighbouring product could not truthfully claim?
+3. What real evidence, content, names and numbers exist, and what must stay untouched?
+
+Rules: never ask about looks, colours, fonts or feel here (references answer that, step 2). Mark what you inferred as
+inferred. Do not invent testimonials, prices or statistics; unknown facts are written as open questions. `phase.py`
+refuses a `product.md` whose three core sections are thin, because every later gate (job lens of the critic, story
+beats, the first-viewport thesis) reads it.
+
+## 2. Reference intake
 
 Ask once, in one short message, before any design work:
 

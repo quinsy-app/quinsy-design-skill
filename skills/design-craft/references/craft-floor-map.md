@@ -12,7 +12,7 @@ re-derived:
   has a path), §1.3 cognitive load.
 - Spacing / type / token discipline: `../../../rules/08-universal-design-principles.md`
   §1.2 Consistency and design system — a new token value must land in
-  `design/tokens/tokens.css`; hardcoded hex fails `hex_check.py`.
+  `design/tokens/tokens.css`; hardcoded hex fails `tools/conform.py` C05.
 - State discipline: one box per state, full state matrices —
   `../../../rules/09-atomic-anatomy.md` and `10-atomic-build-pipeline.md`
   (binding: atoms/molecules/organisms defined WITH full state matrices,
@@ -49,13 +49,11 @@ Load when a direction decision is on the table. The search order:
 4. **Name it**: the design page records the direction ID + the class
    baseline it was judged against.
 
-FREE/PRO boundary: FREE names the direction and crafts manually in the L0
-canon; PRO compiles it (the ownership compiler, the pack pipeline). The
-compiled proof of the whole library lives in `forge/design-packs/example-pack/ (Quinsy Forge only, not part of this skill)`
-(calibration, renders, target-vector.json).
+This skill names the direction and crafts it by hand; the numbers it is checked
+against come from the user's own references (`tools/codify.py`, `tools/conform.py`).
 
-Customer project: the direction is the pack definition (definition.md +
-target-vector.json + calibration/) — no library lookup.
+Customer project: the direction is the project's blend (definition.md + target-vector.json +
+attributes.json from tools/codify.py) — no library lookup.
 
 Rule (from the design-directions asset map): NEVER invent a direction
 from prose — cite the ID from the library.

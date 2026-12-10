@@ -29,7 +29,7 @@ this floor on the **rendered page**, never from source code alone.
    `inset 0 1px 0 rgba(255,255,255,0.05)` top edge), never pure `#000000` paired with harsh `#ffffff` fills and **zero**
    neon/Tailwind-400 glow borders (`QF-DG-02`).
 4. **Concentric Stepped Radii (`QF-DG-05`, `QF-DG-32`):** derive inner radii mathematically from `--radius` (`outer = R`,
-   `inner = max(2px, R - 2px)`). Operational tools use crisp `4px–8px` corners; `20px+` bubble cards fail `design_lint.py`.
+   `inner = max(2px, R - 2px)`). Operational tools use crisp `4px–8px` corners; `20px+` bubble cards fail the critic's sight check (F05).
 
 ## 3. Tables, KPI Strips & Data Charts
 
@@ -52,11 +52,11 @@ this floor on the **rendered page**, never from source code alone.
 3. **GPU-Only Motion:** transition explicit properties (`background-color, border-color, color, opacity, transform`) at
    `120–180ms ease-out`; zero `transition: all`, zero `width/height/top/left` animation, mandatory `prefers-reduced-motion: reduce` collapse.
 4. **Interactive Truth (`QF-DG-20`):** any control declaring `aria-expanded`, `aria-checked`, `aria-pressed`, or `aria-sort`
-   must mutate real state on click (`render_audit.py` clicks and verifies).
+   must mutate real state on click (the critic clicks it on the running page; no tool in this skill does).
 
 ## 5. Mandatory Decision Stamp & 2-Loop Rendered Self-Critique
 
 1. **Decision Stamp Header:** every prototype/mock/view file carries a top comment recording `view`, `mode`, `reference/contract`,
    `absent` (proofs deliberately not claimed: unverified logos/metrics), and `usability` heuristic scores.
 2. **Two-Pass Rendered Critique Loop (Binding):** (1) render in browser -> (2) inspect at `1280px` & `375px` -> (3) list
-   concrete craft-floor deltas -> (4) fix one dimension cleanly -> (5) re-render & run `render_audit.py` + `design_lint.py`.
+   concrete craft-floor deltas -> (4) fix one dimension cleanly -> (5) re-render & run `tools/render.py` + `tools/conform.py`.

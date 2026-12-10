@@ -5,7 +5,7 @@ given past a layer-1 fail). Cold context: no builder context, no prior praise.
 
 ## Tier 1 — MECHANICAL (layer 1, ends review on fail)
 
-- design_lint clean; hex/token values verbatim vs tokens.css; DESIGN.md parity
+- `tools/conform.py` has no hard finding; hex/token values verbatim vs tokens.css; DESIGN.md parity
   (bijective law); structure_id/mode locks unaltered; states present
   (8 states on the finish pass); motion citations present; content realism;
   splice entries 3-6 declared and canon-pure elsewhere (L0 conformance);

@@ -10,3 +10,7 @@ Every correction the user gives is a rule from then on, not a one-off fix.
 4. Before each new screen, re-read `lessons.md`.
 5. At handover, list which lessons are project-specific (taste of this brand) and which look general (a
    tell any design would have); the general ones are candidates for this skill's own method files.
+6. Give every lesson a check type in `lessons.md`: `script` (a check in `tools/conform.py` or a waiver), `measure` (a number
+   in `attributes.json`), `rule` (an id in `rules/FLOOR.md`) or `sight` (only the critic can judge it). Prefer the first
+   three: a lesson that can be measured is added to the blend's files at once and every later screen is checked by the tools,
+   not by memory. Only what stays `sight` is left to the critic.

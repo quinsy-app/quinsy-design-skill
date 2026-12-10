@@ -1,14 +1,9 @@
-# Design critic blueprint (v1, DQ-14)
+# Design critic blueprint (standalone)
 
-The design critic is a SEPARATE sub-agent instance per screen batch. It judges what the mechanical gates
-cannot: contract completeness, the six-point craft loop score, primitive-law conformance per product recipe,
-and avoid-set conformance. It is an EXTENSION of the mechanical chain (`hex_check`, `tokens_check`,
-`design_lint`, `visual_check`, `states_check` run first and stay the gate of record) - never a replacement.
-This blueprint is the full spec (the earlier `DESIGN-CRITIC.md` was a cut copy of DESIGN-PACK-SPEC.md and is archived) and the ticket text in
-`99-task-list.md` is the scope. Sources this blueprint compiles: CRAFT-LOOP.md (steps 3a-3f, 3.5 distinctness,
-3.6 render, 3.7 calibration), QUALITY-CALIBRATION.md (26 named mechanics + the Linear/Raycast application
-standard), PERSONA.md (eight trait axes, consistency gate), DESIGNER-BRIEF.md section 9, and the shipped
-`designer.md` files (58: 50 directions + 8 blends).
+The design critic is a SEPARATE fresh agent per screen. It judges what the mechanical gates cannot: contract completeness,
+the seven-point craft loop, primitive-law conformance per product recipe, and never-list conformance. It is an EXTENSION of the
+mechanical chain (`tools/render.py`, `tools/conform.py`, `anti-slop/scripts/slop_scan.py`, which run first and whose reports it
+reads) and never a replacement. Review shape, evidence check and dispositions: `skills/design-critic/references/verdict-contract.md`.
 
 ## 1. Instance and inputs
 
@@ -19,8 +14,8 @@ turn). It reads exactly:
    evidence is `blocked`, not `fail` (CRAFT-LOOP 3.6: a screen that was never rendered is never done);
 2. the direction's `designer.md` (identity, locked slots, measured attributes, surface dials, component
    expectations, craft language, voice, gates, persona);
-3. `definition.md` and `calibration/attributes.json` (the numbers fidelity checks against);
-4. `avoid/AVOID-CATALOG.md` and the direction's own avoid set;
+3. `design/blend/definition.md`, `target-vector.json` and `attributes.json` (the numbers fidelity checks against) and `design/conform/<screen>.json`;
+4. the blend's never-list (`design/blend/card.md`) and `rules/01-slop-tell-catalog.md`;
 5. the contract header the screen must declare (archetype, primitives used, inventory checklist, dial value).
 
 It does not read the worker's report, the orchestrator chat, or how the draft was written.
@@ -85,7 +80,7 @@ inventory, not the label, decides.
 
 ## 5. Layer 4 - avoid, calibration floor, persona consistency
 
-1. **Avoid scan:** run the direction's avoid markers and `avoid/AVOID-CATALOG.md` against the screen. The
+1. **Avoid scan:** run the blend's never-list (`design/blend/card.md`) and `rules/01-slop-tell-catalog.md` against the screen. The
    question is "is it TYPICAL?" - typical = fail.
 2. **Calibration floor (QUALITY-CALIBRATION):** the named mechanics are the MINIMUM bar, checked where the
    surface applies them: confident void (density earned only where information lives), kicker + statement +
@@ -136,7 +131,7 @@ mechanical gates alone decide, and no screen is withheld from owner review by th
 ## 8. Boundaries
 
 - The critic never edits the draft, never re-renders, never sets tokens.
-- It never replaces a mechanical gate: a failing `visual_check`/`tokens_check`/`states_check` is a gate
+- It never replaces a mechanical gate: a failing `tools/conform.py` hard finding is a gate
   failure regardless of the critic's verdict.
 - Its criteria come only from the files in section 1 - it does not import taste from the orchestrator chat.
 - Owner reviews stay in command: the critic filters what reaches the owner; the owner still keeps or drops.

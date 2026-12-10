@@ -29,12 +29,16 @@ skills of the same name), never deleted.
 
 ## What the computer needs
 
-- Python 3 with Pillow (`pip install pillow`): measuring and cutting references.
-- Node.js with Playwright and its Chromium (`npm install playwright && npx playwright install chromium`):
-  rendering every screen at 1440, 760 and 390 px.
+- Python 3 with Pillow (`pip install -r requirements.txt`): measuring references, the conform check, the phase tool.
+- Node.js (`npm install` in the skill folder, which installs the pinned `playwright`): rendering and probing every screen at
+  1440, 760 and 390 px. The render tool finds a Chromium by itself (env `QUINSY_CHROME`, the Playwright default, the newest
+  Playwright cache, system Chrome); if none is found run `npx playwright install chromium`.
 - ffmpeg, only for video references.
-- An agent model that can look at pictures: the method reads references and its own renders. Which model to
-  pick in each tool, for building and for the critic: `method/models.md`.
+- An agent model that can look at pictures: the method reads references and its own renders. Which model to pick for
+  building and for the critic: `method/models.md`.
+- Check the tools: `python3 -m unittest discover -s tests` (the probe tests need the Node install).
+- In every new project, first `python3 tools/preflight.py run`: it checks Pillow, Node, Playwright and a launchable
+  browser and asks each agent to prove it can see (`method/models.md`). Nothing else starts before it passes.
 
 ## First run
 

@@ -2,7 +2,7 @@
 > **Method, not defaults.** The measurable values a design decision may cite live in the project's blend (`design/blend/definition.md`) and `design/tokens.css`. The example numbers in this file are illustrations — never import them as facts about the product.
 
 
-These principles apply to every surface quinsy-forge produces. They extend the slop tell
+These principles apply to every surface this skill designs. They extend the slop tell
 catalog (01) and the scored gate (03) with concrete, checkable requirements per surface type.
 Every principle maps to a scored-gate tier: Floor (never ships) or Reflex (deduct points).
 
@@ -39,7 +39,7 @@ deviation from the established pattern costs them effort and trust.
 - A new token value appears in a component that was not added to `design/tokens/tokens.css`.
 
 **Check (Floor):**
-- A hardcoded hex color appears in a component source file (enforced by `hex_check.py`).
+- A hardcoded hex color appears in a component source file (enforced by `tools/conform.py` C05).
 
 ### 1.3 Simplicity and cognitive load
 
@@ -86,7 +86,7 @@ These are non-negotiable. Any one of these is a Floor finding that blocks presen
 
 ## Part 2 — Web apps / Operate surfaces
 
-Apply these in addition to Part 1 when `forge/docs/structure/index.html (Quinsy Forge only, not part of this skill)` declares any view as `operate` mode.
+Apply these in addition to Part 1 when the screen list (`phase.py screen add <name> --surface`, kept in `design/state.json`) declares any view as `operate` mode.
 
 ### 2.1 Jobs and flows, not single screens
 
@@ -130,7 +130,7 @@ animation doesn't delay access to the destination content.)
 
 ## Part 3 — Marketing pages / Persuade surfaces
 
-Apply these when `forge/docs/structure/index.html (Quinsy Forge only, not part of this skill)` declares any view as `persuade` mode.
+Apply these when the screen list (`phase.py screen add <name> --surface`, kept in `design/state.json`) declares any view as `persuade` mode.
 
 ### 3.1 F-pattern and scannability
 
@@ -184,7 +184,7 @@ sized.
 
 ## Part 4 — Mobile apps (iOS and Android)
 
-Apply these when the declared archetype is `mobile-app` or when any view is in `forge/docs/structure/index.html (Quinsy Forge only, not part of this skill)`
+Apply these when the declared archetype is `mobile-app` or when any view is in the screen list (`phase.py screen add <name> --surface`, kept in `design/state.json`)
 with a device target of phone.
 
 ### 4.1 Thumb zone ergonomics
@@ -353,7 +353,7 @@ match mental models.
 - **Reflex (−5):** Search or filter is absent on a view that presents more than 10 items of the
   same type (users need to scan or search; browsing all 10+ items is not findability).
 
-**Check in IA step (1c-structure):** Every view in `forge/docs/structure/index.html (Quinsy Forge only, not part of this skill)` has a navigation path from
+**Check in IA step (1c-structure):** Every view in the screen list (`phase.py screen add <name> --surface`, kept in `design/state.json`) has a navigation path from
 the previous view and a label that matches the domain object it manages (from the layers
 diagnostic Layer 2 vocabulary). A view with an arbitrary label fails findability.
 
@@ -383,7 +383,7 @@ content is a Floor finding regardless of visual quality.
 These checks extend `03-scored-design-gate.md`. When scoring a surface:
 
 1. Apply all Part 1 checks (every surface).
-2. Identify the declared surface type from `forge/docs/structure/index.html (Quinsy Forge only, not part of this skill)`.
+2. Identify the declared surface type from the screen list (`phase.py screen add <name> --surface`, kept in `design/state.json`).
 3. Apply the matching Part 2–5 checks for that surface type.
 4. Add deductions to the base score from `03-scored-design-gate.md`.
 5. Any Floor finding from Parts 1–5 blocks the score calculation.

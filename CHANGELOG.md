@@ -1,5 +1,27 @@
 # Changelog (quinsy-design)
 
+## 0.4.0 (2026-12-11)
+
+Everything that makes a lean builder model hold the method, before the next test run. Why: in the runs with a
+Flash-class and a glm-5 builder the model diagnosed well but decorated stock layouts, wrote the owner's yes itself,
+carried thirteen conflicting lessons and left grey bars where a chart or a product belonged.
+
+- `tools/hook.py`: one command hook for seven agent tools (`install claude|codex|cursor|copilot|gemini|antigravity|hermes`).
+  The owner's messages are recorded signed in `design/.owner/`; with the hook, `phase.py approve` and owner waivers accept
+  only words the owner sent in the chat. Direct edits of `design/state.json` and `design/.owner/` are refused; after an
+  edit the next step is handed to the model; a turn does not end with a changed screen unrendered (once, never while
+  waiting for the owner). A failing hook never blocks the user.
+- `cards/`: one short card per step; `phase.py next` names the card to read, and only that card.
+- `tools/lessons.py`: lessons as `## L<n>` blocks; at most 7 active, measurable ones move into the blend's files
+  (`merged`); two active lessons that pull in opposite directions on one subject are a conflict until one `overrides`
+  the other. `phase.py` holds the board and every screen while `lessons.py check` reports a problem (FLOOR P04).
+- Placeholders: the probe finds placeholder text (C18, hard) and groups of empty unlabelled shapes standing in for an
+  artefact (C19, advisory).
+- C07 also fires when one viewport-high band carries more than three times the accent ceiling.
+- Assembler mode (`"mode": "assembler"` in attributes.json): no `own` section in RECIPES, C17 hard. `method/models.md`:
+  director and assembler, with pairings for small models.
+- README, SKILL.md and INSTALL.md describe variants, recipes, cards, the hook and the lessons check. 64 tool tests.
+
 ## 0.3.1 (2026-12-10)
 
 Fixes from the first full run with vision (glm-5 builder, a fresh Sonnet critic, board in two rounds).

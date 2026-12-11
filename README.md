@@ -34,13 +34,21 @@ It is the design method of [Quinsy Forge](https://github.com/quinsy-app/quinsy-f
   (colours and their shares, white space, symmetry) and describes what makes it work.
 - **Blends a direction of its own.** It does not copy one of your pictures. It mixes them into a new direction
   and shows it to you on one board page, with colours, type, controls and a sample section.
+- **Shows you three first views.** Before the board, three first screens: the assigned direction, an alternative,
+  and the typical page of your category as the counter-example. You pick one.
+- **Composes, not decorates.** Each section is planned from one of twenty compositions (`recipes/`), each named with
+  the stock layout it replaces, and built around one tangible object of your product. A tool refuses repeated section
+  skeletons and rows of equal cards.
 - **Waits for your yes.** No screen is built before you agree with the board or correct it.
 - **Tells the product's story.** Before a page has a layout, it writes what a visitor must understand, in which
   order. The headlines alone should tell it.
 - **Builds screen by screen.** Landing pages, pricing, dashboards, app views: each one drafted, rendered at
   1440, 760 and 390 px, looked at, criticised and revised.
 - **Gets judged by a second model.** A fresh agent that has not seen the work reviews the screens, twice.
-- **Learns from you.** Every correction you make becomes a rule that is checked on every later screen.
+- **Learns from you.** Every correction you make becomes a rule that is checked on every later screen; at most
+  seven stay active, and two that contradict each other are flagged.
+- **Keeps itself honest.** A hook for your agent tool takes your "yes" only from what you really wrote in the chat,
+  and does not let a turn end with a screen changed but never rendered.
 
 ## Why it matters
 
@@ -130,6 +138,9 @@ npm install playwright && npx playwright install chromium
    `.agents/skills/` most tools read). The script never deletes anything.
 3. Restart the agent if the skill does not show up. Every folder per tool: [INSTALL.md](INSTALL.md).
 4. Pick the models: which model should build and which should judge, per tool: [method/models.md](method/models.md).
+   A small or fast model works best as the assembler under a stronger director model (same page).
+5. In your project, once: `python3 quinsy-design/tools/hook.py install claude` (or `codex`, `cursor`, `copilot`,
+   `gemini`, `antigravity`, `hermes`). Details: [INSTALL.md](INSTALL.md).
 
 ## Use
 
@@ -139,9 +150,10 @@ npm install playwright && npx playwright install chromium
    and any logo, fonts or colours you already have (those are kept as they are). In a terminal, put them in
    `design/refs/` first.
 3. **Answer a few questions** about the product: what it offers, for whom, with real names and numbers.
-4. **Look at the board.** One page that shows the direction. Say yes, or say what is wrong in your own words.
-5. **Watch the screens come.** One at a time, each rendered and revised. Correct anything; it becomes a rule.
-6. **Read the critic's report.** Two rounds by a fresh agent, with the fixes made after each.
+4. **Pick a first view.** Three variants of the landing's first screen; say which one, or what to take from each.
+5. **Look at the board.** One page that shows the direction. Say yes, or say what is wrong in your own words.
+6. **Watch the screens come.** One at a time, each rendered and revised. Correct anything; it becomes a rule.
+7. **Read the critic's report.** Two rounds by a fresh agent, with the fixes made after each.
 
 ## What you get
 
@@ -151,7 +163,7 @@ Everything lands in `design/` in your project:
 |---|---|
 | `design/screens/` | the finished screens as self-contained HTML, linked to each other |
 | `design/tokens.css` | colours, type, spacing and motion as design tokens, ready for your code |
-| `design/blend/` | the direction: board page, palette with shares, type voice, controls, persona, the reasons |
+| `design/blend/` | the direction: three variants, board page, palette with shares, type voice, controls, persona, the reasons |
 | `design/blend/lessons.md` | your corrections, as rules |
 | `design/world.md` | the product's facts every screen uses (offer, names, prices, dates) |
 | `design/story/` | the customer narrative the pages tell |
@@ -166,7 +178,9 @@ Everything lands in `design/` in your project:
 flowchart LR
   A[Your references] --> B[Read and measure]
   B --> C[Blend a direction]
-  C --> D{Your yes?}
+  C --> V{Pick 1 of 3 variants}
+  V --> W[Board]
+  W --> D{Your yes?}
   D -- correction --> L[Lesson] --> C
   D -- yes --> E[World, story, tokens]
   E --> F[Shared chrome]
@@ -185,7 +199,9 @@ tells. Only then the next screen.
 | Part | What it does |
 |---|---|
 | `method/` | the steps: intake, reading a reference, blending, persona, screen loop, imagery, storytelling, learning, models |
-| `tools/` | measuring references, cutting tall screenshots for close reading, stills from videos, rendering at three widths |
+| `cards/` | one short card per step: what a model reads for the step it is on, nothing more |
+| `recipes/` | twenty section compositions, each with the stock layout it replaces |
+| `tools/` | measuring references, stills from videos, rendering at three widths, the step gates (`phase.py`), the conform check against the direction's numbers, the hook, the lessons check |
 | `skills/design-craft` | the screen loop, grid breaks, the craft floor |
 | `skills/design-critic` | the independent review: what it checks, how it scores, the report |
 | `skills/typography`, `skills/color-system` | type pairing and scale; colour in light and dark with checked contrast |
@@ -196,7 +212,8 @@ tells. Only then the next screen.
 
 ### How the parts work together
 
-The **method** decides the order. The **tools** give the agent numbers instead of impressions: a measured
+The **method** decides the order, and `tools/phase.py` holds it on disk: it prints the one next step and refuses to
+skip a gate. The **tools** give the agent numbers instead of impressions: a measured
 palette, a render it has to look at. The **craft skills** set the floor every screen must clear (type, colour,
 states, charts, words). The **critic** sees only the result and the agreed direction, never the builder's
 reasoning, so it cannot be talked into a pass. Your **lessons** sit on top of all of it and win.

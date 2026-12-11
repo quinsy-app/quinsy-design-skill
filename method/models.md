@@ -34,6 +34,32 @@ provider, and tell the user which one you used.
 Not confirmed when this was checked: whether gpt-6.2-astra and gpt-6.2-sol read images in Codex (attach a
 reference with `-i` and ask for a description first); which Gemini model Gemini CLI's Auto picks today.
 
+## Small models: director and assembler
+A small or fast model can follow the steps, read a card and fix what a tool measured. What it cannot do well is invent a
+composition: left alone it decorates a stock layout (an early run with a Flash-class model ended in a hero, three cards
+and a band, dressed in gradients). The fix is to split the roles:
+
+- **Director** (the strongest vision model you can reach, even for a few calls): the blend, `codify.py`, the three
+  variants, the board, and the RECIPES line of each screen's contract. These are the decisions.
+- **Assembler** (the small model): builds each section from the recipe the director named (`python3 tools/recipes.py
+  show <id>`), fills it with words and numbers from `design/world.md`, renders, runs `conform.py`, fixes. It does not
+  invent sections.
+- **Critic**: a vision model from another provider than the assembler, as always.
+
+Switch it on with `"mode": "assembler"` in `design/blend/attributes.json`. Then `phase.py` refuses an `own` composition
+in a contract's RECIPES line, and C17 (a section without `data-recipe`) is a hard finding. The assembler reads only the
+card `phase.py next` names (`cards/`) and the active lessons (`python3 tools/lessons.py active`), never all of `method/`.
+
+| Setup | Director | Assembler | Critic |
+|---|---|---|---|
+| Hermes on a lean budget | a top vision model via OpenRouter (for example Claude Opus 5.5 or Gemini 4 Neon) | glm-5 / GLM-5.3-Flash | a vision model of a third provider in `auxiliary.review` (for example GPT-6.1 Sol) |
+| Cursor / VS Code | Claude Opus 5.5 | a Fast/Mini model from the picker | Gemini 4 Neon or GPT-6.1 Sol in a new chat |
+| One provider only | its top model | its small model | a fresh session on the top model, owner waiver `critic.same-model` |
+
+Every one of the three passes `tools/preflight.py vision` first; a blind assembler cannot look at its renders, and then
+the loop is only numbers. If no director model is reachable at all, the owner picks one of the three variants and the
+assembler still works from recipes only: that is slower but stays out of the stock layout.
+
 ## What the user sees
 
 Say once, at the start, which model builds and which one will judge, in one line. If the tool cannot reach a

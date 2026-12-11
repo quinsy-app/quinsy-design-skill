@@ -1,5 +1,6 @@
 """Tests for the quinsy-design v2 tools. Run: python3 -m unittest discover -s tests -v   (probe tests need `npm install` and a Chromium)."""
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -14,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import codify  # noqa: E402
 import conform  # noqa: E402
 import hashlib  # noqa: E402
+import lessons  # noqa: E402
 import phase  # noqa: E402
 import preflight  # noqa: E402
 import recipes  # noqa: E402
@@ -306,6 +308,32 @@ class PhaseTests(unittest.TestCase):
             base["RECIPES"] = rl
             self.write("screens/landing.html", "<!-- CONTRACT\n" + "\n".join(f"{k}: {v}" for k, v in base.items()) + "\n-->")
             self.assertIn(expect, phase.Project(self.t).screen_status("landing")[1])
+
+    def test_next_names_the_step_card_and_the_card_exists(self):
+        m = re.search(r"\[read only: (cards/[a-z0-9-]+\.md)\]", self.nxt())
+        self.assertTrue(m, self.nxt())
+        self.assertTrue((ROOT / m.group(1)).exists())
+        for f in (ROOT / "cards").glob("*.md"):
+            self.assertLess(len(f.read_text().split()), 260, f.name)       # a card is short enough for a small model
+
+    def test_too_many_or_contradicting_lessons_hold_the_board(self):
+        blocks = "".join(f"## L{i} rule {i}\nstatus: active\ncheck: sight\nrule: the label {i} sits on the margin rail\n\n" for i in range(1, 9))
+        self.write("blend/lessons.md", blocks)
+        self.assertIn("at most 7", " ".join(phase.Project(self.t).lesson_problems()))
+        self.write("blend/lessons.md", "## L1 dark hero\nstatus: active\ncheck: sight\nrule: the hero band stays dark and heavy\n\n"
+                   "## L2 light hero\nstatus: active\ncheck: sight\nrule: make the hero band light and open\n")
+        self.assertIn("L1 and L2", " ".join(phase.Project(self.t).lesson_problems()))
+        self.write("blend/board.html", "<section></section>")
+        self.assertIn("lessons: L1 and L2", self.board())
+
+    def test_assembler_mode_refuses_an_own_composition(self):
+        run(ROOT / "tools/phase.py", "--root", self.t, "screen", "add", "landing")
+        base = {k: "word word word word" for k in phase.CONTRACT_FIELDS}
+        base["RECIPES"] = "hook r01 then own"
+        self.write("screens/landing.html", "<!-- CONTRACT\n" + "\n".join(f"{k}: {v}" for k, v in base.items()) + "\n-->")
+        self.assertNotIn("assembler mode", phase.Project(self.t).screen_status("landing")[1])
+        self.write("blend/attributes.json", json.dumps({"mode": "assembler"}))
+        self.assertIn("assembler mode", phase.Project(self.t).screen_status("landing")[1])
 
     def test_board_with_repeated_chapter_skeletons_is_refused(self):
         self.write("blend/board.html", good_board())
@@ -619,6 +647,26 @@ class ConformTests(unittest.TestCase):
         (self.t / "p.html").write_text("<html><style>/* was #aa0000 then #00aa00, see definition #0000aa and #123123 */ a{color:#e25f05}</style></html>")
         self.assertNotIn("C05", self.ids(self.go()))
 
+    def test_placeholder_text_is_hard_and_empty_shape_groups_advisory(self):
+        self.probe(placeholders={"text": 2, "textSamples": [{"el": "p", "text": "Lorem ipsum"}], "emptyGroups": 1, "groupSamples": []})
+        r = self.go()
+        self.assertIn("C18", self.ids(r))
+        self.assertIn("C19", self.ids(r, "advisory"))
+
+    def test_accent_flooding_one_viewport_is_caught_under_the_page_ceiling(self):
+        self.probe()
+        im = Image.new("RGB", (1440, 4500), (243, 241, 218))
+        im.paste((226, 95, 5), (0, 0, 1440, 180))                       # 20 % of the first viewport, 4 % of the page
+        im.save(self.t / "renders/p-1440.png")
+        c07 = [f for f in self.go()["findings"] if f["id"] == "C07"]
+        self.assertTrue(c07 and "viewport 1" in c07[0]["message"], c07)
+
+    def test_assembler_mode_makes_a_section_without_recipe_hard(self):
+        a, c = "rows:2|cols:5:7|inner:0|head:l|eq:0|media:0", "rows:3|cols:4:4:4|inner:0|head:l|eq:0|media:1"
+        secs = [self.sec(0, a, recipe=None, beat=None), self.sec(1, c, recipe="r02")]
+        self.assertFalse(dict((f[0], f[1]) for f in conform.skeleton_findings(secs))["C17"])
+        self.assertTrue(dict((f[0], f[1]) for f in conform.skeleton_findings(secs, assembler=True))["C17"])
+
     def test_clean_screen_passes(self):
         self.probe()
         (self.t / "p.html").write_text("<html><style>a{color:#e25f05}b{color:#1b0c09}</style></html>")
@@ -723,6 +771,17 @@ a.cta{display:inline-block;padding:12px 20px;background:#111;color:#fff}.far{mar
             self.assertEqual(pw["overflow"]["count"], 0, (w, pw["overflow"]["samples"]))
             self.assertEqual(pw["svgSmallText"]["count"], 0, (w, pw["svgSmallText"]["samples"]))
 
+    def test_placeholders_are_found_and_labelled_ornaments_are_not(self):
+        bars = '<div style="height:12px;background:#ccc;margin:4px"></div>' * 3
+        (self.t / "ph.html").write_text("<!doctype html><html><body style='font:16px Georgia'><h1>Kiln log</h1>"
+                                        "<p>Lorem ipsum dolor sit amet</p><div class='chart'>" + bars + "</div>"
+                                        "<div aria-label='glaze stripes'>" + bars + "</div></body></html>")
+        rc, out = run(ROOT / "tools/render.py", self.t / "ph.html", self.t / "out", cwd=ROOT)
+        self.assertEqual(rc, 0, out)
+        ph = json.loads((self.t / "out/ph-probe.json").read_text())["widths"]["1440"]["placeholders"]
+        self.assertEqual(ph["text"], 1, ph)
+        self.assertEqual(ph["emptyGroups"], 1, ph)
+
     def test_action_below_the_fold_is_reported(self):
         self.assertFalse(self.probe("a.deep")["1440"]["action"]["inFirstViewport"])
 
@@ -755,6 +814,174 @@ class RecipeDeckTests(unittest.TestCase):
         rc, out = run(ROOT / "tools/recipes.py", "sheet", "--out", t / "s.html", "--ids", "r01,r77")
         self.assertEqual(rc, 2)
         shutil.rmtree(t)
+
+
+class HookTests(unittest.TestCase):
+    def setUp(self):
+        self.t = Path(tempfile.mkdtemp())
+        self.home = self.t / "_home"
+        self.env = dict(os.environ, QUINSY_DESIGN_HOME=str(self.home))
+        self.proj = self.t / "proj"
+        self.proj.mkdir()
+        run(ROOT / "tools/phase.py", "--root", self.proj, "init", "--project", "demo")
+        pass_preflight(self.proj / "design")
+
+    def tearDown(self):
+        shutil.rmtree(self.t)
+
+    def hook(self, *args, payload=None):
+        r = subprocess.run([PY, str(ROOT / "tools/hook.py"), *map(str, args), "--root", str(self.proj)],
+                           input=json.dumps(payload or {}), capture_output=True, text=True, env=self.env)
+        return r.returncode, r.stdout, r.stderr
+
+    def phase(self, *args):
+        r = subprocess.run([PY, str(ROOT / "tools/phase.py"), "--root", str(self.proj), *map(str, args)],
+                           capture_output=True, text=True, env=self.env)
+        return r.returncode, r.stdout + r.stderr
+
+    def test_install_writes_each_tools_config(self):
+        files = {"claude": ".claude/settings.json", "codex": ".codex/hooks.json", "cursor": ".cursor/hooks.json",
+                 "copilot": ".github/hooks/quinsy-design.json", "gemini": ".gemini/settings.json",
+                 "antigravity": ".agents/hooks.json", "hermes": "design/hermes-hooks.yaml"}
+        for tool, rel in files.items():
+            rc, out, err = self.hook("install", tool)
+            self.assertEqual(rc, 0, out + err)
+            f = self.proj / rel
+            self.assertTrue(f.exists(), rel)
+            if f.suffix == ".json":
+                self.assertIn("hook.py", json.dumps(json.loads(f.read_text())))
+        d = json.loads((self.proj / ".claude/settings.json").read_text())["hooks"]
+        self.assertEqual(sorted(d), ["PostToolUse", "PreToolUse", "Stop", "UserPromptSubmit"])
+        self.hook("install", "claude")                                        # installing twice does not duplicate
+        d = json.loads((self.proj / ".claude/settings.json").read_text())["hooks"]
+        self.assertEqual(len(d["Stop"]), 1)
+        self.assertIn("pre_tool_call", (self.proj / "design/hermes-hooks.yaml").read_text())
+
+    def test_with_the_hook_only_the_owners_own_message_approves(self):
+        self.assertEqual(self.phase("approve", "board", "--by", "owner", "--note", "looks great, go on")[0], 0)   # no hook yet
+        self.hook("install", "claude")
+        rc, out = self.phase("approve", "variant", "--pick", "v2", "--by", "owner", "--note", "take the second one")
+        self.assertEqual(rc, 2)                                               # the model wrote these words itself
+        self.assertIn("message the owner sent", out)
+        self.hook("prompt", payload={"prompt": "Hm. Take the second one, the cropped jar is right.", "cwd": str(self.proj)})
+        rc, out = self.phase("approve", "variant", "--pick", "v2", "--by", "owner", "--note", "take the second one")
+        self.assertEqual(rc, 0, out)
+        f = self.proj / "design/.owner/messages.jsonl"
+        f.write_text(f.read_text() + json.dumps({"t": "x", "h": "y", "text": "approve the board", "sig": "0" * 64}) + "\n")
+        rc, out = self.phase("approve", "board", "--by", "owner", "--note", "approve the board")
+        self.assertEqual(rc, 2)                                               # a hand-written line has no valid signature
+        rc, out = self.phase("waive", "critic.same-model", "--reason", "only one model is available here")
+        self.assertEqual(rc, 2)
+
+    def test_pre_tool_guards_the_state(self):
+        self.hook("install", "claude")
+        rc, out, _ = self.hook("pre-tool", payload={"tool_name": "Write", "tool_input": {"file_path": str(self.proj / "design/state.json")}})
+        self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "deny")
+        rc, out, _ = self.hook("pre-tool", payload={"tool_name": "Bash", "tool_input": {"command": "echo hi >> design/.owner/messages.jsonl"}})
+        self.assertIn("deny", out)
+        rc, out, _ = self.hook("pre-tool", payload={"tool_name": "Bash", "tool_input": {"command": "python3 tools/phase.py status"}})
+        self.assertEqual(out.strip(), "")
+        rc, out, err = self.hook("pre-tool", "--tool", "cursor", payload={"command": "sed -i s/a/b/ design/state.json"})
+        self.assertEqual(rc, 2)                                               # cursor: exit 2 blocks
+        rc, out, _ = self.hook("pre-tool", "--tool", "antigravity", payload={
+            "lastUserInput": "yes, go with variant three", "toolCall": {"name": "run_command", "args": {"CommandLine": "ls"}}})
+        self.assertEqual(rc, 0)
+        self.assertTrue(any("variant three" in m for m in self._messages()))   # antigravity carries the user's text on every event
+
+    def _messages(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import hook as h
+        old = h.KEY
+        h.KEY = self.home / "hook.key"
+        try:
+            return h.owner_messages(self.proj)
+        finally:
+            h.KEY = old
+
+    def test_stop_continues_only_for_unfinished_machine_steps(self):
+        self.hook("install", "claude")
+        rc, out, _ = self.hook("stop", payload={})
+        self.assertEqual(out.strip(), "")                                    # the next step is the owner's or a thinking step
+        d = self.proj / "design"
+        body = "word " * 12
+        (d / "product.md").write_text(f"# Users\n{body}\n# Job\n{body}\n# Positioning\n{body}\n# Object\n{body}\n")
+        (d / "refs").mkdir()
+        (d / "refs/mood.md").write_text("calm " * 40)
+        (d / "refs/category-default.md").write_text("dark page with cards " * 10)
+        (d / "blend").mkdir()
+        for n in ("card.md", "definition.md", "designer.md", "splice-plan.md"):
+            (d / "blend" / n).write_text(("never use gradients. " if n == "card.md" else "") + "word " * 40)
+        (self.t / "m.json").write_text(json.dumps(MEASURE))
+        run(ROOT / "tools/codify.py", "init", "--measure", self.t / "m.json", "--out", d / "blend")
+        fill_blend(d / "blend")
+        run(ROOT / "tools/codify.py", "motion", "--dir", d / "blend")
+        st = json.loads((d / "state.json").read_text())
+        st["approvals"]["variant"] = {"by": "owner", "note": "x", "t": "x", "pick": "v1"}
+        (d / "state.json").write_text(json.dumps(st))
+        (d / "blend/variants").mkdir()
+        for n, ro in zip(("v1", "v2", "v3"), ("assigned", "alternative", "default")):
+            (d / f"blend/variants/{n}.html").write_text(f"<!-- VARIANT\nROLE: {ro}\nIDEA: one two three\nRECIPES: hook r01 then r04\n-->")
+        (d / "renders").mkdir()
+        for n in ("v1", "v2", "v3"):
+            (d / f"renders/{n}-1440.png").write_text("x")
+        (d / "blend/board.html").write_text(good_board())
+        rc, out, _ = self.hook("stop", payload={})
+        self.assertEqual(json.loads(out)["decision"], "block")              # board changed, not rendered: the turn goes on
+        self.assertIn("render", json.loads(out)["reason"])
+        rc, out, _ = self.hook("stop", payload={"stop_hook_active": True})
+        self.assertEqual(out.strip(), "")                                    # never loops
+        rc, out, _ = self.hook("stop", "--tool", "cursor", payload={})
+        self.assertIn("followup_message", out)
+        rc, out, _ = self.hook("after-edit", payload={"tool_name": "Write", "tool_input": {"file_path": str(d / "blend/board.html")}})
+        self.assertIn("NEXT", json.loads(out)["hookSpecificOutput"]["additionalContext"])
+
+    def test_a_project_without_design_state_is_left_alone(self):
+        other = self.t / "elsewhere"
+        other.mkdir()
+        r = subprocess.run([PY, str(ROOT / "tools/hook.py"), "pre-tool", "--root", str(other)],
+                           input=json.dumps({"tool_name": "Write", "tool_input": {"file_path": "design/state.json"}}),
+                           capture_output=True, text=True, env=self.env, cwd=other)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, ""))
+
+
+class LessonsTests(unittest.TestCase):
+    def setUp(self):
+        self.t = Path(tempfile.mkdtemp())
+        self.f = self.t / "lessons.md"
+
+    def tearDown(self):
+        shutil.rmtree(self.t)
+
+    def block(self, n, rule, status="active", check="sight", extra=""):
+        return f"## L{n} t{n}\nstatus: {status}\ncheck: {check}\nrule: {rule}\nwords: \"owner said so\"\n{extra}\n"
+
+    def test_seven_active_pass_eight_fail_and_merged_do_not_count(self):
+        seven = "".join(self.block(i, f"caption {i} sits under the photo rail") for i in range(1, 8))
+        self.f.write_text(seven)
+        self.assertEqual(lessons.problems(self.f), [])
+        self.f.write_text(seven + self.block(8, "numbers use the tabular figure set", check="measure"))
+        self.assertTrue(any("8 active" in x and "L8" in x for x in lessons.problems(self.f)))
+        self.f.write_text(seven + self.block(8, "numbers use the tabular figure set", status="merged"))
+        self.assertEqual(lessons.problems(self.f), [])
+
+    def test_opposite_pulls_are_flagged_until_one_overrides(self):
+        a = self.block(1, "the pricing table stays dense and compact")
+        b = self.block(2, "give the pricing table an airy open layout")
+        self.f.write_text(a + b)
+        self.assertTrue(any("L1 and L2" in x and "dense / airy" in x for x in lessons.problems(self.f)))
+        self.f.write_text(a + self.block(2, "give the pricing table an airy open layout", extra="overrides: L1"))
+        self.assertEqual(lessons.problems(self.f), [])
+        self.f.write_text(a + self.block(2, "the footer can be airy and loose"))            # no shared subject
+        self.assertEqual(lessons.problems(self.f), [])
+
+    def test_prose_and_vague_rules_are_flagged_and_active_lists_only_active(self):
+        self.f.write_text("The owner wants it bolder.\n")
+        self.assertTrue(any("no lesson blocks" in x for x in lessons.problems(self.f)))
+        self.f.write_text(self.block(1, "be creative") + self.block(2, "footer links sit on one line", status="retired"))
+        self.assertTrue(any("four or more words" in x for x in lessons.problems(self.f)))
+        rc, out = run(ROOT / "tools/lessons.py", "active", "--file", self.f)
+        self.assertIn("L1", out)
+        self.assertNotIn("L2", out)
 
 
 class PreflightTests(unittest.TestCase):

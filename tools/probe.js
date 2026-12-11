@@ -126,6 +126,28 @@ const PROBE = (opts) => {
     if (!clipped) over.push({ el: label(el), left: Math.round(r.left), right: Math.round(r.right) });
   }
   out.overflow = { rootHidden, count: over.length, samples: over.slice(0, 6) };
+  // placeholders: words that stand in for content, and groups of empty unlabelled shapes where an artefact should be
+  const PH = /\b(lorem|ipsum|placeholder|image here|screenshot here|your (logo|text|name) here|todo|tbd|xxx+|dolor sit)\b|^\[.*\]$/i;
+  const phText = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    let own = '';
+    for (const c of el.childNodes) if (c.nodeType === 3) own += c.textContent;
+    own = own.trim();
+    if (own && PH.test(own) && visible(el)) phText.push({ el: label(el), text: own.slice(0, 40) });
+  }
+  const empties = [];
+  for (const parent of document.body.querySelectorAll('*')) {
+    if (parent.closest('svg')) continue;
+    const kids = [...parent.children].filter(c => {
+      if (!visible(c) || (c.innerText || '').trim() || c.querySelector('svg, img, canvas, video, picture, input, button')) return false;
+      const r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+      const filled = (parse(cs.backgroundColor) || { a: 0 }).a > 0.05 || parseFloat(cs.borderTopWidth) > 0;
+      return filled && r.width >= 6 && r.height >= 6 && !['svg', 'img', 'hr', 'br'].includes(c.tagName.toLowerCase());
+    });
+    const named = (e) => e.getAttribute('aria-label') || e.getAttribute('role') === 'img' || e.getAttribute('title');
+    if (kids.length >= 3 && !(parent.innerText || '').trim() && !named(parent) && !kids.some(named)) empties.push({ el: label(parent), shapes: kids.length });
+  }
+  out.placeholders = { text: phText.length, textSamples: phText.slice(0, 6), emptyGroups: empties.length, groupSamples: empties.slice(0, 4) };
   out.textElements = texts.length;
   out.smallText = { count: small.length, samples: small.slice(0, 8) };
   out.lowContrast = { count: low.length, samples: low.slice(0, 8) };

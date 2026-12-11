@@ -15,7 +15,8 @@ evidence file). A waiver without a reason or without an evidence file (a measure
 - C04 HARD the primary action sits inside the first viewport at 1440 and at 390 (`attributes.primaryAction`).
 - C05 HARD CSS colours come from the palette (tolerance `driftTolerance`, default 3); new colours are added as `derivedColors` with a reason.
 - C06 HARD the dominant face is one of `type.families`; a model-default face is advisory until the blend names it.
-- C07 HARD accent share of the render stays under `accent.shareCeiling`.
+- C07 HARD accent share of the render stays under `accent.shareCeiling`, and no single viewport-high band carries more than
+  three times the ceiling (a page that spends all its accent in one hero is not "under the ceiling").
 - C08 HARD void share stays above the floor of the surface kind (`void.floors`).
 - C11 HARD contrast 4.5:1 for text, 3:1 for large text (24 px, or 18.66 px bold); invisible elements are not counted.
 - C09 advisory drift from `target-vector.json` (saturation, symmetry, void). C10 advisory tap targets under 44 px at 390.
@@ -27,12 +28,18 @@ evidence file). A waiver without a reason or without an evidence file (a measure
 - C15 HARD (persuade, read, the board) no repeated section skeleton: two neighbours with the same fingerprint, one
   fingerprint three times, or one recipe twice. Advisory on app screens.
 - C16 HARD a row of three or more equal boxes as section structure in two or more sections (the card page); one is advisory.
-- C17 advisory a section without `data-beat` or `data-recipe`.
+- C17 advisory a section without `data-beat` or `data-recipe`; HARD in assembler mode (`attributes.json` `"mode": "assembler"`).
+- C18 HARD placeholder text on the page: lorem ipsum, "placeholder", "image here", TODO, xxx, `[...]`. Real words from
+  `design/world.md` or nothing.
+- C19 advisory a group of three or more empty filled shapes in a parent without text (grey bars standing in for a chart,
+  a photo or a product). Draw the real artefact, or label it (`aria-label`, `role="img"`) if it is a true ornament.
 
 ## Proven (tools/preflight.py + tools/phase.py)
 - P01 HARD the builder and every critic passed the vision check before judging pictures.
 - P02 HARD every review carries EVIDENCE: reviewer model (not the builder's), `context: fresh`, sha256 of each render seen.
-- P03 HARD the owner's yes is never copied from a project file.
+- P03 HARD the owner's yes is never copied from a project file. With the hook installed (`tools/hook.py`) it must be
+  words the owner sent in the chat; the hook records them signed.
+- P04 HARD at most 7 active lessons, none contradicting another (`tools/lessons.py check`).
 
 ## Seen (builder and critic look at the PNGs; findings cite element and file)
 - F01 the first viewport is a thesis: after one viewport the visitor could say what the product does (memory test).

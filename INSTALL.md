@@ -27,6 +27,30 @@ Claude Code reads only `.claude/skills/`.
 unless you pass `--force`; then it is moved aside to `quinsy-design.bak-<time>` next to the skills folder (so the tool does not see two
 skills of the same name), never deleted.
 
+## The hook (once per project, recommended)
+
+Without a hook the gates run only when the model calls them, and a model in a hurry can write the owner's "yes" itself.
+In the user's project (the folder that holds or will hold `design/`):
+
+    python3 <skill folder>/tools/hook.py install <tool>
+
+| `<tool>` | Writes | Then |
+|---|---|---|
+| `claude` | `.claude/settings.json` (UserPromptSubmit, PreToolUse, PostToolUse, Stop) | nothing |
+| `codex` | `.codex/hooks.json` | trust the hooks once with `/hooks` in Codex |
+| `cursor` | `.cursor/hooks.json` (beforeSubmitPrompt, beforeShellExecution, preToolUse, stop); also Grok Build | nothing |
+| `copilot` | `.github/hooks/quinsy-design.json` (VS Code / GitHub Copilot agent) | nothing |
+| `gemini` | `.gemini/settings.json` (BeforeAgent, BeforeTool, AfterTool, AfterAgent) | nothing |
+| `antigravity` | `.agents/hooks.json` (PreToolUse, Stop; the user's message comes with each event) | nothing |
+| `hermes` | prints a block and saves it as `design/hermes-hooks.yaml` | paste it under `hooks:` in `~/.hermes/config.yaml` and accept each hook when Hermes asks the first time |
+
+What it does: every message the owner sends is recorded, signed with a key in `~/.quinsy-design/hook.key`, in
+`design/.owner/messages.jsonl`; `phase.py approve` and the owner waivers then accept only words found there. Direct edits of
+`design/state.json` and `design/.owner/` are refused. After an edit in `design/` the model is told the next step; before it
+ends a turn with a screen changed but not rendered and checked, the turn goes on with that step (once, never while it
+waits for the owner). `python3 <skill folder>/tools/hook.py status` shows whether it is active. Hook formats change: if
+a tool ignores the file, check its hook docs. A hook that fails lets the work go on; it never blocks the user.
+
 ## What the computer needs
 
 - Python 3 with Pillow (`pip install -r requirements.txt`): measuring references, the conform check, the phase tool.

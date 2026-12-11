@@ -34,6 +34,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codify  # noqa: E402
 import preflight  # noqa: E402
 import recipes  # noqa: E402
+import hook  # noqa: E402
+import lessons  # noqa: E402
 
 PHASES = ["preflight", "intake", "refs", "blend", "codify", "variants", "board", "world", "chrome", "screens", "handover"]
 IMG = {".png", ".jpg", ".jpeg", ".webp"}
@@ -41,6 +43,25 @@ CONTRACT_FIELDS = ["JOB", "ARCHETYPE", "THESIS", "FIRST-VIEWPORT", "OBJECT", "BE
                    "STRUCTURE"]
 VARIANT_ROLES = ("assigned", "alternative", "default")
 DISPOSITIONS = ("ship", "fix", "rebuild", "recapture")
+
+
+CARDS = Path(__file__).resolve().parent.parent / "cards"
+
+
+def card_for(nxt):
+    """The one short card a builder reads for the step NEXT names (cards/)."""
+    if not nxt:
+        return None
+    m = re.match(r"screen [a-z0-9-]+, step (\w+)", nxt) or re.match(r"(\w+):", nxt)
+    step = m.group(1) if m else None
+    step = {"critic2": "critic", "critic3": "critic", "critic1": "critic", "blocked": "critic"}.get(step, step)
+    f = CARDS / f"{step}.md"
+    return f"cards/{step}.md" if step and f.exists() else None
+
+
+def with_card(nxt):
+    c = card_for(nxt)
+    return (nxt or "all steps are done. Hand over.") + (f"   [read only: {c}]" if c else "")
 
 
 def words(p):
@@ -249,6 +270,7 @@ class Project:
                     miss.append(f"board {fid}: {msg}: {ev}")
         board_imgs = [self.d / "renders" / f"board-{w}.png" for w in (1440, 760, 390)]
         miss.extend(self.board_review_problems(bf, board_imgs))
+        miss.extend("lessons: " + x for x in self.lesson_problems()[:3])
         if "board" not in self.state["approvals"]:
             miss.append("the owner's yes (ask them, then: phase.py approve board --by owner --note \"<their words>\")")
         if len(miss) == 1 and miss[0].startswith("the owner's yes"):
@@ -324,6 +346,9 @@ class Project:
         if not html.exists():
             return "contract", f"write design/screens/{name}.html starting with the CONTRACT comment (method/craft-loop.md)"
         mt = html.stat().st_mtime
+        lp = self.lesson_problems()
+        if lp:
+            return "lessons", "design/blend/lessons.md: " + "; ".join(lp[:3]) + " (python3 tools/lessons.py check)"
         if name in self.state["stale"] and mt <= self.state["stale"][name]["t"]:
             return "revise", f"steer '{self.state['stale'][name]['verb']}' changed the dials: rebuild {name}.html against the new attributes.json"
         head = html.read_text(errors="replace")
@@ -338,6 +363,9 @@ class Project:
         unknown = sorted(named - recipes.ids())
         if unknown:
             return "contract", f"RECIPES names recipe(s) that do not exist: {', '.join(unknown)} (python3 tools/recipes.py list)"
+        if self.attrs().get("mode") == "assembler" and re.search(r"\bown\b", rl):
+            return "contract", ("assembler mode (attributes.json mode): every section is a recipe from the deck; an 'own' "
+                                "composition is the director's call, not the builder's (method/models.md)")
         if not named and not re.search(r"\bown\b", rl):
             return "contract", ("RECIPES: one entry per section, beat -> recipe id -> break (python3 tools/recipes.py list), "
                                 "or 'own: <the composition>' for a section the deck does not cover")
@@ -406,11 +434,25 @@ class Project:
         if len(key) < 8:
             return None
         for f in self.root.rglob("*"):
-            if f.is_file() and f.suffix.lower() in (".md", ".txt", ".json", ".html", ".yaml", ".yml") \
-                    and "node_modules" not in f.parts and f != self.sp and f.stat().st_size < 2_000_000:
+            if f.is_file() and f.suffix.lower() in (".md", ".txt", ".json", ".jsonl", ".html", ".yaml", ".yml") \
+                    and "node_modules" not in f.parts and ".owner" not in f.parts and f != self.sp and f.stat().st_size < 2_000_000:
                 if key in re.sub(r"\s+", " ", f.read_text(errors="replace").lower()):
                     return str(f.relative_to(self.root))
         return None
+
+    OWNER_WAIVERS = re.compile(r"^(refs\.genre|critic\.same-model|screen:[a-z0-9-]+\.critic2)$")
+
+    def owner_words_problem(self, words):
+        """With a hook installed (tools/hook.py), the owner's words must stand in a message the owner really sent."""
+        h = self.state.get("hook")
+        if h and not hook.owner_said(self.root, words):
+            return (f"the hook for {h['tool']} is installed: the owner's words must come from a message the owner sent in "
+                    "the chat, quoted exactly (a few words of it are enough). Ask the owner and wait for the answer.")
+        return None
+
+    def lesson_problems(self):
+        f = self.d / "blend" / "lessons.md"
+        return lessons.problems(f) if f.exists() else []
 
     def attrs(self):
         try:
@@ -463,7 +505,7 @@ class Project:
             print(f" approval {k}" + (f" (pick {v['pick']})" if v.get("pick") else "") + f": {v['by']} at {v['t']}: {v['note']!r}")
         for k, v in self.state["waivers"].items():
             print(f" waiver {k}: {v}")
-        print("NEXT: " + (nxt or "all steps are done. Hand over."))
+        print("NEXT: " + with_card(nxt))
         return rows, nxt
 
 
@@ -503,7 +545,7 @@ def main(argv):
         return 0
     rows, nxt = pr.evaluate()
     if a.cmd == "next":
-        print("NEXT: " + (nxt or "all steps are done. Hand over."))
+        print("NEXT: " + with_card(nxt))
         return 0
     if a.cmd == "check":
         return 0 if nxt is None else 1
@@ -524,6 +566,10 @@ def main(argv):
         if a.what == "variant" and not a.pick:
             print("refused: approve variant needs --pick v1|v2|v3")
             return 2
+        prob = pr.owner_words_problem(a.note)
+        if prob:
+            print("refused: " + prob)
+            return 2
         pr.state["approvals"][a.what] = {"by": a.by, "note": a.note, "t": time.strftime("%Y-%m-%d %H:%M:%S")}
         if a.pick:
             pr.state["approvals"][a.what]["pick"] = a.pick
@@ -539,6 +585,11 @@ def main(argv):
         if len(a.reason.split()) < 3:
             print("refused: a waiver needs a real reason (3+ words)")
             return 2
+        if Project.OWNER_WAIVERS.match(a.step):
+            prob = pr.owner_words_problem(a.reason)
+            if prob:
+                print("refused: " + prob)
+                return 2
         if a.step.endswith(".conform"):
             import conform
             ok, why = conform.waiver_ok({"rule": "phase", "reason": a.reason, "evidence": a.evidence}, pr.root / "x")

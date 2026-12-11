@@ -21,6 +21,8 @@ Every finding has an id. HARD ones block the screen, ADVISORY ones go to the cri
   C16 card stack: a row of three or more equal boxes (the icon-heading-text card page) in two or more sections
       (one such section is advisory)
   C17 a section without data-beat (which story beat it is) or data-recipe (which composition it uses) (advisory)
+  C18 placeholder text (lorem, 'image here', TODO)   C19 groups of empty unlabelled shapes standing in for an artefact (advisory)
+  C07 also fires when one viewport-high band of the page carries more than three times the accent ceiling
 
 A waiver needs evidence: {"rule": "C11", "reason": "...", "evidence": "design/conform/evidence/<file>"} where the file is a
 measurement that refutes the finding (a pixel sample, a crop, numbers). "The tool is wrong" is a bug report, not a waiver:
@@ -72,6 +74,26 @@ def accent_share(png, accent_hex, tol=36):
     return near / max(1, len(px))
 
 
+def viewport_accent(png, accent_hex, vh=900, tol=36):
+    """Accent share per viewport-high band of the full-page render; returns (index, share) of the worst band."""
+    im = Image.open(png).convert("RGB")
+    w, h = im.size
+    worst, idx = 0.0, 0
+    for i, top in enumerate(range(0, h, vh)):
+        band = im.crop((0, top, w, min(h, top + vh)))
+        if band.size[1] < vh * 0.4 and i > 0:
+            break
+        tmp = Path(png).with_suffix(f".band{i}.png")
+        band.save(tmp)
+        try:
+            s = accent_share(tmp, accent_hex, tol)
+        finally:
+            tmp.unlink()
+        if s > worst:
+            worst, idx = s, i
+    return idx, worst
+
+
 TOOL_FAULT = re.compile(r"\b(tool|probe|script|checker|detector)\b.*\b(limit|wrong|bug|broken|false|cannot|can't|fails?)|"
                         r"\b(no network|offline|no internet|not available here|environment)\b", re.I)
 
@@ -97,7 +119,7 @@ def waiver_ok(wv, page):
 MIN_SECTION_PX = 160
 
 
-def skeleton_findings(sections, surface="persuade"):
+def skeleton_findings(sections, surface="persuade", assembler=False):
     """C15-C17 from the probe's section fingerprints. Returns (id, hard, message, evidence) tuples.
     Also used by phase.py on the board's own render."""
     res = []
@@ -125,8 +147,8 @@ def skeleton_findings(sections, surface="persuade"):
     if surface == "persuade":
         bare = [s["index"] for s in secs if not s.get("beat") or not s.get("recipe")]
         if bare:
-            res.append(("C17", False, f"{len(bare)} section(s) without data-beat or data-recipe: every section names its "
-                        "story beat and its composition", bare[:6]))
+            res.append(("C17", assembler, f"{len(bare)} section(s) without data-beat or data-recipe: every section names its "
+                        "story beat and its composition" + (" (assembler mode: every section is a recipe)" if assembler else ""), bare[:6]))
     return res
 
 
@@ -209,7 +231,14 @@ def run(page, blend, renders, surface, out):
         add("C10", False, f"{p390['smallTargets']['count']} tap targets under {at.get('touch', {}).get('minPx', 44)}px at 390px",
             p390["smallTargets"]["samples"][:3])
 
-    for fid, hard, msg, ev in skeleton_findings(p1440.get("sections"), surface):
+    ph = p1440.get("placeholders") or {}
+    if ph.get("text"):
+        add("C18", True, f"{ph['text']} placeholder text(s) (lorem, 'image here', TODO): write the real words from world.md",
+            ph.get("textSamples", [])[:3])
+    if ph.get("emptyGroups"):
+        add("C19", False, f"{ph['emptyGroups']} group(s) of empty, unlabelled shapes: bars or boxes standing in for an "
+            "artefact; draw the real object with real labels (FLOOR R08)", ph.get("groupSamples", [])[:3])
+    for fid, hard, msg, ev in skeleton_findings(p1440.get("sections"), surface, at.get("mode") == "assembler"):
         add(fid, hard, msg, ev)
 
     css = style_text(page.read_text(errors="replace"))
@@ -231,6 +260,11 @@ def run(page, blend, renders, surface, out):
         share = accent_share(png, acc["hex"])
         if share > acc["shareCeiling"]:
             add("C07", True, f"accent covers {share:.1%} of the page; ceiling is {acc['shareCeiling']:.1%}")
+        else:
+            band, worst = viewport_accent(png, acc["hex"], p1440.get("innerHeight", 900))
+            if worst > acc["shareCeiling"] * 3:
+                add("C07", True, f"viewport {band + 1} is flooded with the accent ({worst:.1%}; the page average is under "
+                    f"the ceiling {acc['shareCeiling']:.1%}, but one screen at a time is what the visitor sees)")
     if png.exists():
         m = measure_refs.measure(str(png))
         floor = (at.get("void", {}).get("floors") or {}).get(surface)
